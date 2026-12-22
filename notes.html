@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Explore structured examination-wise and chapter-wise study notes on EDUVORA.">
+  <title>Study Notes | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .notes-page {
+      width: min(1150px, calc(100% - 36px));
+      margin: auto;
+      padding: 35px 0 80px;
+    }
+
+    .notes-hero {
+      padding: 32px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(119,83,255,.2), transparent 40%),
+        var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 24px;
+    }
+
+    .notes-hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin: 12px 0;
+    }
+
+    .notes-hero p {
+      max-width: 750px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .notes-context {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .notes-context span {
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: rgba(255,255,255,.06);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .8rem;
+    }
+
+    .notes-toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .notes-toolbar input,
+    .notes-toolbar select {
+      min-width: 180px;
+      flex: 1;
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      background: var(--surface-card, rgba(255,255,255,.04));
+      color: var(--text-primary, #fff);
+      font: inherit;
+    }
+
+    .notes-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .notes-content,
+    .notes-sidebar {
+      padding: 23px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 17px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+    }
+
+    .notes-content h2,
+    .notes-sidebar h2 {
+      font-size: 1.15rem;
+      margin-bottom: 15px;
+    }
+
+    .notes-list {
+      display: grid;
+      gap: 13px;
+    }
+
+    .notes-empty {
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.17));
+      border-radius: 13px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .notes-empty strong {
+      display: block;
+      color: var(--text-primary, #fff);
+      margin-bottom: 7px;
+    }
+
+    .notes-sidebar a {
+      display: block;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-color, rgba(255,255,255,.1));
+      color: var(--text-secondary, #aaa6bd);
+      text-decoration: none;
+      font-size: .86rem;
+    }
+
+    .notes-sidebar a:hover {
+      color: var(--text-primary, #fff);
+    }
+
+    .notes-tip {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(124,92,255,.08);
+      border: 1px solid rgba(124,92,255,.2);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+
+    .notes-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    @media(max-width:800px) {
+      .notes-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:600px) {
+      .notes-page {
+        width: calc(100% - 28px);
+      }
+
+      .notes-hero,
+      .notes-content,
+      .notes-sidebar {
+        padding: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="mock-tests.html">Mock Tests</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="notes-page">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="examinations.html">Examinations</a>
+        <span>/</span>
+        <a href="subjects.html">Subjects</a>
+        <span>/</span>
+        <a href="chapters.html">Chapters</a>
+        <span>/</span>
+        <span aria-current="page">Study Notes</span>
+      </nav>
+
+      <section class="notes-hero">
+        <span class="hero-eyebrow">EDUVORA LEARNING LIBRARY</span>
+
+        <h1>Chapter-wise Study Notes</h1>
+
+        <p>
+          Build strong concepts with organized study material, clear
+          explanations, important definitions, examples and revision notes
+          for your examination.
+        </p>
+
+        <div class="notes-context">
+          <span data-notes-exam>Selected Examination</span>
+          <span data-notes-subject>Selected Subject</span>
+          <span data-notes-chapter>Selected Chapter</span>
+        </div>
+      </section>
+
+      <section class="notes-toolbar" aria-label="Notes filters">
+        <input
+          type="search"
+          id="notesSearch"
+          data-notes-search
+          placeholder="Search notes and topics..."
+          aria-label="Search study notes"
+        >
+
+        <select id="notesSort" data-notes-sort aria-label="Sort notes">
+          <option value="default">Recommended order</option>
+          <option value="title">Title: A to Z</option>
+          <option value="recent">Recently added</option>
+        </select>
+      </section>
+
+      <div class="notes-layout">
+
+        <section class="notes-content">
+          <h2>Available Study Material</h2>
+
+          <p style="color:var(--text-secondary,#aaa6bd);font-size:.84rem;line-height:1.6;margin-bottom:18px;">
+            Select a note to study its complete content. Notes are organized
+            by the selected chapter.
+          </p>
+
+          <div
+            class="notes-list"
+            id="notesList"
+            data-learning-notes
+          >
+            <div class="notes-empty">
+              <strong>Study notes will appear here</strong>
+              Select a chapter through the examination and chapter pages.
+              Published notes will be displayed when available.
+            </div>
+          </div>
+
+          <div class="notes-actions">
+            <a href="chapters.html" class="btn btn-outline">Back to Chapters</a>
+            <a href="chapter.html" class="btn btn-primary" data-notes-chapter-link>
+              Open Chapter Learning
+            </a>
+          </div>
+        </section>
+
+        <aside class="notes-sidebar">
+          <h2>Continue Learning</h2>
+
+          <a href="chapter.html?tab=notes">Study Notes</a>
+          <a href="chapter.html?tab=formulas">Important Formulas</a>
+          <a href="chapter.html?tab=videos">Video Lessons</a>
+          <a href="chapter.html?tab=practice">Original Practice Questions</a>
+          <a href="chapter.html?tab=pyq">Authentic Previous-Year Questions</a>
+
+          <div class="notes-tip">
+            <strong>Study tip</strong>
+            <p style="margin-top:6px;">
+              First understand the concepts, then revise formulas and solve
+              practice questions. Attempt authentic PYQs separately to
+              evaluate your examination preparation.
+            </p>
+          </div>
+
+          <div style="margin-top:20px;">
+            <h2>My Learning</h2>
+            <a href="student-progress.html">View Learning Progress</a>
+            <a href="planner.html">Open Study Planner</a>
+            <a href="dashboard.html">Go to Dashboard</a>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">Learn smarter. Prepare better. Achieve more.</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+
+      const examId = params.get("exam") || "";
+      const subjectId = params.get("subject") || "";
+      const chapterId = params.get("chapter") || "";
+
+      const chapterLink = document.querySelector("[data-notes-chapter-link]");
+
+      if (chapterLink && chapterId) {
+        const url = new URL("chapter.html", window.location.href);
+
+        if (examId) url.searchParams.set("exam", examId);
+        if (subjectId) url.searchParams.set("subject", subjectId);
+
+        url.searchParams.set("chapter", chapterId);
+        url.searchParams.set("tab", "notes");
+
+        chapterLink.href = url.toString();
+      }
+
+      document.documentElement.dataset.examId = examId;
+      document.documentElement.dataset.subjectId = subjectId;
+      document.documentElement.dataset.chapterId = chapterId;
+
+      const search = document.querySelector("[data-notes-search]");
+      const sort = document.querySelector("[data-notes-sort]");
+      const list = document.querySelector("[data-learning-notes]");
+
+      function filterNotes() {
+        if (!list) return;
+
+        const query = (search?.value || "").trim().toLowerCase();
+        const cards = Array.from(list.children).filter(element =>
+          element.nodeType === 1 &&
+          !element.classList.contains("notes-empty")
+        );
+
+        cards.forEach(card => {
+          const text = (card.textContent || "").toLowerCase();
+          card.hidden = query !== "" && !text.includes(query);
+        });
+
+        if (sort?.value === "title") {
+          cards.sort((a, b) =>
+            a.textContent.trim().localeCompare(b.textContent.trim())
+          );
+        } else if (sort?.value === "recent") {
+          cards.sort((a, b) => {
+            const dateA = Date.parse(a.dataset.createdAt || "") || 0;
+            const dateB = Date.parse(b.dataset.createdAt || "") || 0;
+            return dateB - dateA;
+          });
+        }
+
+        cards.forEach(card => list.appendChild(card));
+      }
+
+      search?.addEventListener("input", filterNotes);
+      sort?.addEventListener("change", filterNotes);
+
+      if (list) {
+        new MutationObserver(filterNotes).observe(list, {
+          childList: true
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
