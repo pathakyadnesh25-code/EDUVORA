@@ -1,0 +1,767 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Get help with EDUVORA, explore frequently asked questions and contact our support team.">
+  <title>Help & Support | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .support-page {
+      width: min(1100px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 80px;
+    }
+
+    .support-heading {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .support-heading h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin: 12px 0;
+    }
+
+    .support-heading p {
+      max-width: 650px;
+      margin: 0 auto;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .support-search {
+      max-width: 650px;
+      margin: 25px auto 0;
+      position: relative;
+    }
+
+    .support-search input {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.15));
+      background: rgba(255,255,255,.05);
+      color: var(--text-primary, #fff);
+      font: inherit;
+      outline: none;
+    }
+
+    .support-search input:focus {
+      border-color: #8b70ff;
+      box-shadow: 0 0 0 3px rgba(124,92,255,.13);
+    }
+
+    .support-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+      gap: 22px;
+      align-items: start;
+      margin-top: 35px;
+    }
+
+    .support-panel {
+      padding: 24px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      min-width: 0;
+    }
+
+    .support-panel h2 {
+      font-size: 1.2rem;
+      margin: 0 0 8px;
+    }
+
+    .support-description {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .86rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .faq-categories {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .faq-category {
+      padding: 8px 13px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.12));
+      background: rgba(255,255,255,.04);
+      color: var(--text-primary, #fff);
+      border-radius: 30px;
+      font: inherit;
+      font-size: .8rem;
+      cursor: pointer;
+    }
+
+    .faq-category:hover,
+    .faq-category.active {
+      border-color: #8b70ff;
+      background: rgba(124,92,255,.15);
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border-color, rgba(255,255,255,.09));
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      padding: 15px;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .faq-item summary:hover {
+      color: #b7a8ff;
+    }
+
+    .faq-answer {
+      padding: 0 15px 15px;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .85rem;
+      line-height: 1.7;
+    }
+
+    .faq-answer p {
+      margin: 0;
+    }
+
+    .support-form {
+      display: grid;
+      gap: 15px;
+    }
+
+    .support-field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .support-field label {
+      font-size: .86rem;
+      font-weight: 600;
+    }
+
+    .support-field input,
+    .support-field select,
+    .support-field textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      background: rgba(255,255,255,.045);
+      color: var(--text-primary, #fff);
+      font: inherit;
+      font-size: .88rem;
+      outline: none;
+    }
+
+    .support-field select option {
+      color: #111;
+      background: #fff;
+    }
+
+    .support-field input:focus,
+    .support-field select:focus,
+    .support-field textarea:focus {
+      border-color: #8b70ff;
+      box-shadow: 0 0 0 3px rgba(124,92,255,.13);
+    }
+
+    .support-field textarea {
+      min-height: 125px;
+      resize: vertical;
+    }
+
+    .support-contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .support-contact-card {
+      padding: 19px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 15px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+    }
+
+    .support-contact-card .contact-icon {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+
+    .support-contact-card h3 {
+      font-size: .95rem;
+      margin: 0 0 7px;
+    }
+
+    .support-contact-card p,
+    .support-contact-card a {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .support-contact-card a {
+      text-decoration: none;
+    }
+
+    .support-ticket-section {
+      margin-top: 24px;
+    }
+
+    .support-ticket-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .support-empty {
+      padding: 18px;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.2));
+      border-radius: 12px;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .85rem;
+      text-align: center;
+    }
+
+    .support-message {
+      font-size: .85rem;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    .support-legal-note {
+      margin-top: 18px;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .78rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 850px) {
+      .support-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .support-contact-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .support-page {
+        width: min(100% - 28px, 1100px);
+        padding-top: 26px;
+      }
+
+      .support-panel {
+        padding: 18px;
+      }
+
+      .support-contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="pricing.html">Pricing</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="support-page">
+
+      <!-- INTRO -->
+      <section class="support-heading">
+        <span class="hero-eyebrow">WE ARE HERE TO HELP</span>
+        <h1>How can we <span class="text-gradient">help you?</span></h1>
+        <p>
+          Find answers to common questions or submit a support request.
+          Our Help Center is designed to make your EDUVORA experience easier.
+        </p>
+
+        <div class="support-search">
+          <input
+            type="search"
+            placeholder="Search frequently asked questions..."
+            aria-label="Search frequently asked questions"
+            data-faq-search
+          >
+        </div>
+      </section>
+
+      <!-- FAQ + CONTACT FORM -->
+      <div class="support-layout">
+
+        <!-- FAQ -->
+        <section class="support-panel">
+          <h2>Frequently Asked Questions</h2>
+          <p class="support-description">
+            Browse common questions about learning, accounts, subscriptions and tests.
+          </p>
+
+          <div class="faq-categories" aria-label="FAQ categories">
+            <button
+              type="button"
+              class="faq-category active"
+              data-faq-category="all"
+              aria-pressed="true"
+            >
+              All
+            </button>
+
+            <button
+              type="button"
+              class="faq-category"
+              data-faq-category="account"
+              aria-pressed="false"
+            >
+              Account
+            </button>
+
+            <button
+              type="button"
+              class="faq-category"
+              data-faq-category="learning"
+              aria-pressed="false"
+            >
+              Learning
+            </button>
+
+            <button
+              type="button"
+              class="faq-category"
+              data-faq-category="tests"
+              aria-pressed="false"
+            >
+              Mock Tests
+            </button>
+
+            <button
+              type="button"
+              class="faq-category"
+              data-faq-category="payments"
+              aria-pressed="false"
+            >
+              Payments
+            </button>
+          </div>
+
+          <div class="faq-list" id="faqList" data-faq-list>
+
+            <details class="faq-item" data-faq-item data-category="account">
+              <summary>How do I create an EDUVORA account?</summary>
+              <div class="faq-answer">
+                <p>
+                  Open the Login page and choose the registration option.
+                  Enter your details and follow the authentication instructions.
+                  If email verification is enabled, verify your email before signing in.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" data-faq-item data-category="account">
+              <summary>What should I do if I forget my password?</summary>
+              <div class="faq-answer">
+                <p>
+                  Use the password recovery option on the Login page.
+                  Follow the password reset instructions sent to your registered email.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" data-faq-item data-category="learning">
+              <summary>Which examinations are supported?</summary>
+              <div class="faq-answer">
+                <p>
+                  EDUVORA is designed for JEE Main, JEE Advanced, NEET UG,
+                  MHT-CET PCM, MHT-CET PCB, Maharashtra Board, CBSE and ICSE.
+                  Available resources depend on the published syllabus and content.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" data-faq-item data-category="learning">
+              <summary>Where can I find chapter notes and formulas?</summary>
+              <div class="faq-answer">
+                <p>
+                  Open Examinations, select your examination, then choose a subject
+                  and chapter. Published notes, formulas and other learning resources
+                  will appear when available.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" data-faq-item data-category="learning">
+              <summary>Are practice questions and PYQs different?</summary>
+              <div class="faq-answer">
+                <p>
+                  Yes. Original practice questions are separate from authentic
+                  Previous Year Questions. PYQs should include examination-year
+                  and source verification information.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" data-faq-item data-category="tests">
+              <summary>How do I attempt a mock test?</summary>
+              <div class="faq-answer">
+                <p>
+                  Open Mock Tests, select an available published test and read
+                  its instructions before starting. Your test history and results
+                  depend on successful submission and grading.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" data-faq-item data-category="tests">
+              <summary>Can I review my mock test results?</summary>
+              <div class="faq-answer">
+                <p>
+                  Completed and graded tests can be reviewed through the Results
+                  page, subject to the test's result-release settings.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" data-faq-item data-category="payments">
+              <summary>How can I check my subscription?</summary>
+              <div class="faq-answer">
+                <p>
+                  Open the Pricing page to view available plans. Your current
+                  subscription status is displayed when account and subscription
+                  services are configured.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" data-faq-item data-category="payments">
+              <summary>What if my payment is deducted but access is not activated?</summary>
+              <div class="faq-answer">
+                <p>
+                  Do not pay again immediately. Submit a support request with
+                  your transaction reference and registered account email.
+                  Never share your password, OTP or card PIN.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" data-faq-item data-category="account">
+              <summary>How can I update my profile?</summary>
+              <div class="faq-answer">
+                <p>
+                  Open My Profile to update your personal information,
+                  academic details and profile photo.
+                </p>
+              </div>
+            </details>
+
+          </div>
+
+          <p class="support-message" data-faq-empty hidden>
+            No matching questions found. Try another search term or category.
+          </p>
+        </section>
+
+        <!-- SUPPORT FORM -->
+        <section class="support-panel">
+          <h2>Submit a Support Request</h2>
+          <p class="support-description">
+            Describe your issue clearly. Our support system can record
+            your request for review.
+          </p>
+
+          <form
+            class="support-form"
+            id="supportForm"
+            data-support-form
+          >
+
+            <div class="support-field">
+              <label for="supportSubject">Subject</label>
+              <input
+                type="text"
+                id="supportSubject"
+                name="subject"
+                placeholder="Briefly describe your issue"
+                required
+                minlength="5"
+                maxlength="150"
+                data-support-subject
+              >
+            </div>
+
+            <div class="support-field">
+              <label for="supportCategory">Category</label>
+              <select
+                id="supportCategory"
+                name="category"
+                required
+                data-support-category
+              >
+                <option value="">Select a category</option>
+                <option value="account">Account & Login</option>
+                <option value="learning">Courses & Learning</option>
+                <option value="mock_test">Mock Tests & Results</option>
+                <option value="payment">Payments & Subscription</option>
+                <option value="technical">Technical Issue</option>
+                <option value="feedback">Feedback & Suggestions</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="support-field">
+              <label for="supportPriority">Priority</label>
+              <select
+                id="supportPriority"
+                name="priority"
+                data-support-priority
+              >
+                <option value="low">Low</option>
+                <option value="normal" selected>Normal</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div class="support-field">
+              <label for="supportMessage">Describe Your Issue</label>
+              <textarea
+                id="supportMessage"
+                name="message"
+                placeholder="Explain what happened and what you need help with..."
+                required
+                minlength="15"
+                maxlength="3000"
+                data-support-message
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              Submit Support Request
+            </button>
+
+            <p
+              class="support-message"
+              data-support-form-message
+              aria-live="polite"
+            ></p>
+          </form>
+
+          <p class="support-legal-note">
+            Please do not include passwords, OTPs, full card numbers or other
+            confidential authentication information in support messages.
+          </p>
+        </section>
+
+      </div>
+
+      <!-- TICKET HISTORY -->
+      <section class="support-panel support-ticket-section">
+        <h2>My Support Requests</h2>
+        <p class="support-description">
+          Review support requests associated with your account.
+        </p>
+
+        <div
+          class="support-ticket-list"
+          id="supportTickets"
+          data-support-tickets
+        >
+          <div class="support-empty">
+            Your support request history will appear here after you sign in
+            and submit a request.
+          </div>
+        </div>
+
+        <p class="support-message" data-support-ticket-message aria-live="polite"></p>
+      </section>
+
+      <!-- CONTACT OPTIONS -->
+      <section class="support-contact-grid">
+
+        <div class="support-contact-card">
+          <div class="contact-icon">✉️</div>
+          <h3>Email Support</h3>
+          <p>
+            Contact details will be published once the official EDUVORA
+            support email is configured.
+          </p>
+        </div>
+
+        <div class="support-contact-card">
+          <div class="contact-icon">📚</div>
+          <h3>Learning Help</h3>
+          <p>
+            Find help with examinations, chapters, notes, practice questions
+            and learning resources.
+          </p>
+          <a href="examinations.html">Explore examinations →</a>
+        </div>
+
+        <div class="support-contact-card">
+          <div class="contact-icon">⚙️</div>
+          <h3>Account Settings</h3>
+          <p>
+            Manage your account preferences, privacy and accessibility settings.
+          </p>
+          <a href="settings.html">Open settings →</a>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">
+            Learn smarter. Prepare better. Achieve more.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="profile.html">My Profile</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- FAQ SEARCH AND CATEGORY FILTER -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.querySelector("[data-faq-search]");
+      const categoryButtons = document.querySelectorAll("[data-faq-category]");
+      const faqItems = document.querySelectorAll("[data-faq-item]");
+      const emptyMessage = document.querySelector("[data-faq-empty]");
+
+      let activeCategory = "all";
+
+      function filterFAQs() {
+        const query = (searchInput?.value || "").trim().toLowerCase();
+        let visibleCount = 0;
+
+        faqItems.forEach(function (item) {
+          const category = item.dataset.category || "";
+          const text = item.textContent.toLowerCase();
+
+          const categoryMatch =
+            activeCategory === "all" || category === activeCategory;
+
+          const searchMatch = !query || text.includes(query);
+          const visible = categoryMatch && searchMatch;
+
+          item.hidden = !visible;
+
+          if (visible) visibleCount++;
+        });
+
+        if (emptyMessage) {
+          emptyMessage.hidden = visibleCount !== 0;
+        }
+      }
+
+      categoryButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          activeCategory = button.dataset.faqCategory || "all";
+
+          categoryButtons.forEach(function (otherButton) {
+            const active = otherButton === button;
+            otherButton.classList.toggle("active", active);
+            otherButton.setAttribute("aria-pressed", String(active));
+          });
+
+          filterFAQs();
+        });
+      });
+
+      searchInput?.addEventListener("input", filterFAQs);
+      filterFAQs();
+    });
+  </script>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- EDUVORA CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- SUPPORT MODULES -->
+  <script src="js/support.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
