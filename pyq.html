@@ -1,0 +1,576 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Practise authentic previous-year examination questions with EDUVORA.">
+  <title>Previous Year Questions | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .pyq-page {
+      width: min(1200px, calc(100% - 36px));
+      margin: auto;
+      padding: 35px 0 80px;
+    }
+
+    .pyq-hero {
+      padding: 32px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(119,83,255,.2), transparent 40%),
+        var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 23px;
+    }
+
+    .pyq-hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin: 12px 0;
+    }
+
+    .pyq-hero p {
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+      max-width: 780px;
+    }
+
+    .pyq-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .pyq-meta span {
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: rgba(255,255,255,.06);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .8rem;
+    }
+
+    .pyq-verification-notice {
+      padding: 15px 17px;
+      margin-bottom: 22px;
+      border: 1px solid rgba(32,197,160,.25);
+      border-radius: 13px;
+      background: rgba(32,197,160,.06);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .84rem;
+      line-height: 1.7;
+    }
+
+    .pyq-filters {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 20px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 16px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 22px;
+    }
+
+    .pyq-filters label {
+      display: block;
+      font-size: .78rem;
+      color: var(--text-secondary, #aaa6bd);
+      margin-bottom: 7px;
+    }
+
+    .pyq-filters select,
+    .pyq-filters input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      border-radius: 10px;
+      background: var(--surface-card, rgba(255,255,255,.04));
+      color: var(--text-primary, #fff);
+      font: inherit;
+    }
+
+    .pyq-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .pyq-main,
+    .pyq-sidebar {
+      padding: 23px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 17px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+    }
+
+    .pyq-main h2,
+    .pyq-sidebar h2 {
+      font-size: 1.15rem;
+      margin-bottom: 15px;
+    }
+
+    .pyq-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .pyq-empty {
+      padding: 30px 18px;
+      text-align: center;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.17));
+      border-radius: 13px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .pyq-empty strong {
+      display: block;
+      color: var(--text-primary, #fff);
+      margin-bottom: 7px;
+    }
+
+    .pyq-sidebar a {
+      display: block;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-color, rgba(255,255,255,.1));
+      color: var(--text-secondary, #aaa6bd);
+      text-decoration: none;
+      font-size: .85rem;
+    }
+
+    .pyq-sidebar a:hover {
+      color: var(--text-primary, #fff);
+    }
+
+    .pyq-note {
+      padding: 14px;
+      margin-top: 18px;
+      border-radius: 12px;
+      background: rgba(124,92,255,.08);
+      border: 1px solid rgba(124,92,255,.2);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+
+    .pyq-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    @media(max-width:900px) {
+      .pyq-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pyq-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:600px) {
+      .pyq-page {
+        width: calc(100% - 28px);
+      }
+
+      .pyq-hero,
+      .pyq-main,
+      .pyq-sidebar {
+        padding: 19px;
+      }
+
+      .pyq-filters {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="mock-tests.html">Mock Tests</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="pyq-page">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="examinations.html">Examinations</a>
+        <span>/</span>
+        <a href="subjects.html">Subjects</a>
+        <span>/</span>
+        <span aria-current="page">Previous Year Questions</span>
+      </nav>
+
+      <section class="pyq-hero">
+        <span class="hero-eyebrow">EDUVORA EXAM ARCHIVE</span>
+
+        <h1>Previous Year Questions</h1>
+
+        <p>
+          Practise authentic previous-year examination questions, organized
+          by examination, year, subject, chapter, date and shift wherever
+          applicable. Review verified answers and explanations.
+        </p>
+
+        <div class="pyq-meta">
+          <span data-pyq-exam>All Examinations</span>
+          <span data-pyq-year-range>2019 onwards</span>
+          <span data-pyq-mode>Authentic PYQs</span>
+        </div>
+      </section>
+
+      <div class="pyq-verification-notice">
+        <strong>Authenticity and verification:</strong>
+        Only questions marked as authentic and source-verified should be
+        displayed here. Each published question should have its examination
+        year and source details. Unverified questions must not be presented
+        as official previous-year questions.
+      </div>
+
+      <!-- FILTERS -->
+      <section class="pyq-filters" aria-label="PYQ filters">
+
+        <div>
+          <label for="pyqExam">Examination</label>
+          <select id="pyqExam" data-pyq-exam-filter>
+            <option value="all">All Examinations</option>
+            <option value="jee-main">JEE Main</option>
+            <option value="jee-advanced">JEE Advanced</option>
+            <option value="neet-ug">NEET UG</option>
+            <option value="mht-cet-pcm">MHT-CET PCM</option>
+            <option value="mht-cet-pcb">MHT-CET PCB</option>
+            <option value="maharashtra-board">Maharashtra Board</option>
+            <option value="cbse">CBSE</option>
+            <option value="icse">ICSE</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="pyqYear">Examination Year</label>
+          <select id="pyqYear" data-pyq-year-filter>
+            <option value="all">All Available Years</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+            <option value="2020">2020</option>
+            <option value="2019">2019</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="pyqSubject">Subject</label>
+          <select id="pyqSubject" data-pyq-subject-filter>
+            <option value="all">All Subjects</option>
+            <option value="physics">Physics</option>
+            <option value="chemistry">Chemistry</option>
+            <option value="mathematics">Mathematics</option>
+            <option value="biology">Biology</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="pyqSearch">Search</label>
+          <input
+            type="search"
+            id="pyqSearch"
+            data-pyq-search
+            placeholder="Search questions..."
+          >
+        </div>
+
+        <div>
+          <label for="pyqShift">Date / Shift</label>
+          <select id="pyqShift" data-pyq-shift-filter>
+            <option value="all">All Dates and Shifts</option>
+            <option value="shift-1">Shift 1</option>
+            <option value="shift-2">Shift 2</option>
+            <option value="shift-3">Shift 3</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="pyqDifficulty">Difficulty</label>
+          <select id="pyqDifficulty" data-pyq-difficulty-filter>
+            <option value="all">All Difficulties</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+      </section>
+
+      <div class="pyq-layout">
+
+        <section class="pyq-main">
+          <h2>Authentic Question Archive</h2>
+
+          <p style="color:var(--text-secondary,#aaa6bd);font-size:.84rem;line-height:1.6;margin-bottom:18px;">
+            Questions will load according to the available verified
+            examination archive and selected filters.
+          </p>
+
+          <div
+            class="pyq-list"
+            id="pyqQuestionList"
+            data-learning-pyqs
+          >
+            <div class="pyq-empty">
+              <strong>Verified PYQs will appear here</strong>
+              Select an examination and available year to explore
+              published authentic questions.
+            </div>
+          </div>
+
+          <div class="pyq-actions">
+            <a href="examinations.html" class="btn btn-outline">Choose Examination</a>
+            <a href="chapter.html" class="btn btn-primary" data-pyq-chapter-link>
+              Open Chapter Learning
+            </a>
+          </div>
+        </section>
+
+        <aside class="pyq-sidebar">
+          <h2>Preparation Resources</h2>
+
+          <a href="chapter.html?tab=notes">Study Notes</a>
+          <a href="chapter.html?tab=formulas">Formula Sheets</a>
+          <a href="practice.html">Original Practice Questions</a>
+          <a href="mock-tests.html">Mock Tests</a>
+          <a href="results.html">Test Results</a>
+
+          <div class="pyq-note">
+            <strong>PYQ preparation tip</strong>
+            <p style="margin-top:6px;">
+              Solve questions under realistic exam conditions. After each
+              attempt, review the correct answer, explanation and concepts
+              behind your mistakes.
+            </p>
+          </div>
+
+          <div style="margin-top:20px;">
+            <h2>My Preparation</h2>
+            <a href="student-progress.html">Learning Progress</a>
+            <a href="analytics.html">Performance Analytics</a>
+            <a href="planner.html">Study Planner</a>
+            <a href="dashboard.html">Dashboard</a>
+          </div>
+        </aside>
+
+      </div>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">Learn smarter. Prepare better. Achieve more.</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+
+      const examId = params.get("exam") || "all";
+      const subjectId = params.get("subject") || "";
+      const chapterId = params.get("chapter") || "";
+      const year = params.get("year") || "all";
+
+      const examFilter = document.querySelector("[data-pyq-exam-filter]");
+      const yearFilter = document.querySelector("[data-pyq-year-filter]");
+      const chapterLink = document.querySelector("[data-pyq-chapter-link]");
+
+      if (examFilter && Array.from(examFilter.options).some(
+        option => option.value === examId
+      )) {
+        examFilter.value = examId;
+      }
+
+      if (yearFilter && Array.from(yearFilter.options).some(
+        option => option.value === year
+      )) {
+        yearFilter.value = year;
+      }
+
+      if (chapterLink && chapterId) {
+        const url = new URL("chapter.html", window.location.href);
+
+        if (examId && examId !== "all") {
+          url.searchParams.set("exam", examId);
+        }
+
+        if (subjectId) {
+          url.searchParams.set("subject", subjectId);
+        }
+
+        url.searchParams.set("chapter", chapterId);
+        url.searchParams.set("tab", "pyq");
+
+        chapterLink.href = url.toString();
+      }
+
+      document.documentElement.dataset.examId = examId;
+      document.documentElement.dataset.subjectId = subjectId;
+      document.documentElement.dataset.chapterId = chapterId;
+
+      const search = document.querySelector("[data-pyq-search]");
+      const subject = document.querySelector("[data-pyq-subject-filter]");
+      const shift = document.querySelector("[data-pyq-shift-filter]");
+      const difficulty = document.querySelector("[data-pyq-difficulty-filter]");
+      const list = document.querySelector("[data-learning-pyqs]");
+
+      function filterPYQs() {
+        if (!list) return;
+
+        const query = (search?.value || "").trim().toLowerCase();
+        const selectedSubject = subject?.value || "all";
+        const selectedShift = shift?.value || "all";
+        const selectedDifficulty = difficulty?.value || "all";
+
+        const cards = Array.from(list.children).filter(element =>
+          element.nodeType === 1 &&
+          !element.classList.contains("pyq-empty")
+        );
+
+        cards.forEach(card => {
+          const text = (card.textContent || "").toLowerCase();
+          const cardSubject = (card.dataset.subject || "").toLowerCase();
+          const cardShift = (card.dataset.shift || "").toLowerCase();
+          const cardDifficulty = (card.dataset.difficulty || "").toLowerCase();
+
+          const matchesQuery = !query || text.includes(query);
+          const matchesSubject =
+            selectedSubject === "all" || cardSubject === selectedSubject;
+          const matchesShift =
+            selectedShift === "all" || cardShift === selectedShift;
+          const matchesDifficulty =
+            selectedDifficulty === "all" ||
+            cardDifficulty === selectedDifficulty;
+
+          card.hidden = !(
+            matchesQuery &&
+            matchesSubject &&
+            matchesShift &&
+            matchesDifficulty
+          );
+        });
+      }
+
+      [
+        search,
+        subject,
+        shift,
+        difficulty
+      ].forEach(control => {
+        control?.addEventListener(
+          control === search ? "input" : "change",
+          filterPYQs
+        );
+      });
+
+      if (list) {
+        new MutationObserver(filterPYQs).observe(list, {
+          childList: true
+        });
+      }
+
+      examFilter?.addEventListener("change", () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("exam", examFilter.value);
+        window.location.href = url.toString();
+      });
+
+      yearFilter?.addEventListener("change", () => {
+        const url = new URL(window.location.href);
+
+        if (yearFilter.value === "all") {
+          url.searchParams.delete("year");
+        } else {
+          url.searchParams.set("year", yearFilter.value);
+        }
+
+        window.location.href = url.toString();
+      });
+    })();
+  </script>
+
+</body>
+</html>
