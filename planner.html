@@ -1,0 +1,1255 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+
+  <title>Study Planner | EDUVORA</title>
+  <meta name="description" content="Plan your study sessions, organize subjects, manage daily goals and track your exam preparation with EDUVORA.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .planner-page {
+      min-height: 100vh;
+      padding: 32px 0 80px;
+    }
+
+    .planner-container {
+      width: min(1320px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .planner-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .planner-breadcrumb {
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 12px;
+    }
+
+    .planner-breadcrumb strong {
+      color: var(--text-primary, #fff);
+    }
+
+    .planner-top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .planner-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 39px;
+      padding: 9px 14px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.10));
+      border-radius: 10px;
+      background: rgba(255,255,255,.035);
+      color: var(--text-primary, #fff);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .planner-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 25px;
+      padding: 29px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(139,92,246,.25);
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(96,165,250,.16), transparent 30%),
+        linear-gradient(110deg, rgba(91,57,158,.25), rgba(20,17,39,.88));
+    }
+
+    .planner-hero-label {
+      color: #c4b5fd;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .planner-hero h1 {
+      margin: 12px 0 9px;
+      font-size: clamp(28px, 4vw, 39px);
+      font-weight: 900;
+      letter-spacing: -1.2px;
+    }
+
+    .planner-hero p {
+      max-width: 590px;
+      margin: 0;
+      color: var(--text-secondary, #c2bed2);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .planner-date-display {
+      flex-shrink: 0;
+      padding: 16px 20px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 15px;
+      background: rgba(255,255,255,.05);
+      text-align: center;
+    }
+
+    .planner-date-display span {
+      display: block;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 11px;
+    }
+
+    .planner-date-display strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 20px;
+      font-weight: 850;
+    }
+
+    .planner-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .planner-stat {
+      padding: 19px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.09));
+      border-radius: 15px;
+      background: rgba(20,17,39,.72);
+    }
+
+    .planner-stat span {
+      display: block;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .planner-stat strong {
+      display: block;
+      margin-top: 12px;
+      font-size: 27px;
+      font-weight: 900;
+    }
+
+    .planner-stat small {
+      display: block;
+      margin-top: 5px;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 10px;
+    }
+
+    .planner-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(280px, .75fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .planner-panel {
+      min-width: 0;
+      padding: 23px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.09));
+      border-radius: 18px;
+      background: rgba(20,17,39,.72);
+    }
+
+    .planner-panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .planner-panel-heading h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 850;
+    }
+
+    .planner-panel-heading p {
+      margin: 5px 0 0;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .planner-button {
+      min-height: 39px;
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(100deg, #8b5cf6, #6366f1);
+      color: white;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .planner-button.secondary {
+      border: 1px solid var(--border-color, rgba(255,255,255,.12));
+      background: rgba(255,255,255,.04);
+      color: var(--text-primary, #fff);
+    }
+
+    .planner-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .planner-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 13px;
+    }
+
+    .planner-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .planner-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .planner-field label {
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .planner-field input,
+    .planner-field select,
+    .planner-field textarea {
+      width: 100%;
+      min-height: 43px;
+      padding: 11px 12px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      border-radius: 10px;
+      outline: none;
+      background: rgba(255,255,255,.035);
+      color: var(--text-primary, #fff);
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .planner-field textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .planner-field input:focus,
+    .planner-field select:focus,
+    .planner-field textarea:focus {
+      border-color: #9b7cf5;
+      box-shadow: 0 0 0 3px rgba(139,92,246,.12);
+    }
+
+    .planner-field select option {
+      background: #171329;
+      color: #fff;
+    }
+
+    .planner-form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .planner-form-message {
+      display: none;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(96,165,250,.08);
+      color: #c9ddff;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .planner-form-message:not(:empty) {
+      display: block;
+    }
+
+    .planner-task-list {
+      display: grid;
+      gap: 11px;
+    }
+
+    .planner-task {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 12px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .planner-task-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .planner-task-checkbox {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      accent-color: #8b5cf6;
+      cursor: pointer;
+    }
+
+    .planner-task-content {
+      min-width: 0;
+    }
+
+    .planner-task-content strong {
+      display: block;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .planner-task-content p {
+      margin: 5px 0 0;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .planner-task.completed .planner-task-content strong {
+      color: #9994aa;
+      text-decoration: line-through;
+    }
+
+    .planner-task-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .planner-priority {
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .priority-high {
+      background: rgba(248,113,113,.10);
+      color: #fca5a5;
+    }
+
+    .priority-medium {
+      background: rgba(251,191,36,.10);
+      color: #fcd34d;
+    }
+
+    .priority-low {
+      background: rgba(52,211,153,.10);
+      color: #6ee7b7;
+    }
+
+    .planner-delete {
+      width: 27px;
+      height: 27px;
+      border: 1px solid rgba(248,113,113,.18);
+      border-radius: 7px;
+      background: rgba(248,113,113,.06);
+      color: #fca5a5;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .planner-empty {
+      padding: 23px 12px;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .planner-goal-progress {
+      margin-top: 18px;
+    }
+
+    .planner-goal-progress > div:first-child {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 11px;
+    }
+
+    .planner-goal-progress span {
+      color: var(--text-secondary, #aaa7bd);
+    }
+
+    .planner-progress-track {
+      width: 100%;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: rgba(255,255,255,.08);
+    }
+
+    .planner-progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg,#8b5cf6,#60a5fa);
+      transition: width .3s ease;
+    }
+
+    .planner-week {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0,1fr));
+      gap: 8px;
+    }
+
+    .planner-week-day {
+      min-width: 0;
+      padding: 12px 5px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 10px;
+      background: rgba(255,255,255,.025);
+      color: var(--text-primary, #fff);
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .planner-week-day.active {
+      border-color: rgba(167,139,250,.7);
+      background: rgba(139,92,246,.15);
+    }
+
+    .planner-week-day span {
+      display: block;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 9px;
+    }
+
+    .planner-week-day strong {
+      display: block;
+      margin-top: 7px;
+      font-size: 14px;
+    }
+
+    .planner-week-day small {
+      display: block;
+      margin-top: 5px;
+      color: #c4b5fd;
+      font-size: 8px;
+    }
+
+    .planner-side-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .planner-focus-box {
+      padding: 18px;
+      border: 1px solid rgba(139,92,246,.22);
+      border-radius: 14px;
+      background: rgba(139,92,246,.08);
+    }
+
+    .planner-focus-box h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+    }
+
+    .planner-focus-box p {
+      margin: 0;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .planner-tips {
+      display: grid;
+      gap: 13px;
+    }
+
+    .planner-tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .planner-tip-icon {
+      width: 29px;
+      height: 29px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: rgba(96,165,250,.10);
+      color: #93c5fd;
+      font-size: 13px;
+    }
+
+    .planner-tip strong {
+      display: block;
+      font-size: 11px;
+    }
+
+    .planner-tip span {
+      display: block;
+      margin-top: 4px;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .planner-bottom-note {
+      margin-top: 23px;
+      padding: 15px 17px;
+      border: 1px solid rgba(96,165,250,.18);
+      border-radius: 12px;
+      background: rgba(96,165,250,.05);
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 950px) {
+      .planner-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .planner-stats {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .planner-container {
+        width: calc(100% - 26px);
+      }
+
+      .planner-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+      }
+
+      .planner-date-display {
+        width: 100%;
+      }
+
+      .planner-panel {
+        padding: 16px;
+      }
+
+      .planner-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .planner-week {
+        gap: 4px;
+      }
+
+      .planner-week-day {
+        padding: 10px 2px;
+      }
+
+      .planner-week-day span {
+        font-size: 8px;
+      }
+
+      .planner-task {
+        flex-direction: column;
+      }
+
+      .planner-task-meta {
+        padding-left: 28px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .planner-progress-fill {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-inner">
+
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-mark">E</span>
+          <span class="brand-name">EDUVORA</span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Open navigation menu"
+          aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="dashboard.html">Dashboard</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="planner.html" aria-current="page">Planner</a>
+          <a href="support.html">Support</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-secondary">My Profile</a>
+          <button type="button" class="btn btn-primary" data-auth-action="logout">
+            Logout
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main id="main-content" class="planner-page">
+
+      <div class="planner-container">
+
+        <div class="planner-topbar">
+
+          <div class="planner-breadcrumb">
+            EDUVORA / <strong>Study Planner</strong>
+          </div>
+
+          <div class="planner-top-actions">
+            <a href="dashboard.html" class="planner-action">← Dashboard</a>
+            <a href="analytics.html" class="planner-action">Study Analytics</a>
+          </div>
+
+        </div>
+
+        <!-- HERO -->
+        <section class="planner-hero">
+
+          <div>
+            <span class="planner-hero-label">PLAN · FOCUS · ACHIEVE</span>
+
+            <h1>Your Study Planner</h1>
+
+            <p>
+              Turn your preparation goals into manageable study sessions.
+              Organize subjects, prioritize important chapters and build
+              a consistent learning routine.
+            </p>
+          </div>
+
+          <div class="planner-date-display">
+            <span>Today's date</span>
+            <strong id="plannerToday">Loading...</strong>
+          </div>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="planner-stats" aria-label="Planner statistics">
+
+          <article class="planner-stat">
+            <span>Total Tasks</span>
+            <strong id="plannerTotalTasks">0</strong>
+            <small>Tasks in your current plan</small>
+          </article>
+
+          <article class="planner-stat">
+            <span>Completed Tasks</span>
+            <strong id="plannerCompletedTasks">0</strong>
+            <small>Tasks marked complete</small>
+          </article>
+
+          <article class="planner-stat">
+            <span>Pending Tasks</span>
+            <strong id="plannerPendingTasks">0</strong>
+            <small>Tasks still to complete</small>
+          </article>
+
+          <article class="planner-stat">
+            <span>Planned Study Time</span>
+            <strong id="plannerTotalMinutes">0m</strong>
+            <small>Total scheduled duration</small>
+          </article>
+
+        </section>
+
+        <!-- WEEK SELECTOR -->
+        <section class="planner-panel" style="margin-bottom:20px;">
+
+          <div class="planner-panel-heading">
+            <div>
+              <h2>Weekly overview</h2>
+              <p>Select a date to view and organize your tasks.</p>
+            </div>
+
+            <button
+              type="button"
+              class="planner-button secondary"
+              id="plannerTodayButton">
+              Today
+            </button>
+          </div>
+
+          <div class="planner-week" id="plannerWeek">
+            <div class="planner-empty">Loading weekly calendar...</div>
+          </div>
+
+        </section>
+
+        <!-- MAIN GRID -->
+        <div class="planner-layout">
+
+          <div class="planner-side-stack">
+
+            <!-- ADD TASK -->
+            <section class="planner-panel" aria-labelledby="add-task-heading">
+
+              <div class="planner-panel-heading">
+                <div>
+                  <h2 id="add-task-heading">Create a study task</h2>
+                  <p>Add a subject, chapter or revision session to your plan.</p>
+                </div>
+              </div>
+
+              <form
+                id="plannerTaskForm"
+                class="planner-form"
+                data-planner-form>
+
+                <div class="planner-form-grid">
+
+                  <div class="planner-field full">
+                    <label for="plannerTaskTitle">Task title</label>
+                    <input
+                      type="text"
+                      id="plannerTaskTitle"
+                      name="title"
+                      placeholder="Example: Complete Laws of Motion"
+                      maxlength="150"
+                      required>
+                  </div>
+
+                  <div class="planner-field">
+                    <label for="plannerSubject">Subject</label>
+                    <select id="plannerSubject" name="subject" required>
+                      <option value="">Select subject</option>
+                      <option value="Physics">Physics</option>
+                      <option value="Chemistry">Chemistry</option>
+                      <option value="Mathematics">Mathematics</option>
+                      <option value="Biology">Biology</option>
+                      <option value="English">English</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="planner-field">
+                    <label for="plannerPriority">Priority</label>
+                    <select id="plannerPriority" name="priority" required>
+                      <option value="high">High</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="low">Low</option>
+                    </select>
+                  </div>
+
+                  <div class="planner-field">
+                    <label for="plannerDate">Study date</label>
+                    <input
+                      type="date"
+                      id="plannerDate"
+                      name="scheduled_date"
+                      required>
+                  </div>
+
+                  <div class="planner-field">
+                    <label for="plannerDuration">Duration (minutes)</label>
+                    <input
+                      type="number"
+                      id="plannerDuration"
+                      name="duration_minutes"
+                      min="5"
+                      max="1440"
+                      step="5"
+                      value="60"
+                      required>
+                  </div>
+
+                  <div class="planner-field">
+                    <label for="plannerStartTime">Start time</label>
+                    <input
+                      type="time"
+                      id="plannerStartTime"
+                      name="start_time">
+                  </div>
+
+                  <div class="planner-field">
+                    <label for="plannerReminder">Reminder</label>
+                    <select id="plannerReminder" name="reminder">
+                      <option value="none">No reminder</option>
+                      <option value="5">5 minutes before</option>
+                      <option value="15">15 minutes before</option>
+                      <option value="30">30 minutes before</option>
+                      <option value="60">1 hour before</option>
+                    </select>
+                  </div>
+
+                  <div class="planner-field full">
+                    <label for="plannerNotes">Notes (optional)</label>
+                    <textarea
+                      id="plannerNotes"
+                      name="notes"
+                      placeholder="Add a short description or learning target..."
+                      maxlength="1000"></textarea>
+                  </div>
+
+                </div>
+
+                <div
+                  id="plannerFormMessage"
+                  class="planner-form-message"
+                  role="status"
+                  aria-live="polite">
+                </div>
+
+                <div class="planner-form-actions">
+                  <button type="submit" class="planner-button">
+                    + Add Study Task
+                  </button>
+
+                  <button
+                    type="reset"
+                    class="planner-button secondary"
+                    id="plannerResetButton">
+                    Clear Form
+                  </button>
+                </div>
+
+              </form>
+
+            </section>
+
+            <!-- TASK LIST -->
+            <section class="planner-panel" aria-labelledby="task-list-heading">
+
+              <div class="planner-panel-heading">
+                <div>
+                  <h2 id="task-list-heading">Your study tasks</h2>
+                  <p id="plannerSelectedDateLabel">Tasks for today</p>
+                </div>
+
+                <button
+                  type="button"
+                  class="planner-button secondary"
+                  id="plannerShowAll">
+                  Show All
+                </button>
+              </div>
+
+              <div
+                class="planner-task-list"
+                id="plannerTaskList"
+                data-planner-tasks
+                aria-live="polite">
+
+                <div class="planner-empty">
+                  No tasks have been added yet. Create your first study task above.
+                </div>
+
+              </div>
+
+              <div class="planner-goal-progress">
+
+                <div>
+                  <strong>Task completion</strong>
+                  <span id="plannerCompletionText">0 of 0 completed</span>
+                </div>
+
+                <div
+                  class="planner-progress-track"
+                  role="progressbar"
+                  aria-label="Task completion"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                  id="plannerCompletionProgress">
+
+                  <div
+                    class="planner-progress-fill"
+                    id="plannerCompletionFill">
+                  </div>
+
+                </div>
+
+              </div>
+
+            </section>
+
+          </div>
+
+          <!-- SIDEBAR -->
+          <aside class="planner-side-stack">
+
+            <section class="planner-panel">
+
+              <div class="planner-panel-heading">
+                <div>
+                  <h2>Daily focus</h2>
+                  <p>Keep your study routine balanced.</p>
+                </div>
+              </div>
+
+              <div class="planner-focus-box">
+                <h3>One session at a time.</h3>
+                <p>
+                  Focus on completing your planned task before moving to
+                  the next one. Adjust your schedule when necessary.
+                </p>
+              </div>
+
+              <div class="planner-goal-progress">
+
+                <div>
+                  <strong>Today's tasks</strong>
+                  <span id="plannerTodayProgress">0 / 0</span>
+                </div>
+
+                <div class="planner-progress-track">
+                  <div
+                    class="planner-progress-fill"
+                    id="plannerTodayFill">
+                  </div>
+                </div>
+
+              </div>
+
+            </section>
+
+            <section class="planner-panel">
+
+              <div class="planner-panel-heading">
+                <div>
+                  <h2>Smart study tips</h2>
+                  <p>Simple ways to organize your preparation.</p>
+                </div>
+              </div>
+
+              <div class="planner-tips">
+
+                <div class="planner-tip">
+                  <div class="planner-tip-icon">◎</div>
+                  <div>
+                    <strong>Prioritize difficult topics</strong>
+                    <span>Give more planned time to topics that need attention.</span>
+                  </div>
+                </div>
+
+                <div class="planner-tip">
+                  <div class="planner-tip-icon">◷</div>
+                  <div>
+                    <strong>Use focused sessions</strong>
+                    <span>Break long study periods into manageable sessions.</span>
+                  </div>
+                </div>
+
+                <div class="planner-tip">
+                  <div class="planner-tip-icon">↻</div>
+                  <div>
+                    <strong>Schedule revision</strong>
+                    <span>Revisit previously studied chapters regularly.</span>
+                  </div>
+                </div>
+
+                <div class="planner-tip">
+                  <div class="planner-tip-icon">✓</div>
+                  <div>
+                    <strong>Review your progress</strong>
+                    <span>Update completed tasks and adjust upcoming plans.</span>
+                  </div>
+                </div>
+
+              </div>
+
+            </section>
+
+            <section class="planner-panel">
+
+              <div class="planner-panel-heading">
+                <div>
+                  <h2>Planner controls</h2>
+                  <p>Manage your study plan.</p>
+                </div>
+              </div>
+
+              <div class="planner-form-actions">
+                <button
+                  type="button"
+                  class="planner-button secondary"
+                  id="plannerExportButton">
+                  Export Tasks
+                </button>
+
+                <button
+                  type="button"
+                  class="planner-button secondary"
+                  id="plannerRefreshButton">
+                  Refresh
+                </button>
+              </div>
+
+            </section>
+
+          </aside>
+
+        </div>
+
+        <div class="planner-bottom-note">
+          <strong>Important:</strong>
+          Study tasks and completion status are intended to synchronize
+          with your EDUVORA account. Actual cross-device synchronization
+          requires the configured Supabase database, authentication and
+          row-level security policies. Browser-only fallback data, if used,
+          is not a substitute for cloud synchronization.
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+
+        <div class="footer-brand">
+          <a href="index.html" class="brand">
+            <span class="brand-mark">E</span>
+            <span class="brand-name">EDUVORA</span>
+          </a>
+          <p>Learn smarter. Prepare better. Move forward.</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+          <a href="privacy-policy.html">Privacy Policy</a>
+          <a href="terms.html">Terms</a>
+        </div>
+
+        <div class="footer-bottom">
+          <p>© <span data-current-year>2026</span> EDUVORA. All rights reserved.</p>
+        </div>
+
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- EDUVORA CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- PLANNER MODULES -->
+  <script src="js/planner.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- PLANNER PAGE SUPPORT -->
+  <script>
+    (() => {
+      "use strict";
+
+      const todayElement = document.getElementById("plannerToday");
+      const dateInput = document.getElementById("plannerDate");
+      const weekContainer = document.getElementById("plannerWeek");
+      const todayButton = document.getElementById("plannerTodayButton");
+
+      if (!todayElement || !dateInput || !weekContainer) return;
+
+      const localDateString = date => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      };
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const todayString = localDateString(today);
+
+      todayElement.textContent = today.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      dateInput.value = todayString;
+
+      const selectedDateLabel = document.getElementById(
+        "plannerSelectedDateLabel"
+      );
+
+      function renderWeek() {
+        const start = new Date(today);
+        const day = start.getDay();
+        const mondayOffset = day === 0 ? -6 : 1 - day;
+
+        start.setDate(start.getDate() + mondayOffset);
+
+        weekContainer.replaceChildren();
+
+        const fragment = document.createDocumentFragment();
+
+        for (let index = 0; index < 7; index++) {
+          const date = new Date(start);
+          date.setDate(start.getDate() + index);
+
+          const dateString = localDateString(date);
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "planner-week-day";
+          button.dataset.date = dateString;
+
+          if (dateString === dateInput.value) {
+            button.classList.add("active");
+          }
+
+          const weekday = document.createElement("span");
+          weekday.textContent = date.toLocaleDateString("en-IN", {
+            weekday: "short"
+          });
+
+          const number = document.createElement("strong");
+          number.textContent = String(date.getDate());
+
+          const marker = document.createElement("small");
+          marker.textContent = dateString === todayString ? "TODAY" : "VIEW";
+
+          button.append(weekday, number, marker);
+
+          button.addEventListener("click", () => {
+            dateInput.value = dateString;
+
+            if (selectedDateLabel) {
+              selectedDateLabel.textContent =
+                "Tasks for " + date.toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric"
+                });
+            }
+
+            renderWeek();
+            document.dispatchEvent(
+              new CustomEvent("eduvora:plannerdatechange", {
+                detail: { date: dateString }
+              })
+            );
+          });
+
+          fragment.appendChild(button);
+        }
+
+        weekContainer.appendChild(fragment);
+      }
+
+      dateInput.addEventListener("change", () => {
+        const date = new Date(dateInput.value + "T12:00:00");
+
+        if (selectedDateLabel && !Number.isNaN(date.getTime())) {
+          selectedDateLabel.textContent =
+            "Tasks for " + date.toLocaleDateString("en-IN", {
+              day: "numeric",
+              month: "short",
+              year: "numeric"
+            });
+        }
+
+        renderWeek();
+
+        document.dispatchEvent(
+          new CustomEvent("eduvora:plannerdatechange", {
+            detail: { date: dateInput.value }
+          })
+        );
+      });
+
+      todayButton.addEventListener("click", () => {
+        dateInput.value = todayString;
+
+        if (selectedDateLabel) {
+          selectedDateLabel.textContent = "Tasks for today";
+        }
+
+        renderWeek();
+
+        document.dispatchEvent(
+          new CustomEvent("eduvora:plannerdatechange", {
+            detail: { date: todayString }
+          })
+        );
+      });
+
+      renderWeek();
+
+    })();
+  </script>
+
+</body>
+</html>
