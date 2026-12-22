@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Manage your EDUVORA student profile, personal details and academic information.">
+  <title>My Profile | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .profile-page {
+      width: min(1100px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 80px;
+    }
+
+    .profile-heading {
+      margin-bottom: 28px;
+    }
+
+    .profile-heading h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      margin: 8px 0;
+    }
+
+    .profile-heading p {
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .profile-panel {
+      padding: 24px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      min-width: 0;
+    }
+
+    .profile-avatar-area {
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #7955ff, #19c5d8);
+      color: #fff;
+      border: 3px solid rgba(255,255,255,.14);
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-avatar-area h2 {
+      margin: 8px 0 5px;
+      font-size: 1.2rem;
+    }
+
+    .profile-email {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .85rem;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-upload {
+      display: inline-block;
+      margin-top: 17px;
+    }
+
+    .profile-upload input {
+      display: none;
+    }
+
+    .profile-side-links {
+      display: grid;
+      gap: 9px;
+      margin-top: 25px;
+    }
+
+    .profile-side-links a {
+      display: block;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.08));
+      color: var(--text-primary, #fff);
+      text-decoration: none;
+      font-size: .9rem;
+    }
+
+    .profile-side-links a:hover,
+    .profile-side-links a[aria-current="page"] {
+      background: rgba(124,92,255,.12);
+      border-color: rgba(124,92,255,.35);
+    }
+
+    .profile-form-section + .profile-form-section {
+      margin-top: 30px;
+      padding-top: 26px;
+      border-top: 1px solid var(--border-color, rgba(255,255,255,.1));
+    }
+
+    .profile-form-section h2 {
+      font-size: 1.15rem;
+      margin: 0 0 7px;
+    }
+
+    .profile-section-description {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .85rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .profile-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .profile-field {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .profile-field.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .profile-field label {
+      font-size: .88rem;
+      font-weight: 600;
+    }
+
+    .profile-field input,
+    .profile-field select,
+    .profile-field textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      border-radius: 11px;
+      background: rgba(255,255,255,.045);
+      color: var(--text-primary, #fff);
+      font: inherit;
+      font-size: .9rem;
+      outline: none;
+    }
+
+    .profile-field select option {
+      color: #111;
+      background: #fff;
+    }
+
+    .profile-field input:focus,
+    .profile-field select:focus,
+    .profile-field textarea:focus {
+      border-color: #8b70ff;
+      box-shadow: 0 0 0 3px rgba(124,92,255,.13);
+    }
+
+    .profile-field textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .profile-field input[type="file"] {
+      padding: 9px;
+    }
+
+    .profile-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+
+    .profile-message {
+      margin-top: 15px;
+      font-size: .88rem;
+      line-height: 1.6;
+      color: var(--text-secondary, #aaa6bd);
+    }
+
+    .profile-account-info {
+      display: grid;
+      gap: 12px;
+    }
+
+    .profile-account-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-color, rgba(255,255,255,.08));
+      font-size: .88rem;
+    }
+
+    .profile-account-row span:first-child {
+      color: var(--text-secondary, #aaa6bd);
+    }
+
+    .profile-account-row span:last-child {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 850px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-side-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .profile-page {
+        width: min(100% - 28px, 1100px);
+        padding-top: 26px;
+      }
+
+      .profile-panel {
+        padding: 18px;
+      }
+
+      .profile-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-field.full-width {
+        grid-column: auto;
+      }
+
+      .profile-side-links {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-form-actions {
+        flex-direction: column;
+      }
+
+      .profile-form-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="planner.html">Planner</a>
+          <a href="analytics.html">Analytics</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="settings.html" class="btn btn-outline btn-sm">Settings</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="profile-page">
+
+      <!-- PAGE INTRO -->
+      <section class="profile-heading">
+        <span class="hero-eyebrow">STUDENT ACCOUNT</span>
+        <h1>My <span class="text-gradient">Profile</span></h1>
+        <p>
+          Manage your personal information, academic details and
+          examination preferences in one place.
+        </p>
+      </section>
+
+      <div class="profile-layout">
+
+        <!-- LEFT PROFILE CARD -->
+        <aside class="profile-panel">
+          <div class="profile-avatar-area">
+
+            <div class="profile-avatar" data-student-avatar>
+              <span data-student-initials>ED</span>
+            </div>
+
+            <h2 data-student-name>Student Name</h2>
+            <p class="profile-email" data-student-email>
+              student@example.com
+            </p>
+
+            <label class="btn btn-outline btn-sm profile-upload">
+              Change Profile Photo
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                data-profile-avatar-upload
+                aria-label="Upload profile photo"
+              >
+            </label>
+
+            <p class="profile-message" data-profile-avatar-message aria-live="polite"></p>
+          </div>
+
+          <nav class="profile-side-links" aria-label="Account navigation">
+            <a href="profile.html" aria-current="page">My Profile</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="analytics.html">My Analytics</a>
+            <a href="planner.html">Study Planner</a>
+            <a href="settings.html">Account Settings</a>
+            <a href="support.html">Help & Support</a>
+          </nav>
+        </aside>
+
+        <!-- PROFILE FORM -->
+        <div class="profile-panel">
+
+          <form id="profileForm" data-profile-form>
+
+            <!-- PERSONAL DETAILS -->
+            <section class="profile-form-section">
+              <h2>Personal Information</h2>
+              <p class="profile-section-description">
+                Keep your personal information accurate and up to date.
+              </p>
+
+              <div class="profile-form-grid">
+
+                <div class="profile-field">
+                  <label for="profileFullName">Full Name</label>
+                  <input
+                    type="text"
+                    id="profileFullName"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    data-profile-field="full_name"
+                    maxlength="100"
+                  >
+                </div>
+
+                <div class="profile-field">
+                  <label for="profileEmail">Email Address</label>
+                  <input
+                    type="email"
+                    id="profileEmail"
+                    name="email"
+                    placeholder="Email address"
+                    autocomplete="email"
+                    data-profile-field="email"
+                    readonly
+                  >
+                </div>
+
+                <div class="profile-field">
+                  <label for="profilePhone">Phone Number</label>
+                  <input
+                    type="tel"
+                    id="profilePhone"
+                    name="phone"
+                    placeholder="Enter phone number"
+                    autocomplete="tel"
+                    data-profile-field="phone"
+                    maxlength="20"
+                  >
+                </div>
+
+                <div class="profile-field">
+                  <label for="profileDob">Date of Birth</label>
+                  <input
+                    type="date"
+                    id="profileDob"
+                    name="date_of_birth"
+                    data-profile-field="date_of_birth"
+                  >
+                </div>
+
+                <div class="profile-field">
+                  <label for="profileGender">Gender</label>
+                  <select
+                    id="profileGender"
+                    name="gender"
+                    data-profile-field="gender"
+                  >
+                    <option value="">Select an option</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                    <option value="prefer_not_to_say">Prefer not to say</option>
+                  </select>
+                </div>
+
+                <div class="profile-field">
+                  <label for="profileCity">City</label>
+                  <input
+                    type="text"
+                    id="profileCity"
+                    name="city"
+                    placeholder="Enter city"
+                    data-profile-field="city"
+                    maxlength="100"
+                  >
+                </div>
+
+                <div class="profile-field">
+                  <label for="profileState">State</label>
+                  <input
+                    type="text"
+                    id="profileState"
+                    name="state"
+                    placeholder="Enter state"
+                    data-profile-field="state"
+                    maxlength="100"
+                  >
+                </div>
+
+                <div class="profile-field">
+                  <label for="profileCountry">Country</label>
+                  <input
+                    type="text"
+                    id="profileCountry"
+                    name="country"
+                    placeholder="Enter country"
+                    data-profile-field="country"
+                    maxlength="100"
+                  >
+                </div>
+
+                <div class="profile-field full-width">
+                  <label for="profileBio">About Me</label>
+                  <textarea
+                    id="profileBio"
+                    name="bio"
+                    placeholder="Tell us a little about yourself..."
+                    data-profile-field="bio"
+                    maxlength="500"
+                  ></textarea>
+                </div>
+
+              </div>
+            </section>
+
+            <!-- ACADEMIC DETAILS -->
+            <section class="profile-form-section">
+              <h2>Academic Information</h2>
+              <p class="profile-section-description">
+                Tell us about your current educational background.
+              </p>
+
+              <div class="profile-form-grid">
+
+                <div class="profile-field">
+                  <label for="profileSchool">School / College Name</label>
+                  <input
+                    type="text"
+                    id="profileSchool"
+                    name="school_name"
+                    placeholder="Enter institution name"
+                    data-profile-field="school_name"
+                    maxlength="150"
+                  >
+                </div>
+
+                <div class="profile-field">
+                  <label for="profileClass">Current Class / Level</label>
+                  <select
+                    id="profileClass"
+                    name="class_level"
+                    data-profile-field="class_level"
+                  >
+                    <option value="">Select your level</option>
+                    <option value="8">Class 8</option>
+                    <option value="9">Class 9</option>
+                    <option value="10">Class 10</option>
+                    <option value="11">Class 11</option>
+                    <option value="12">Class 12</option>
+                    <option value="dropper">Dropper</option>
+                    <option value="undergraduate">Undergraduate</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                <div class="profile-field">
+                  <label for="profileTargetExam">Target Examination</label>
+                  <select
+                    id="profileTargetExam"
+                    name="target_exam"
+                    data-profile-field="target_exam"
+                  >
+                    <option value="">Select target examination</option>
+                    <option value="jee-main">JEE Main</option>
+                    <option value="jee-advanced">JEE Advanced</option>
+                    <option value="neet-ug">NEET UG</option>
+                    <option value="mht-cet-pcm">MHT-CET PCM</option>
+                    <option value="mht-cet-pcb">MHT-CET PCB</option>
+                    <option value="maharashtra-board">Maharashtra Board</option>
+                    <option value="cbse">CBSE</option>
+                    <option value="icse">ICSE</option>
+                    <option value="multiple">Multiple Examinations</option>
+                  </select>
+                </div>
+
+              </div>
+            </section>
+
+            <!-- FORM ACTIONS -->
+            <div class="profile-form-actions">
+              <button
+                type="reset"
+                class="btn btn-outline"
+                data-profile-reset
+              >
+                Reset Changes
+              </button>
+
+              <button
+                type="submit"
+                class="btn btn-primary"
+                data-profile-save
+              >
+                Save Profile
+              </button>
+            </div>
+
+            <p
+              class="profile-message"
+              data-profile-message
+              aria-live="polite"
+            ></p>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- ACCOUNT INFORMATION -->
+      <section class="profile-panel" style="margin-top:22px;">
+        <h2>Account Information</h2>
+        <p class="profile-section-description">
+          Manage your account and access security settings.
+        </p>
+
+        <div class="profile-account-info">
+          <div class="profile-account-row">
+            <span>Account Email</span>
+            <span data-student-email>Not available</span>
+          </div>
+
+          <div class="profile-account-row">
+            <span>Account Status</span>
+            <span data-profile-account-status>Checking account...</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;">
+          <a href="settings.html" class="btn btn-outline btn-sm">
+            Security & Settings
+          </a>
+
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            data-auth-action="logout"
+          >
+            Sign Out
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">
+            Learn smarter. Prepare better. Achieve more.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- EDUVORA CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- PROFILE MODULES -->
+  <script src="js/profile.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
