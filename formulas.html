@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Explore chapter-wise formula sheets and equation explanations for JEE, NEET, MHT-CET and board examinations.">
+  <title>Formula Sheets | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .formula-page {
+      width: min(1150px, calc(100% - 36px));
+      margin: auto;
+      padding: 35px 0 80px;
+    }
+
+    .formula-hero {
+      padding: 32px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(119,83,255,.2), transparent 40%),
+        var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 24px;
+    }
+
+    .formula-hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin: 12px 0;
+    }
+
+    .formula-hero p {
+      max-width: 750px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .formula-context {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .formula-context span {
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: rgba(255,255,255,.06);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .8rem;
+    }
+
+    .formula-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .formula-toolbar input,
+    .formula-toolbar select {
+      flex: 1;
+      min-width: 180px;
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      background: var(--surface-card, rgba(255,255,255,.04));
+      color: var(--text-primary, #fff);
+      font: inherit;
+    }
+
+    .formula-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .formula-content,
+    .formula-sidebar {
+      padding: 23px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 17px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+    }
+
+    .formula-content h2,
+    .formula-sidebar h2 {
+      font-size: 1.15rem;
+      margin-bottom: 15px;
+    }
+
+    .formula-list {
+      display: grid;
+      gap: 13px;
+    }
+
+    .formula-empty {
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.17));
+      border-radius: 13px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .formula-empty strong {
+      display: block;
+      color: var(--text-primary, #fff);
+      margin-bottom: 7px;
+    }
+
+    .formula-sidebar a {
+      display: block;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-color, rgba(255,255,255,.1));
+      color: var(--text-secondary, #aaa6bd);
+      text-decoration: none;
+      font-size: .86rem;
+    }
+
+    .formula-sidebar a:hover {
+      color: var(--text-primary, #fff);
+    }
+
+    .formula-tip {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(124,92,255,.08);
+      border: 1px solid rgba(124,92,255,.2);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+
+    .formula-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    @media(max-width:800px) {
+      .formula-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:600px) {
+      .formula-page {
+        width: calc(100% - 28px);
+      }
+
+      .formula-hero,
+      .formula-content,
+      .formula-sidebar {
+        padding: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="mock-tests.html">Mock Tests</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="formula-page">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="examinations.html">Examinations</a>
+        <span>/</span>
+        <a href="subjects.html">Subjects</a>
+        <span>/</span>
+        <a href="chapters.html">Chapters</a>
+        <span>/</span>
+        <span aria-current="page">Formula Sheets</span>
+      </nav>
+
+      <section class="formula-hero">
+        <span class="hero-eyebrow">EDUVORA REVISION LIBRARY</span>
+
+        <h1>Chapter-wise Formula Sheets</h1>
+
+        <p>
+          Revise important equations, mathematical relationships, physical
+          quantities and formula explanations in one organized learning space.
+        </p>
+
+        <div class="formula-context">
+          <span data-formula-exam>Selected Examination</span>
+          <span data-formula-subject>Selected Subject</span>
+          <span data-formula-chapter>Selected Chapter</span>
+        </div>
+      </section>
+
+      <section class="formula-toolbar" aria-label="Formula filters">
+        <input
+          type="search"
+          id="formulaSearch"
+          data-formula-search
+          placeholder="Search formulas or concepts..."
+          aria-label="Search formulas"
+        >
+
+        <select
+          id="formulaSort"
+          data-formula-sort
+          aria-label="Sort formulas"
+        >
+          <option value="default">Recommended order</option>
+          <option value="name">Formula name: A to Z</option>
+          <option value="recent">Recently added</option>
+        </select>
+      </section>
+
+      <div class="formula-layout">
+
+        <section class="formula-content">
+          <h2>Available Chapter Formulas</h2>
+
+          <p style="color:var(--text-secondary,#aaa6bd);font-size:.84rem;line-height:1.6;margin-bottom:18px;">
+            Explore published formulas with their names, equations and
+            explanations.
+          </p>
+
+          <div
+            class="formula-list"
+            id="formulaList"
+            data-learning-formulas
+          >
+            <div class="formula-empty">
+              <strong>Formula sheets will appear here</strong>
+              Select a chapter through the examination and chapter pages.
+              Published formulas will be displayed when available.
+            </div>
+          </div>
+
+          <div class="formula-actions">
+            <a href="chapters.html" class="btn btn-outline">Back to Chapters</a>
+            <a href="chapter.html" class="btn btn-primary" data-formula-chapter-link>
+              Open Chapter Learning
+            </a>
+          </div>
+        </section>
+
+        <aside class="formula-sidebar">
+          <h2>Continue Learning</h2>
+
+          <a href="chapter.html?tab=notes">Study Notes</a>
+          <a href="chapter.html?tab=formulas">Formula Sheets</a>
+          <a href="chapter.html?tab=videos">Video Lessons</a>
+          <a href="chapter.html?tab=practice">Original Practice Questions</a>
+          <a href="chapter.html?tab=pyq">Authentic Previous-Year Questions</a>
+
+          <div class="formula-tip">
+            <strong>Revision strategy</strong>
+            <p style="margin-top:6px;">
+              Understand when a formula applies, learn its variables and
+              units, and practise using it in different question patterns.
+            </p>
+          </div>
+
+          <div style="margin-top:20px;">
+            <h2>My Learning</h2>
+            <a href="student-progress.html">View Learning Progress</a>
+            <a href="planner.html">Open Study Planner</a>
+            <a href="dashboard.html">Go to Dashboard</a>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">Learn smarter. Prepare better. Achieve more.</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+
+      const examId = params.get("exam") || "";
+      const subjectId = params.get("subject") || "";
+      const chapterId = params.get("chapter") || "";
+
+      const chapterLink = document.querySelector("[data-formula-chapter-link]");
+
+      if (chapterLink && chapterId) {
+        const url = new URL("chapter.html", window.location.href);
+
+        if (examId) url.searchParams.set("exam", examId);
+        if (subjectId) url.searchParams.set("subject", subjectId);
+
+        url.searchParams.set("chapter", chapterId);
+        url.searchParams.set("tab", "formulas");
+
+        chapterLink.href = url.toString();
+      }
+
+      document.documentElement.dataset.examId = examId;
+      document.documentElement.dataset.subjectId = subjectId;
+      document.documentElement.dataset.chapterId = chapterId;
+
+      const search = document.querySelector("[data-formula-search]");
+      const sort = document.querySelector("[data-formula-sort]");
+      const list = document.querySelector("[data-learning-formulas]");
+
+      function filterFormulas() {
+        if (!list) return;
+
+        const query = (search?.value || "").trim().toLowerCase();
+
+        const cards = Array.from(list.children).filter(element =>
+          element.nodeType === 1 &&
+          !element.classList.contains("formula-empty")
+        );
+
+        cards.forEach(card => {
+          const text = (card.textContent || "").toLowerCase();
+          card.hidden = query !== "" && !text.includes(query);
+        });
+
+        if (sort?.value === "name") {
+          cards.sort((a, b) =>
+            a.textContent.trim().localeCompare(b.textContent.trim())
+          );
+        } else if (sort?.value === "recent") {
+          cards.sort((a, b) => {
+            const dateA = Date.parse(a.dataset.createdAt || "") || 0;
+            const dateB = Date.parse(b.dataset.createdAt || "") || 0;
+            return dateB - dateA;
+          });
+        }
+
+        cards.forEach(card => list.appendChild(card));
+      }
+
+      search?.addEventListener("input", filterFormulas);
+      sort?.addEventListener("change", filterFormulas);
+
+      if (list) {
+        new MutationObserver(filterFormulas).observe(list, {
+          childList: true
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
