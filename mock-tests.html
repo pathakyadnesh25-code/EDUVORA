@@ -1,0 +1,746 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Attempt JEE, NEET, MHT-CET and board examination mock tests on EDUVORA.">
+  <title>Mock Tests | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .mock-page {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 80px;
+    }
+
+    .mock-hero {
+      padding: 34px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(124,92,255,.18), transparent 35%),
+        var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 30px;
+    }
+
+    .mock-hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin: 10px 0;
+    }
+
+    .mock-hero p {
+      max-width: 700px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .mock-hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .mock-section {
+      margin-top: 32px;
+    }
+
+    .mock-section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .mock-section-heading h2 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .mock-filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .mock-filter {
+      padding: 9px 16px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.12));
+      border-radius: 30px;
+      background: transparent;
+      color: var(--text-primary, #fff);
+      cursor: pointer;
+      font: inherit;
+      font-size: .88rem;
+    }
+
+    .mock-filter.active,
+    .mock-filter[aria-pressed="true"] {
+      background: rgba(124,92,255,.18);
+      border-color: rgba(124,92,255,.65);
+    }
+
+    .mock-test-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .mock-test-card {
+      padding: 23px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 14px;
+    }
+
+    .mock-test-card h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.45;
+    }
+
+    .mock-test-card p {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .88rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .mock-test-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .mock-meta-item {
+      font-size: .78rem;
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.055);
+      color: var(--text-secondary, #aaa6bd);
+    }
+
+    .mock-test-card .btn {
+      width: 100%;
+      margin-top: 5px;
+    }
+
+    .mock-instructions,
+    .mock-exam-shell {
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 22px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      padding: 25px;
+      margin-top: 24px;
+    }
+
+    .mock-instructions h2,
+    .mock-exam-shell h2 {
+      margin-top: 0;
+    }
+
+    .mock-instruction-list {
+      padding-left: 22px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.9;
+    }
+
+    .mock-test-status {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .88rem;
+      line-height: 1.6;
+    }
+
+    .mock-exam-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-color, rgba(255,255,255,.1));
+      margin-bottom: 20px;
+    }
+
+    .mock-timer {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(124,92,255,.12);
+      border: 1px solid rgba(124,92,255,.25);
+    }
+
+    .mock-exam-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 22px;
+    }
+
+    .mock-question-panel,
+    .mock-navigation-panel {
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .mock-question-text {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin: 18px 0;
+    }
+
+    .mock-options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mock-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.12));
+      border-radius: 12px;
+      cursor: pointer;
+      line-height: 1.6;
+    }
+
+    .mock-option:hover {
+      border-color: rgba(124,92,255,.6);
+    }
+
+    .mock-option input {
+      margin-top: 5px;
+      accent-color: #8b70ff;
+    }
+
+    .mock-question-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .mock-question-map {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .mock-question-number {
+      min-height: 38px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.12));
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-primary, #fff);
+      cursor: pointer;
+    }
+
+    .mock-question-number.answered {
+      background: rgba(34,197,94,.14);
+      border-color: rgba(34,197,94,.45);
+    }
+
+    .mock-question-number.review {
+      background: rgba(245,158,11,.14);
+      border-color: rgba(245,158,11,.5);
+    }
+
+    .mock-question-number.current {
+      outline: 2px solid rgba(124,92,255,.8);
+      outline-offset: 2px;
+    }
+
+    .mock-legend {
+      display: grid;
+      gap: 8px;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+    }
+
+    .mock-legend span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mock-legend i {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: rgba(255,255,255,.2);
+    }
+
+    .mock-legend .legend-answered {
+      background: #22c55e;
+    }
+
+    .mock-legend .legend-review {
+      background: #f59e0b;
+    }
+
+    .mock-exam-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .mock-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .mock-summary-item {
+      padding: 15px;
+      border-radius: 13px;
+      background: rgba(255,255,255,.045);
+      text-align: center;
+    }
+
+    .mock-summary-item strong {
+      display: block;
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+    }
+
+    .mock-summary-item span {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .8rem;
+    }
+
+    .mock-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 950px) {
+      .mock-test-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .mock-exam-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .mock-page {
+        width: min(100% - 28px, 1200px);
+        padding-top: 25px;
+      }
+
+      .mock-hero {
+        padding: 23px;
+      }
+
+      .mock-test-list {
+        grid-template-columns: 1fr;
+      }
+
+      .mock-instructions,
+      .mock-exam-shell {
+        padding: 17px;
+      }
+
+      .mock-question-panel,
+      .mock-navigation-panel {
+        padding: 15px;
+      }
+
+      .mock-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="planner.html">Planner</a>
+          <a href="analytics.html">Analytics</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="mock-page">
+
+      <!-- HERO -->
+      <section class="mock-hero">
+        <span class="hero-eyebrow">EXAM SIMULATION CENTRE</span>
+        <h1>Mock Tests. <span class="text-gradient">Real Preparation.</span></h1>
+        <p>
+          Practise in a focused examination environment, improve your
+          time management and analyse your performance after each test.
+          Select an available mock test to begin.
+        </p>
+
+        <div class="mock-hero-actions">
+          <a href="#available-tests" class="btn btn-primary">
+            Explore Mock Tests
+          </a>
+          <a href="analytics.html" class="btn btn-outline">
+            View Analytics
+          </a>
+        </div>
+      </section>
+
+      <!-- TEST CATALOGUE -->
+      <section class="mock-section" id="available-tests">
+        <div class="mock-section-heading">
+          <h2>Available Mock Tests</h2>
+          <span class="mock-test-status" data-mock-test-count>
+            Loading available tests...
+          </span>
+        </div>
+
+        <div class="mock-filter-row" aria-label="Filter mock tests">
+          <button class="mock-filter active" type="button" data-mock-filter="all" aria-pressed="true">
+            All Tests
+          </button>
+          <button class="mock-filter" type="button" data-mock-filter="jee-main" aria-pressed="false">
+            JEE Main
+          </button>
+          <button class="mock-filter" type="button" data-mock-filter="jee-advanced" aria-pressed="false">
+            JEE Advanced
+          </button>
+          <button class="mock-filter" type="button" data-mock-filter="neet-ug" aria-pressed="false">
+            NEET UG
+          </button>
+          <button class="mock-filter" type="button" data-mock-filter="mht-cet-pcm" aria-pressed="false">
+            MHT-CET PCM
+          </button>
+          <button class="mock-filter" type="button" data-mock-filter="mht-cet-pcb" aria-pressed="false">
+            MHT-CET PCB
+          </button>
+          <button class="mock-filter" type="button" data-mock-filter="board" aria-pressed="false">
+            Board Exams
+          </button>
+        </div>
+
+        <div
+          class="mock-test-list"
+          data-mock-test-list
+          aria-live="polite"
+        >
+          <div class="analytics-empty-note">
+            Loading published mock tests. Available tests will appear here
+            when the EDUVORA database is connected.
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTRUCTIONS -->
+      <section class="mock-section mock-instructions" id="test-instructions">
+        <h2>Examination Instructions</h2>
+
+        <p class="mock-test-status">
+          Read the instructions before starting a test.
+        </p>
+
+        <ol class="mock-instruction-list">
+          <li>Check the examination name, duration and maximum marks.</li>
+          <li>Read the question carefully before selecting an answer.</li>
+          <li>Use the question navigation panel to move between questions.</li>
+          <li>Mark questions for review if you want to revisit them.</li>
+          <li>Check unanswered questions before submitting your attempt.</li>
+          <li>Do not refresh or close the examination page during an attempt.</li>
+          <li>Submit your test when you have finished.</li>
+        </ol>
+
+        <p class="mock-test-status">
+          The actual examination rules, marking scheme and time limit
+          must be configured for each published test.
+        </p>
+      </section>
+
+      <!-- EXAMINATION INTERFACE -->
+      <section
+        class="mock-section mock-exam-shell mock-hidden"
+        data-mock-exam
+        aria-label="Mock examination"
+      >
+        <div class="mock-exam-topbar">
+          <div>
+            <span class="hero-eyebrow">EXAMINATION IN PROGRESS</span>
+            <h2 data-mock-exam-title>Mock Examination</h2>
+            <p class="mock-test-status" data-mock-exam-progress>
+              Question progress will appear here.
+            </p>
+          </div>
+
+          <div class="mock-timer" data-mock-timer aria-live="off">
+            --:--
+          </div>
+        </div>
+
+        <div class="mock-exam-layout">
+
+          <!-- QUESTION AREA -->
+          <div class="mock-question-panel">
+            <div class="mock-test-status" data-mock-question-number>
+              Question
+            </div>
+
+            <div
+              class="mock-question-text"
+              data-mock-question
+              aria-live="polite"
+            >
+              Question content will appear here.
+            </div>
+
+            <div
+              class="mock-options"
+              data-mock-options
+            >
+              <div class="analytics-empty-note">
+                Question options will appear here.
+              </div>
+            </div>
+
+            <div class="mock-question-controls">
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                data-mock-previous
+              >
+                Previous
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                data-mock-review
+              >
+                Mark for Review
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                data-mock-next
+              >
+                Save & Next
+              </button>
+            </div>
+          </div>
+
+          <!-- QUESTION NAVIGATION -->
+          <aside class="mock-navigation-panel">
+            <h3>Question Palette</h3>
+
+            <p class="mock-test-status" data-mock-palette-summary>
+              Navigate between questions.
+            </p>
+
+            <div
+              class="mock-question-map"
+              data-mock-question-navigation
+            >
+              <!-- Question buttons are generated by mock-test.js. -->
+            </div>
+
+            <div class="mock-legend">
+              <span><i class="legend-answered"></i> Answered</span>
+              <span><i class="legend-review"></i> Marked for review</span>
+              <span><i></i> Not answered</span>
+            </div>
+
+            <div style="margin-top:20px;">
+              <button
+                type="button"
+                class="btn btn-primary"
+                data-mock-submit
+                style="width:100%;"
+              >
+                Submit Test
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="mock-exam-footer">
+          <span class="mock-test-status" data-mock-save-status>
+            Your answers are managed by the examination module.
+          </span>
+
+          <a href="support.html" class="btn btn-outline btn-sm">
+            Need Help?
+          </a>
+        </div>
+      </section>
+
+      <!-- SUBMISSION SUMMARY -->
+      <section
+        class="mock-section mock-exam-shell mock-hidden"
+        data-mock-submission
+        aria-live="polite"
+      >
+        <span class="hero-eyebrow">TEST SUBMISSION</span>
+        <h2>Review Your Attempt</h2>
+
+        <p class="mock-test-status" data-mock-submission-message>
+          Check your attempt before submitting.
+        </p>
+
+        <div class="mock-summary">
+          <div class="mock-summary-item">
+            <strong data-mock-answered-count>--</strong>
+            <span>Answered</span>
+          </div>
+
+          <div class="mock-summary-item">
+            <strong data-mock-unanswered-count>--</strong>
+            <span>Unanswered</span>
+          </div>
+
+          <div class="mock-summary-item">
+            <strong data-mock-review-count>--</strong>
+            <span>Marked for Review</span>
+          </div>
+        </div>
+
+        <div class="mock-hero-actions">
+          <button
+            type="button"
+            class="btn btn-outline"
+            data-mock-return
+          >
+            Return to Test
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-mock-confirm-submit
+          >
+            Confirm Submission
+          </button>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="mock-section">
+        <div class="mock-section-heading">
+          <h2>Previous Test Attempts</h2>
+          <a href="results.html" class="btn btn-outline btn-sm">
+            View Results
+          </a>
+        </div>
+
+        <div class="mock-instructions">
+          <p class="mock-test-status">
+            Your submitted tests and available results can be reviewed
+            through the results section after your account data and
+            test records have been saved successfully.
+          </p>
+
+          <a href="results.html" class="btn btn-outline btn-sm">
+            Open Test History
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">
+            Learn smarter. Prepare better. Achieve more.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- EDUVORA CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- MOCK TEST MODULES -->
+  <script src="js/mock-test.js"></script>
+  <script src="js/results.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
