@@ -1,0 +1,573 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Review your EDUVORA mock test results, scores, accuracy, answer analysis and learning performance.">
+  <title>Test Results | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .results-page {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 80px;
+    }
+
+    .results-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .results-heading h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin: 8px 0;
+    }
+
+    .results-heading p {
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+      max-width: 650px;
+    }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .results-section {
+      margin-top: 30px;
+    }
+
+    .results-section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 16px;
+    }
+
+    .results-section-heading h2 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .results-card {
+      padding: 22px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 18px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      min-width: 0;
+    }
+
+    .results-card-label {
+      font-size: .88rem;
+      color: var(--text-secondary, #aaa6bd);
+      margin-bottom: 12px;
+    }
+
+    .results-card-value {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      overflow-wrap: anywhere;
+    }
+
+    .results-card-note {
+      font-size: .8rem;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .results-panel {
+      padding: 24px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      min-width: 0;
+    }
+
+    .results-panel h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .results-panel-description {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .87rem;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .results-two-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .results-three-column {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .results-data-area {
+      min-height: 90px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+      font-size: .9rem;
+    }
+
+    .results-empty {
+      padding: 20px;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.15));
+      border-radius: 14px;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .9rem;
+      line-height: 1.7;
+    }
+
+    .results-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .84rem;
+      line-height: 1.5;
+    }
+
+    .results-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8b82a8;
+    }
+
+    .results-answer-review {
+      display: grid;
+      gap: 13px;
+    }
+
+    .results-answer-item {
+      padding: 17px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 14px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .results-answer-item h4 {
+      margin: 0 0 10px;
+      line-height: 1.6;
+    }
+
+    .results-answer-item p {
+      margin: 6px 0;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.6;
+      font-size: .88rem;
+    }
+
+    .results-answer-item .correct-answer {
+      color: #4ade80;
+    }
+
+    .results-answer-item .incorrect-answer {
+      color: #fb7185;
+    }
+
+    .results-footer-note {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.7;
+      margin-top: 25px;
+    }
+
+    @media (max-width: 900px) {
+      .results-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .results-two-column {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .results-page {
+        width: min(100% - 28px, 1200px);
+        padding-top: 26px;
+      }
+
+      .results-heading {
+        flex-direction: column;
+      }
+
+      .results-actions {
+        width: 100%;
+      }
+
+      .results-actions .btn {
+        flex: 1;
+      }
+
+      .results-grid,
+      .results-three-column {
+        grid-template-columns: 1fr;
+      }
+
+      .results-panel,
+      .results-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="mock-tests.html">Mock Tests</a>
+          <a href="analytics.html">Analytics</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="results-page">
+
+      <!-- INTRO -->
+      <section class="results-heading">
+        <div>
+          <span class="hero-eyebrow">PERFORMANCE REPORT</span>
+          <h1>Test <span class="text-gradient">Results</span></h1>
+          <p>
+            Review your examination performance, understand your mistakes,
+            analyse your accuracy and identify areas that need improvement.
+          </p>
+          <div class="results-status" style="margin-top:14px;">
+            Your report is linked to your submitted examination attempt.
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <a href="mock-tests.html" class="btn btn-primary">
+            Take Another Test
+          </a>
+          <a href="analytics.html" class="btn btn-outline">
+            View Analytics
+          </a>
+        </div>
+      </section>
+
+      <!-- RESULT OVERVIEW -->
+      <section class="results-section">
+        <div class="results-section-heading">
+          <h2>Performance Overview</h2>
+        </div>
+
+        <div class="results-grid">
+          <article class="results-card">
+            <div class="results-card-label">Total Score</div>
+            <div class="results-card-value" data-result-score>
+              --
+            </div>
+            <div class="results-card-note">
+              Obtained marks out of maximum marks
+            </div>
+          </article>
+
+          <article class="results-card">
+            <div class="results-card-label">Percentage</div>
+            <div class="results-card-value" data-result-percentage>
+              --
+            </div>
+            <div class="results-card-note">
+              Overall examination percentage
+            </div>
+          </article>
+
+          <article class="results-card">
+            <div class="results-card-label">Accuracy</div>
+            <div class="results-card-value" data-result-accuracy>
+              --
+            </div>
+            <div class="results-card-note">
+              Accuracy based on attempted questions
+            </div>
+          </article>
+
+          <article class="results-card">
+            <div class="results-card-label">Time Taken</div>
+            <div class="results-card-value" data-result-time>
+              --
+            </div>
+            <div class="results-card-note">
+              Recorded examination duration
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- QUESTION BREAKDOWN -->
+      <section class="results-section">
+        <div class="results-section-heading">
+          <h2>Question Breakdown</h2>
+        </div>
+
+        <div class="results-three-column">
+          <article class="results-card">
+            <div class="results-card-label">Correct Answers</div>
+            <div class="results-card-value" data-result-correct>
+              --
+            </div>
+            <div class="results-card-note">
+              Correctly answered questions
+            </div>
+          </article>
+
+          <article class="results-card">
+            <div class="results-card-label">Incorrect Answers</div>
+            <div class="results-card-value" data-result-incorrect>
+              --
+            </div>
+            <div class="results-card-note">
+              Incorrectly answered questions
+            </div>
+          </article>
+
+          <article class="results-card">
+            <div class="results-card-label">Unanswered</div>
+            <div class="results-card-value" data-result-unanswered>
+              --
+            </div>
+            <div class="results-card-note">
+              Questions left unanswered
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SUBJECT ANALYSIS -->
+      <section class="results-section">
+        <div class="results-section-heading">
+          <h2>Subject-wise Performance</h2>
+        </div>
+
+        <article class="results-panel">
+          <h3>Subject Analysis</h3>
+          <p class="results-panel-description">
+            Understand your performance across individual subjects
+            and identify which areas need additional practice.
+          </p>
+
+          <div
+            class="results-data-area"
+            data-result-subject-performance
+            aria-live="polite"
+          >
+            <div class="results-empty">
+              Subject-wise results will appear when subject-level
+              question and answer data is available.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ANSWER REVIEW -->
+      <section class="results-section">
+        <div class="results-section-heading">
+          <h2>Answer Review</h2>
+        </div>
+
+        <article class="results-panel">
+          <h3>Review Your Responses</h3>
+          <p class="results-panel-description">
+            Examine your submitted answers, compare them with the
+            verified correct answers and learn from mistakes.
+          </p>
+
+          <div
+            class="results-data-area results-answer-review"
+            data-result-answer-review
+            aria-live="polite"
+          >
+            <div class="results-empty">
+              Answer-by-answer analysis will appear after the
+              examination has been successfully graded and
+              the review data is available.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- TEST HISTORY -->
+      <section class="results-section">
+        <div class="results-section-heading">
+          <h2>Previous Test Attempts</h2>
+        </div>
+
+        <article class="results-panel">
+          <h3>Your Examination History</h3>
+          <p class="results-panel-description">
+            Review your previously submitted tests and compare your
+            progress over time.
+          </p>
+
+          <div
+            class="results-data-area"
+            data-result-history
+            aria-live="polite"
+          >
+            <div class="results-empty">
+              Your test history will appear here when previous
+              examination attempts are available.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- NEXT STEPS -->
+      <section class="results-section">
+        <div class="results-section-heading">
+          <h2>Improve Your Next Attempt</h2>
+        </div>
+
+        <div class="results-three-column">
+          <article class="results-panel">
+            <h3>Revise Concepts</h3>
+            <p class="results-panel-description">
+              Revisit difficult concepts and strengthen your
+              understanding of the subject.
+            </p>
+            <a href="examinations.html" class="btn btn-outline btn-sm">
+              Explore Chapters
+            </a>
+          </article>
+
+          <article class="results-panel">
+            <h3>Practise More</h3>
+            <p class="results-panel-description">
+              Solve additional questions and improve your
+              speed and accuracy.
+            </p>
+            <a href="mock-tests.html" class="btn btn-outline btn-sm">
+              Practise Tests
+            </a>
+          </article>
+
+          <article class="results-panel">
+            <h3>Track Progress</h3>
+            <p class="results-panel-description">
+              Monitor your study time, learning progress and
+              performance trends.
+            </p>
+            <a href="analytics.html" class="btn btn-outline btn-sm">
+              Open Analytics
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <p class="results-footer-note">
+        Results are displayed only when the corresponding examination
+        attempt has been saved and graded. Scores, correct answers and
+        explanations must be calculated or released through trusted
+        backend logic. The browser interface must not be treated as
+        the authority for examination grading.
+      </p>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">
+            Learn smarter. Prepare better. Achieve more.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- EDUVORA CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- RESULTS MODULES -->
+  <script src="js/results.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
