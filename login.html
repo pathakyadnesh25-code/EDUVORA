@@ -1,0 +1,990 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+
+  <title>Login or Create Account | EDUVORA</title>
+  <meta name="description" content="Sign in to EDUVORA or create your student account to access your learning dashboard and exam preparation resources.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .auth-page {
+      min-height: calc(100vh - 100px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 55px 20px 75px;
+    }
+
+    .auth-layout {
+      width: min(1050px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 55px;
+      align-items: center;
+    }
+
+    .auth-intro {
+      max-width: 460px;
+    }
+
+    .auth-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 15px;
+      border: 1px solid rgba(139, 92, 246, .35);
+      border-radius: 30px;
+      background: rgba(139, 92, 246, .10);
+      color: #c4b5fd;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .auth-intro h1 {
+      margin: 22px 0 18px;
+      font-size: clamp(36px, 5vw, 56px);
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: -2px;
+    }
+
+    .auth-gradient {
+      background: linear-gradient(100deg, #a78bfa, #60a5fa, #5eead4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .auth-intro > p {
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .auth-benefits {
+      display: grid;
+      gap: 17px;
+      margin-top: 32px;
+    }
+
+    .auth-benefit {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .auth-benefit-icon {
+      width: 39px;
+      height: 39px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(139, 92, 246, .25);
+      border-radius: 12px;
+      background: rgba(139, 92, 246, .10);
+      color: #c4b5fd;
+      font-size: 17px;
+    }
+
+    .auth-benefit strong {
+      display: block;
+      margin: 2px 0 5px;
+      font-size: 13px;
+    }
+
+    .auth-benefit span {
+      display: block;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 470px;
+      margin: 0 auto;
+      padding: 35px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.10));
+      border-radius: 24px;
+      background: rgba(20, 17, 39, .88);
+      box-shadow: 0 25px 75px rgba(0,0,0,.25);
+      backdrop-filter: blur(18px);
+    }
+
+    .auth-card-header {
+      margin-bottom: 25px;
+    }
+
+    .auth-card-header h2 {
+      margin: 0 0 9px;
+      font-size: 27px;
+      font-weight: 850;
+    }
+
+    .auth-card-header p {
+      margin: 0;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 25px;
+      padding: 5px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.08));
+      border-radius: 12px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .auth-mode-tab {
+      min-height: 42px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary, #aaa7bd);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .auth-mode-tab.active {
+      background: linear-gradient(100deg, #8b5cf6, #6366f1);
+      color: #fff;
+    }
+
+    .auth-form {
+      display: grid;
+      gap: 17px;
+    }
+
+    .auth-field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .auth-field label {
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .auth-field input {
+      width: 100%;
+      min-height: 47px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      border-radius: 11px;
+      outline: none;
+      background: rgba(255,255,255,.035);
+      color: var(--text-primary, #fff);
+      font: inherit;
+      font-size: 13px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .auth-field input:focus {
+      border-color: #9b7cf5;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, .13);
+    }
+
+    .auth-field input::placeholder {
+      color: #77738b;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 52px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #aaa7bd;
+      cursor: pointer;
+    }
+
+    .password-toggle:hover {
+      background: rgba(255,255,255,.07);
+      color: white;
+    }
+
+    .auth-form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .auth-remember {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .auth-remember input {
+      accent-color: #8b5cf6;
+    }
+
+    .auth-link {
+      border: 0;
+      background: none;
+      color: #b7a0ff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .auth-link:hover {
+      color: #d2c4ff;
+      text-decoration: underline;
+    }
+
+    .auth-submit {
+      width: 100%;
+      min-height: 49px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(100deg, #8b5cf6, #6366f1);
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .auth-submit:hover {
+      transform: translateY(-2px);
+    }
+
+    .auth-submit:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .auth-terms {
+      margin: 0;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 11px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .auth-terms a {
+      color: #b7a0ff;
+      text-decoration: none;
+    }
+
+    .auth-message {
+      display: none;
+      padding: 12px 14px;
+      border: 1px solid rgba(96, 165, 250, .25);
+      border-radius: 10px;
+      background: rgba(96, 165, 250, .08);
+      color: #c9ddff;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .auth-message:not(:empty) {
+      display: block;
+    }
+
+    .auth-message[data-type="error"] {
+      border-color: rgba(248, 113, 113, .3);
+      background: rgba(248, 113, 113, .08);
+      color: #fecaca;
+    }
+
+    .auth-message[data-type="success"] {
+      border-color: rgba(52, 211, 153, .3);
+      background: rgba(52, 211, 153, .08);
+      color: #a7f3d0;
+    }
+
+    .auth-extra-fields {
+      display: none;
+      gap: 17px;
+    }
+
+    .auth-card[data-mode="register"] .auth-extra-fields {
+      display: grid;
+    }
+
+    .auth-card[data-mode="register"] .login-only {
+      display: none;
+    }
+
+    .auth-card[data-mode="login"] .register-only {
+      display: none;
+    }
+
+    .auth-card[data-mode="reset"] .auth-mode-tabs,
+    .auth-card[data-mode="reset"] .auth-extra-fields {
+      display: none;
+    }
+
+    .auth-card[data-mode="reset"] .login-only,
+    .auth-card[data-mode="reset"] .register-only {
+      display: none;
+    }
+
+    .auth-card[data-mode="reset"] .reset-only {
+      display: block;
+    }
+
+    .reset-only {
+      display: none;
+    }
+
+    .auth-back-link {
+      display: inline-block;
+      margin-top: 18px;
+      color: #b7a0ff;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .auth-back-link:hover {
+      text-decoration: underline;
+    }
+
+    .auth-security-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 20px;
+      color: var(--text-secondary, #aaa7bd);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 850px) {
+      .auth-layout {
+        grid-template-columns: 1fr;
+        gap: 35px;
+      }
+
+      .auth-intro {
+        max-width: 600px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .auth-benefits {
+        max-width: 460px;
+        margin: 25px auto 0;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .auth-page {
+        padding: 35px 14px 55px;
+      }
+
+      .auth-card {
+        padding: 25px 20px;
+        border-radius: 19px;
+      }
+
+      .auth-intro h1 {
+        font-size: 37px;
+      }
+
+      .auth-intro > p {
+        font-size: 13px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auth-field input,
+      .auth-submit {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-inner">
+
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-mark">E</span>
+          <span class="brand-name">EDUVORA</span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Open navigation menu"
+          aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="login.html" class="btn btn-secondary">Login / Register</a>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- AUTHENTICATION -->
+    <main id="main-content" class="auth-page">
+
+      <div class="auth-layout">
+
+        <!-- INTRODUCTION -->
+        <section class="auth-intro">
+
+          <span class="auth-eyebrow">
+            <span aria-hidden="true">✦</span>
+            YOUR LEARNING JOURNEY STARTS HERE
+          </span>
+
+          <h1>
+            Your goals deserve
+            <span class="auth-gradient">a better plan.</span>
+          </h1>
+
+          <p>
+            Sign in to continue learning or create your EDUVORA account.
+            Organize your preparation, practice consistently and understand
+            your learning progress.
+          </p>
+
+          <div class="auth-benefits">
+
+            <div class="auth-benefit">
+              <div class="auth-benefit-icon" aria-hidden="true">◎</div>
+              <div>
+                <strong>Your learning dashboard</strong>
+                <span>Keep track of study activity and learning progress.</span>
+              </div>
+            </div>
+
+            <div class="auth-benefit">
+              <div class="auth-benefit-icon" aria-hidden="true">✦</div>
+              <div>
+                <strong>Structured exam preparation</strong>
+                <span>Explore learning resources for your selected examination.</span>
+              </div>
+            </div>
+
+            <div class="auth-benefit">
+              <div class="auth-benefit-icon" aria-hidden="true">↗</div>
+              <div>
+                <strong>Understand your performance</strong>
+                <span>Use practice and test insights to guide your next steps.</span>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- AUTH CARD -->
+        <section
+          class="auth-card"
+          id="authCard"
+          data-mode="login"
+          aria-labelledby="auth-heading">
+
+          <div class="auth-card-header">
+            <h2 id="auth-heading">Welcome back</h2>
+            <p id="auth-description">Sign in to access your EDUVORA account.</p>
+          </div>
+
+          <!-- LOGIN / REGISTER TABS -->
+          <div class="auth-mode-tabs" role="tablist" aria-label="Account access mode">
+
+            <button
+              type="button"
+              class="auth-mode-tab active"
+              id="loginTab"
+              role="tab"
+              aria-selected="true"
+              aria-controls="authForm"
+              data-auth-mode="login">
+              Login
+            </button>
+
+            <button
+              type="button"
+              class="auth-mode-tab"
+              id="registerTab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="authForm"
+              data-auth-mode="register">
+              Create Account
+            </button>
+
+          </div>
+
+          <!-- AUTH MESSAGE -->
+          <div
+            class="auth-message"
+            id="authMessage"
+            data-auth-message
+            role="status"
+            aria-live="polite">
+          </div>
+
+          <!-- LOGIN AND REGISTER FORM -->
+          <form
+            class="auth-form"
+            id="authForm"
+            data-auth-form="login"
+            novalidate>
+
+            <!-- NAME -->
+            <div class="auth-extra-fields">
+
+              <div class="auth-field">
+                <label for="fullName">Full name</label>
+                <input
+                  type="text"
+                  id="fullName"
+                  name="full_name"
+                  placeholder="Enter your full name"
+                  autocomplete="name"
+                  maxlength="100"
+                  data-register-name>
+              </div>
+
+              <div class="auth-field">
+                <label for="confirmPassword">Confirm password</label>
+                <div class="password-wrapper">
+                  <input
+                    type="password"
+                    id="confirmPassword"
+                    name="confirm_password"
+                    placeholder="Confirm your password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    data-confirm-password>
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    data-password-toggle
+                    aria-label="Show or hide confirm password">
+                    ◉
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- EMAIL -->
+            <div class="auth-field">
+              <label for="email">Email address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                maxlength="254"
+                required>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="auth-field">
+              <label for="password">Password</label>
+
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  minlength="8"
+                  required>
+
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-password-toggle
+                  aria-label="Show or hide password">
+                  ◉
+                </button>
+              </div>
+            </div>
+
+            <!-- LOGIN OPTIONS -->
+            <div class="auth-form-row login-only">
+
+              <label class="auth-remember">
+                <input type="checkbox" name="remember_me" id="rememberMe">
+                Remember me
+              </label>
+
+              <button
+                type="button"
+                class="auth-link"
+                id="forgotPasswordButton">
+                Forgot password?
+              </button>
+
+            </div>
+
+            <!-- REGISTER TERMS -->
+            <div class="register-only">
+              <label class="auth-remember">
+                <input type="checkbox" id="acceptTerms" required>
+                I agree to the
+                <a class="auth-link" href="terms.html">Terms</a>
+                and
+                <a class="auth-link" href="privacy-policy.html">Privacy Policy</a>.
+              </label>
+            </div>
+
+            <!-- SUBMIT -->
+            <button
+              type="submit"
+              class="auth-submit"
+              id="authSubmitButton">
+              Sign In
+            </button>
+
+            <p class="auth-terms">
+              Your account information is handled according to
+              EDUVORA's privacy and security policies.
+            </p>
+
+          </form>
+
+          <!-- PASSWORD RESET FORM -->
+          <form
+            class="auth-form"
+            id="resetForm"
+            data-auth-form="reset"
+            hidden
+            novalidate>
+
+            <div class="auth-field">
+              <label for="resetEmail">Registered email address</label>
+              <input
+                type="email"
+                id="resetEmail"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                maxlength="254"
+                required>
+            </div>
+
+            <button type="submit" class="auth-submit">
+              Send Password Reset Link
+            </button>
+
+            <a href="#" class="auth-back-link" id="backToLogin">
+              ← Back to login
+            </a>
+
+          </form>
+
+          <div class="auth-security-note">
+            <span aria-hidden="true">🔒</span>
+            Secure account access
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+
+        <div class="footer-brand">
+          <a href="index.html" class="brand">
+            <span class="brand-mark">E</span>
+            <span class="brand-name">EDUVORA</span>
+          </a>
+          <p>Learn smarter. Prepare better. Move forward.</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+          <a href="privacy-policy.html">Privacy Policy</a>
+          <a href="terms.html">Terms</a>
+        </div>
+
+        <div class="footer-bottom">
+          <p>© <span data-current-year>2026</span> EDUVORA. All rights reserved.</p>
+        </div>
+
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- EDUVORA CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- PAGE INTERACTIONS -->
+  <script>
+    (() => {
+      "use strict";
+
+      const card = document.getElementById("authCard");
+      const authForm = document.getElementById("authForm");
+      const resetForm = document.getElementById("resetForm");
+      const heading = document.getElementById("auth-heading");
+      const description = document.getElementById("auth-description");
+      const submitButton = document.getElementById("authSubmitButton");
+      const message = document.getElementById("authMessage");
+
+      const loginTab = document.getElementById("loginTab");
+      const registerTab = document.getElementById("registerTab");
+      const forgotButton = document.getElementById("forgotPasswordButton");
+      const backButton = document.getElementById("backToLogin");
+
+      if (!card || !authForm || !resetForm) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const initialMode = params.get("mode");
+
+      function showMessage(text, type = "info") {
+        if (!message) return;
+
+        message.textContent = text;
+        message.dataset.type = type;
+      }
+
+      function clearMessage() {
+        if (!message) return;
+
+        message.textContent = "";
+        delete message.dataset.type;
+      }
+
+      function setMode(mode) {
+        card.dataset.mode = mode;
+        clearMessage();
+
+        const isLogin = mode === "login";
+        const isRegister = mode === "register";
+        const isReset = mode === "reset";
+
+        authForm.hidden = isReset;
+        resetForm.hidden = !isReset;
+
+        loginTab.classList.toggle("active", isLogin);
+        registerTab.classList.toggle("active", isRegister);
+
+        loginTab.setAttribute("aria-selected", String(isLogin));
+        registerTab.setAttribute("aria-selected", String(isRegister));
+
+        authForm.dataset.authForm = mode === "register" ? "register" : "login";
+
+        if (isLogin) {
+          heading.textContent = "Welcome back";
+          description.textContent = "Sign in to access your EDUVORA account.";
+          submitButton.textContent = "Sign In";
+
+          document.getElementById("password").autocomplete = "current-password";
+        }
+
+        if (isRegister) {
+          heading.textContent = "Create your account";
+          description.textContent = "Start your learning journey with EDUVORA.";
+          submitButton.textContent = "Create Account";
+
+          document.getElementById("password").autocomplete = "new-password";
+        }
+
+        if (isReset) {
+          heading.textContent = "Reset your password";
+          description.textContent = "Enter your registered email to receive a reset link.";
+        }
+      }
+
+      loginTab.addEventListener("click", () => setMode("login"));
+      registerTab.addEventListener("click", () => setMode("register"));
+
+      forgotButton.addEventListener("click", () => {
+        const email = document.getElementById("email").value.trim();
+        document.getElementById("resetEmail").value = email;
+        setMode("reset");
+      });
+
+      backButton.addEventListener("click", event => {
+        event.preventDefault();
+        setMode("login");
+      });
+
+      document.querySelectorAll("[data-password-toggle]").forEach(button => {
+        button.addEventListener("click", () => {
+          const input = button.parentElement.querySelector("input");
+          if (!input) return;
+
+          const visible = input.type === "password";
+          input.type = visible ? "text" : "password";
+
+          button.setAttribute(
+            "aria-label",
+            visible ? "Hide password" : "Show password"
+          );
+        });
+      });
+
+      authForm.addEventListener("submit", event => {
+        if (card.dataset.mode !== "register") return;
+
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+        const termsAccepted = document.getElementById("acceptTerms").checked;
+
+        if (password !== confirmPassword) {
+          event.preventDefault();
+          showMessage("Your passwords do not match.", "error");
+          document.getElementById("confirmPassword").focus();
+          return;
+        }
+
+        if (!termsAccepted) {
+          event.preventDefault();
+          showMessage("Please accept the Terms and Privacy Policy to continue.", "error");
+          document.getElementById("acceptTerms").focus();
+        }
+      });
+
+      resetForm.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const email = document.getElementById("resetEmail").value.trim();
+
+        if (!email) {
+          showMessage("Please enter your registered email address.", "error");
+          return;
+        }
+
+        if (!window.EDUVORA_AUTH ||
+            typeof window.EDUVORA_AUTH.resetPassword !== "function") {
+          showMessage(
+            "Password reset is temporarily unavailable. Please try again later.",
+            "error"
+          );
+          return;
+        }
+
+        const button = resetForm.querySelector('button[type="submit"]');
+        button.disabled = true;
+        button.textContent = "Sending...";
+
+        Promise.resolve(window.EDUVORA_AUTH.resetPassword(email))
+          .then(() => {
+            showMessage(
+              "If an account exists for this email, password reset instructions will be sent.",
+              "success"
+            );
+          })
+          .catch(error => {
+            showMessage(
+              error && error.message
+                ? error.message
+                : "Unable to process the request. Please try again.",
+              "error"
+            );
+          })
+          .finally(() => {
+            button.disabled = false;
+            button.textContent = "Send Password Reset Link";
+          });
+      });
+
+      if (initialMode === "register") {
+        setMode("register");
+      } else {
+        setMode("login");
+      }
+
+      const emailParam = params.get("email");
+      if (emailParam) {
+        document.getElementById("email").value = emailParam;
+      }
+
+      // Show email-verification information when redirected with this flag.
+      if (params.get("verified") === "pending") {
+        showMessage(
+          "Please check your email and follow the verification link before signing in.",
+          "info"
+        );
+      }
+
+    })();
+  </script>
+
+</body>
+</html>
