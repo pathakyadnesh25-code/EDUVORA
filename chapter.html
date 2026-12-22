@@ -1,0 +1,636 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Learn every chapter with EDUVORA notes, formulas, videos, practice questions and authentic PYQs.">
+  <title>Chapter Learning | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .chapter-page {
+      width: min(1200px, calc(100% - 36px));
+      margin: auto;
+      padding: 35px 0 80px;
+    }
+
+    .chapter-hero {
+      padding: 30px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      background:
+        radial-gradient(circle at 90% 10%, rgba(119,83,255,.2), transparent 40%),
+        var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 22px;
+    }
+
+    .chapter-hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      margin: 12px 0;
+    }
+
+    .chapter-hero p {
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+      max-width: 760px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      font-size: .82rem;
+      color: var(--text-secondary, #aaa6bd);
+    }
+
+    .breadcrumb a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .chapter-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .chapter-meta span {
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: rgba(255,255,255,.06);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .77rem;
+    }
+
+    .learning-progress {
+      padding: 20px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 16px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 22px;
+    }
+
+    .learning-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .learning-progress-header strong {
+      font-size: 1.3rem;
+    }
+
+    .learning-progress-track {
+      height: 9px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.09);
+      overflow: hidden;
+    }
+
+    .learning-progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #7955ff, #20c5d8);
+    }
+
+    .learning-tabs {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding: 5px 2px 14px;
+      margin-bottom: 15px;
+    }
+
+    .learning-tab {
+      flex-shrink: 0;
+      padding: 11px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.12));
+      color: var(--text-secondary, #aaa6bd);
+      background: var(--surface-card, rgba(255,255,255,.035));
+      cursor: pointer;
+      font: inherit;
+      font-size: .83rem;
+    }
+
+    .learning-tab[aria-selected="true"] {
+      color: white;
+      background: rgba(124,92,255,.2);
+      border-color: rgba(124,92,255,.55);
+    }
+
+    .learning-panel {
+      display: none;
+      padding: 25px;
+      border-radius: 18px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      background: var(--surface-card, rgba(255,255,255,.035));
+      min-height: 260px;
+    }
+
+    .learning-panel.is-active {
+      display: block;
+    }
+
+    .learning-panel h2 {
+      font-size: 1.25rem;
+      margin: 0 0 10px;
+    }
+
+    .learning-description {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .84rem;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .resource-list {
+      display: grid;
+      gap: 13px;
+    }
+
+    .resource-empty {
+      padding: 25px 18px;
+      text-align: center;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.17));
+      border-radius: 13px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .resource-empty strong {
+      display: block;
+      color: var(--text-primary, #fff);
+      margin-bottom: 7px;
+    }
+
+    .learning-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .learning-notice {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(124,92,255,.08);
+      border: 1px solid rgba(124,92,255,.2);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+
+    .chapter-bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      margin-top: 22px;
+    }
+
+    .chapter-bottom-card {
+      padding: 20px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 15px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .chapter-bottom-card h3 {
+      font-size: .95rem;
+      margin-bottom: 9px;
+    }
+
+    .chapter-bottom-card p {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .81rem;
+      line-height: 1.6;
+    }
+
+    @media(max-width:800px) {
+      .chapter-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:600px) {
+      .chapter-page {
+        width: calc(100% - 28px);
+        padding-top: 24px;
+      }
+
+      .chapter-hero,
+      .learning-panel {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="mock-tests.html">Mock Tests</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="chapter-page">
+
+      <!-- BREADCRUMB -->
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="examinations.html">Examinations</a>
+        <span>/</span>
+        <a href="subjects.html">Subjects</a>
+        <span>/</span>
+        <a href="chapters.html">Chapters</a>
+        <span>/</span>
+        <span aria-current="page">Learning</span>
+      </nav>
+
+      <!-- CHAPTER HERO -->
+      <section class="chapter-hero">
+        <span class="hero-eyebrow">CHAPTER LEARNING CENTRE</span>
+
+        <h1 data-learning-chapter-title>
+          Chapter Learning
+        </h1>
+
+        <p data-learning-chapter-description>
+          Master this chapter through structured notes, formulas,
+          videos, practice questions and authentic previous-year questions.
+        </p>
+
+        <div class="chapter-meta">
+          <span data-learning-exam>Examination</span>
+          <span data-learning-subject>Subject</span>
+          <span data-learning-chapter-number>Chapter</span>
+        </div>
+
+        <div class="learning-actions">
+          <a href="chapters.html" class="btn btn-outline btn-sm">
+            Back to Chapters
+          </a>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            data-learning-mark-complete
+          >
+            Mark Chapter Complete
+          </button>
+        </div>
+      </section>
+
+      <!-- CHAPTER PROGRESS -->
+      <section class="learning-progress">
+        <div class="learning-progress-header">
+          <div>
+            <h2>Chapter Progress</h2>
+            <p style="font-size:.82rem;color:var(--text-secondary,#aaa6bd);margin-top:5px;">
+              Your recorded learning progress
+            </p>
+          </div>
+          <strong data-learning-progress-percentage>0%</strong>
+        </div>
+
+        <div
+          class="learning-progress-track"
+          role="progressbar"
+          aria-label="Chapter learning progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          data-learning-progress
+        >
+          <div
+            class="learning-progress-fill"
+            data-learning-progress-bar
+          ></div>
+        </div>
+      </section>
+
+      <!-- LEARNING TABS -->
+      <nav class="learning-tabs" aria-label="Chapter learning resources">
+        <button class="learning-tab" type="button" data-learning-tab="notes" aria-selected="true">
+          Study Notes
+        </button>
+
+        <button class="learning-tab" type="button" data-learning-tab="formulas" aria-selected="false">
+          Formulas
+        </button>
+
+        <button class="learning-tab" type="button" data-learning-tab="videos" aria-selected="false">
+          Videos
+        </button>
+
+        <button class="learning-tab" type="button" data-learning-tab="practice" aria-selected="false">
+          Practice
+        </button>
+
+        <button class="learning-tab" type="button" data-learning-tab="pyq" aria-selected="false">
+          Authentic PYQs
+        </button>
+      </nav>
+
+      <!-- NOTES -->
+      <section
+        class="learning-panel is-active"
+        data-learning-panel="notes"
+        id="learningNotes"
+      >
+        <h2>Chapter Study Notes</h2>
+        <p class="learning-description">
+          Understand the concepts through structured explanations,
+          important definitions, examples and revision material.
+        </p>
+
+        <div
+          class="resource-list"
+          id="chapterNotes"
+          data-learning-notes
+        >
+          <div class="resource-empty">
+            <strong>Loading study notes...</strong>
+            Chapter notes will appear here when published content is available.
+          </div>
+        </div>
+      </section>
+
+      <!-- FORMULAS -->
+      <section
+        class="learning-panel"
+        data-learning-panel="formulas"
+        id="learningFormulas"
+      >
+        <h2>Important Formulas</h2>
+        <p class="learning-description">
+          Review important equations, formula explanations and their
+          applications in examination questions.
+        </p>
+
+        <div
+          class="resource-list"
+          id="chapterFormulas"
+          data-learning-formulas
+        >
+          <div class="resource-empty">
+            <strong>Loading formulas...</strong>
+            Published chapter formulas will appear here.
+          </div>
+        </div>
+      </section>
+
+      <!-- VIDEOS -->
+      <section
+        class="learning-panel"
+        data-learning-panel="videos"
+        id="learningVideos"
+      >
+        <h2>Video Learning</h2>
+        <p class="learning-description">
+          Strengthen your understanding with chapter-related video lessons.
+        </p>
+
+        <div
+          class="resource-list"
+          id="chapterVideos"
+          data-learning-videos
+        >
+          <div class="resource-empty">
+            <strong>Loading learning videos...</strong>
+            Available chapter videos will appear here.
+          </div>
+        </div>
+      </section>
+
+      <!-- ORIGINAL PRACTICE -->
+      <section
+        class="learning-panel"
+        data-learning-panel="practice"
+        id="learningPractice"
+      >
+        <h2>Original Practice Questions</h2>
+        <p class="learning-description">
+          Test your understanding with original questions prepared for
+          concept building and examination practice.
+        </p>
+
+        <div
+          class="resource-list"
+          id="chapterPractice"
+          data-learning-practice
+        >
+          <div class="resource-empty">
+            <strong>Loading practice questions...</strong>
+            Original practice questions will appear here.
+          </div>
+        </div>
+
+        <div class="learning-notice">
+          These are original practice questions. They are not represented
+          as authentic previous-year examination questions.
+        </div>
+      </section>
+
+      <!-- AUTHENTIC PYQS -->
+      <section
+        class="learning-panel"
+        data-learning-panel="pyq"
+        id="learningPYQ"
+      >
+        <h2>Authentic Previous-Year Questions</h2>
+        <p class="learning-description">
+          Practise authentic questions from previous examination papers.
+          Questions should include verified examination year, session or
+          shift information wherever applicable, and a checked answer.
+        </p>
+
+        <div
+          class="resource-list"
+          id="chapterPYQs"
+          data-learning-pyqs
+        >
+          <div class="resource-empty">
+            <strong>Loading authentic PYQs...</strong>
+            Verified previous-year questions will appear here when published.
+          </div>
+        </div>
+
+        <div class="learning-notice">
+          Only questions marked authentic and source-verified should appear
+          in this section. Original practice questions must never be mixed
+          with authentic PYQs.
+        </div>
+      </section>
+
+      <!-- LEARNING GUIDANCE -->
+      <section class="chapter-bottom-grid">
+        <article class="chapter-bottom-card">
+          <h3>Understand</h3>
+          <p>Read the notes and understand the concepts before moving to questions.</p>
+        </article>
+
+        <article class="chapter-bottom-card">
+          <h3>Practise</h3>
+          <p>Use the formula sheet and original questions to strengthen your understanding.</p>
+        </article>
+
+        <article class="chapter-bottom-card">
+          <h3>Evaluate</h3>
+          <p>Attempt authentic PYQs and review mistakes to improve your preparation.</p>
+        </article>
+      </section>
+
+      <!-- NAVIGATION -->
+      <section class="learning-actions" style="margin-top:25px;">
+        <a href="chapters.html" class="btn btn-outline">All Chapters</a>
+        <a href="student-progress.html" class="btn btn-outline">My Progress</a>
+        <a href="planner.html" class="btn btn-primary">Study Planner</a>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">Learn smarter. Prepare better. Achieve more.</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- LEARNING SYSTEM -->
+  <script src="js/exam.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/tracker.js"></script>
+
+  <!-- SUPPORTING MODULES -->
+  <script src="js/search.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- LEARNING TAB NAVIGATION -->
+  <script>
+    (() => {
+      "use strict";
+
+      const tabs = document.querySelectorAll("[data-learning-tab]");
+      const panels = document.querySelectorAll("[data-learning-panel]");
+
+      function activateTab(name) {
+        tabs.forEach(tab => {
+          const active = tab.dataset.learningTab === name;
+          tab.setAttribute("aria-selected", String(active));
+        });
+
+        panels.forEach(panel => {
+          const active = panel.dataset.learningPanel === name;
+          panel.classList.toggle("is-active", active);
+        });
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          activateTab(tab.dataset.learningTab);
+        });
+      });
+
+      // Allow direct linking to a resource tab.
+      const params = new URLSearchParams(window.location.search);
+      const requestedTab = params.get("tab");
+
+      if (requestedTab && Array.from(tabs).some(
+        tab => tab.dataset.learningTab === requestedTab
+      )) {
+        activateTab(requestedTab);
+      }
+
+      // Read chapter context from the URL.
+      const chapterId = params.get("chapter");
+      const subjectId = params.get("subject");
+      const examId = params.get("exam");
+
+      if (chapterId) {
+        document.documentElement.dataset.chapterId = chapterId;
+      }
+
+      if (subjectId) {
+        document.documentElement.dataset.subjectId = subjectId;
+      }
+
+      if (examId) {
+        document.documentElement.dataset.examId = examId;
+      }
+    })();
+  </script>
+
+</body>
+</html>
