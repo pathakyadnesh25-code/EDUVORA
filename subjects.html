@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Explore EDUVORA examination subjects, chapters and learning resources.">
+  <title>Subjects | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .subjects-page {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 80px;
+    }
+
+    .subjects-hero {
+      padding: 30px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(119,83,255,.18), transparent 35%),
+        var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 25px;
+    }
+
+    .subjects-hero h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      margin: 12px 0;
+    }
+
+    .subjects-hero p {
+      max-width: 720px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .subjects-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 25px 0;
+    }
+
+    .subjects-search {
+      flex: 1;
+      min-width: 220px;
+      max-width: 440px;
+    }
+
+    .subjects-search input,
+    .subjects-toolbar select {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      color: var(--text-primary, #fff);
+      background: var(--surface-card, rgba(255,255,255,.04));
+      border: 1px solid var(--border-color, rgba(255,255,255,.12));
+    }
+
+    .subjects-toolbar select {
+      max-width: 270px;
+    }
+
+    .selected-exam {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+      padding: 18px 20px;
+      border-radius: 15px;
+      background: rgba(124,92,255,.09);
+      border: 1px solid rgba(124,92,255,.25);
+      margin-bottom: 25px;
+    }
+
+    .selected-exam small {
+      color: var(--text-secondary, #aaa6bd);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .selected-exam strong {
+      font-size: 1.1rem;
+    }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .subject-card {
+      padding: 23px;
+      border-radius: 18px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      background: var(--surface-card, rgba(255,255,255,.035));
+      transition: transform .25s ease, border-color .25s ease;
+      min-width: 0;
+    }
+
+    .subject-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(124,92,255,.5);
+    }
+
+    .subject-icon {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: rgba(124,92,255,.14);
+      font-size: 1.5rem;
+      margin-bottom: 17px;
+    }
+
+    .subject-card h2 {
+      font-size: 1.12rem;
+      margin: 0 0 9px;
+    }
+
+    .subject-card p {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .84rem;
+      line-height: 1.6;
+      min-height: 43px;
+    }
+
+    .subject-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 17px 0;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .78rem;
+    }
+
+    .subject-card .btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .subject-empty {
+      grid-column: 1 / -1;
+      padding: 35px 20px;
+      text-align: center;
+      border-radius: 16px;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.18));
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .subject-empty h2 {
+      color: var(--text-primary, #fff);
+      margin-bottom: 10px;
+    }
+
+    .subject-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      margin-top: 35px;
+    }
+
+    .subject-info {
+      padding: 20px;
+      border-radius: 15px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      background: rgba(255,255,255,.025);
+    }
+
+    .subject-info h3 {
+      font-size: .96rem;
+      margin: 0 0 9px;
+    }
+
+    .subject-info p {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .subjects-message {
+      display: none;
+      padding: 13px 16px;
+      border-radius: 10px;
+      margin: 15px 0;
+      font-size: .85rem;
+      line-height: 1.5;
+    }
+
+    .subjects-message.is-visible {
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .subjects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .subject-info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .subjects-page {
+        width: calc(100% - 28px);
+        padding-top: 25px;
+      }
+
+      .subjects-hero {
+        padding: 21px;
+      }
+
+      .subjects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .subjects-toolbar > * {
+        max-width: none;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="mock-tests.html">Mock Tests</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="subjects-page">
+
+      <!-- INTRO -->
+      <section class="subjects-hero">
+        <span class="hero-eyebrow">YOUR LEARNING SPACE</span>
+        <h1>Explore Your <span class="text-gradient">Subjects</span></h1>
+        <p>
+          Choose your examination to explore its available subjects.
+          Open a subject to discover chapters, notes, formulas, videos,
+          practice questions and verified previous-year questions.
+        </p>
+
+        <div style="margin-top:20px;">
+          <a href="examinations.html" class="btn btn-primary">
+            Choose Examination
+          </a>
+        </div>
+      </section>
+
+      <!-- SELECTED EXAM -->
+      <section class="selected-exam">
+        <div>
+          <small>Currently Selected Examination</small>
+          <strong data-selected-exam-name>Choose an examination</strong>
+          <p
+            data-selected-exam-description
+            style="margin:7px 0 0;color:var(--text-secondary,#aaa6bd);font-size:.82rem;"
+          >
+            Select an examination to load its subjects.
+          </p>
+        </div>
+
+        <a href="examinations.html" class="btn btn-outline btn-sm">
+          Change Examination
+        </a>
+      </section>
+
+      <!-- TOOLBAR -->
+      <section class="subjects-toolbar">
+        <div class="subjects-search">
+          <input
+            type="search"
+            id="subjectSearch"
+            data-subject-search
+            placeholder="Search subjects..."
+            aria-label="Search subjects"
+          >
+        </div>
+
+        <select
+          id="subjectSort"
+          data-subject-sort
+          aria-label="Sort subjects"
+        >
+          <option value="default">Default order</option>
+          <option value="az">Name: A to Z</option>
+          <option value="za">Name: Z to A</option>
+        </select>
+      </section>
+
+      <div
+        class="subjects-message"
+        data-subjects-message
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <!-- SUBJECT LIST -->
+      <section>
+        <div class="section-heading" style="margin-bottom:20px;">
+          <div>
+            <span class="hero-eyebrow">SUBJECT LIBRARY</span>
+            <h2>Available Subjects</h2>
+          </div>
+          <span
+            data-subject-count
+            style="color:var(--text-secondary,#aaa6bd);font-size:.85rem;"
+          >
+            Loading subjects...
+          </span>
+        </div>
+
+        <div
+          class="subjects-grid"
+          id="subjectList"
+          data-subject-list
+          aria-live="polite"
+        >
+          <div class="subject-empty">
+            <h2>Loading subjects...</h2>
+            <p>Please wait while EDUVORA retrieves the examination subjects.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEARNING RESOURCES -->
+      <section class="subject-info-grid">
+        <article class="subject-info">
+          <h3>Study Notes & Concepts</h3>
+          <p>
+            Learn important concepts with structured study notes and
+            chapter-wise explanations.
+          </p>
+        </article>
+
+        <article class="subject-info">
+          <h3>Formula Sheets</h3>
+          <p>
+            Revise important formulas and key concepts from your
+            examination syllabus.
+          </p>
+        </article>
+
+        <article class="subject-info">
+          <h3>Practice & PYQs</h3>
+          <p>
+            Practise original questions separately from authentic,
+            verified previous-year questions.
+          </p>
+        </article>
+      </section>
+
+      <!-- QUICK NAVIGATION -->
+      <section class="progress-panel" style="margin-top:30px;">
+        <h2>More Learning Tools</h2>
+        <p class="panel-description">
+          Continue your preparation with other EDUVORA features.
+        </p>
+
+        <div class="progress-quick-links">
+          <a href="examinations.html">Examinations<br><small>Choose an exam</small></a>
+          <a href="student-progress.html">My Progress<br><small>Track your preparation</small></a>
+          <a href="planner.html">Study Planner<br><small>Plan your study sessions</small></a>
+          <a href="mock-tests.html">Mock Tests<br><small>Test your preparation</small></a>
+          <a href="analytics.html">Analytics<br><small>Analyse your performance</small></a>
+          <a href="dashboard.html">Dashboard<br><small>View your overview</small></a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">
+            Learn smarter. Prepare better. Achieve more.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- CORE MODULES -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- EXAMINATION AND SUBJECT MODULES -->
+  <script src="js/exam.js"></script>
+  <script src="js/learning.js"></script>
+
+  <!-- SUPPORTING MODULES -->
+  <script src="js/tracker.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- SUBJECT SEARCH AND SORT -->
+  <script>
+    (() => {
+      "use strict";
+
+      const searchInput = document.querySelector("[data-subject-search]");
+      const sortSelect = document.querySelector("[data-subject-sort]");
+      const subjectList = document.querySelector("[data-subject-list]");
+      const countElement = document.querySelector("[data-subject-count]");
+
+      if (!subjectList) return;
+
+      function getCards() {
+        return Array.from(
+          subjectList.querySelectorAll(
+            ".subject-card, [data-subject-card]"
+          )
+        );
+      }
+
+      function filterSubjects() {
+        const query = (searchInput?.value || "").trim().toLowerCase();
+        const cards = getCards();
+
+        let visible = 0;
+
+        cards.forEach(card => {
+          const text = card.textContent.toLowerCase();
+          const matches = !query || text.includes(query);
+
+          card.hidden = !matches;
+
+          if (matches) visible++;
+        });
+
+        if (countElement && cards.length) {
+          countElement.textContent =
+            `${visible} of ${cards.length} subjects`;
+        }
+      }
+
+      function sortSubjects() {
+        const cards = getCards();
+        const mode = sortSelect?.value || "default";
+
+        if (mode === "default" || cards.length < 2) {
+          filterSubjects();
+          return;
+        }
+
+        cards.sort((a, b) => {
+          const first = a.querySelector("h2, h3")?.textContent.trim() || "";
+          const second = b.querySelector("h2, h3")?.textContent.trim() || "";
+
+          return mode === "za"
+            ? second.localeCompare(first)
+            : first.localeCompare(second);
+        });
+
+        cards.forEach(card => subjectList.appendChild(card));
+        filterSubjects();
+      }
+
+      searchInput?.addEventListener("input", filterSubjects);
+      sortSelect?.addEventListener("change", sortSubjects);
+
+      const observer = new MutationObserver(() => {
+        filterSubjects();
+      });
+
+      observer.observe(subjectList, {
+        childList: true,
+        subtree: true
+      });
+
+      filterSubjects();
+    })();
+  </script>
+
+</body>
+</html>
