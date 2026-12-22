@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Practise original examination-level questions with EDUVORA.">
+  <title>Practice Questions | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .practice-page {
+      width: min(1150px, calc(100% - 36px));
+      margin: auto;
+      padding: 35px 0 80px;
+    }
+
+    .practice-hero {
+      padding: 30px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(119,83,255,.2), transparent 40%),
+        var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 22px;
+    }
+
+    .practice-hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      margin: 12px 0;
+    }
+
+    .practice-hero p {
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+      max-width: 750px;
+    }
+
+    .practice-context {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 17px;
+    }
+
+    .practice-context span {
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: rgba(255,255,255,.06);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .8rem;
+    }
+
+    .practice-toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .practice-toolbar select,
+    .practice-toolbar input {
+      flex: 1;
+      min-width: 160px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      border-radius: 11px;
+      background: var(--surface-card, rgba(255,255,255,.04));
+      color: var(--text-primary, #fff);
+      font: inherit;
+    }
+
+    .practice-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .practice-main,
+    .practice-sidebar {
+      padding: 23px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 17px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+    }
+
+    .practice-main h2,
+    .practice-sidebar h2 {
+      font-size: 1.15rem;
+      margin-bottom: 15px;
+    }
+
+    .practice-question-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .practice-empty {
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.17));
+      border-radius: 13px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .practice-empty strong {
+      display: block;
+      color: var(--text-primary, #fff);
+      margin-bottom: 7px;
+    }
+
+    .practice-sidebar a {
+      display: block;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-color, rgba(255,255,255,.1));
+      color: var(--text-secondary, #aaa6bd);
+      text-decoration: none;
+      font-size: .85rem;
+    }
+
+    .practice-sidebar a:hover {
+      color: var(--text-primary, #fff);
+    }
+
+    .practice-notice {
+      padding: 14px;
+      margin-top: 18px;
+      border-radius: 12px;
+      background: rgba(124,92,255,.08);
+      border: 1px solid rgba(124,92,255,.2);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+
+    .practice-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    @media(max-width:800px) {
+      .practice-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:600px) {
+      .practice-page {
+        width: calc(100% - 28px);
+      }
+
+      .practice-hero,
+      .practice-main,
+      .practice-sidebar {
+        padding: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="mock-tests.html">Mock Tests</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="practice-page">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="examinations.html">Examinations</a>
+        <span>/</span>
+        <a href="subjects.html">Subjects</a>
+        <span>/</span>
+        <a href="chapters.html">Chapters</a>
+        <span>/</span>
+        <span aria-current="page">Practice</span>
+      </nav>
+
+      <section class="practice-hero">
+        <span class="hero-eyebrow">EDUVORA PRACTICE ARENA</span>
+
+        <h1>Original Practice Questions</h1>
+
+        <p>
+          Strengthen your concepts with original questions designed for
+          examination preparation. Select answers, review solutions and
+          identify areas that need more practice.
+        </p>
+
+        <div class="practice-context">
+          <span data-practice-exam>Selected Examination</span>
+          <span data-practice-subject>Selected Subject</span>
+          <span data-practice-chapter>Selected Chapter</span>
+        </div>
+      </section>
+
+      <section class="practice-toolbar" aria-label="Practice filters">
+
+        <input
+          type="search"
+          data-practice-search
+          placeholder="Search questions..."
+          aria-label="Search practice questions"
+        >
+
+        <select data-practice-difficulty aria-label="Filter by difficulty">
+          <option value="all">All Difficulties</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+
+        <select data-practice-subject-filter aria-label="Filter by subject">
+          <option value="all">All Subjects</option>
+          <option value="physics">Physics</option>
+          <option value="chemistry">Chemistry</option>
+          <option value="mathematics">Mathematics</option>
+          <option value="biology">Biology</option>
+        </select>
+
+      </section>
+
+      <div class="practice-layout">
+
+        <section class="practice-main">
+          <h2>Practice Question Bank</h2>
+
+          <p style="color:var(--text-secondary,#aaa6bd);font-size:.84rem;line-height:1.6;margin-bottom:18px;">
+            Questions are loaded for the selected chapter when published
+            practice content is available.
+          </p>
+
+          <div
+            class="practice-question-list"
+            id="practiceQuestionList"
+            data-learning-practice
+          >
+            <div class="practice-empty">
+              <strong>Practice questions will appear here</strong>
+              Select an examination, subject and chapter to load
+              available original practice questions.
+            </div>
+          </div>
+
+          <div class="practice-actions">
+            <a href="chapters.html" class="btn btn-outline">Back to Chapters</a>
+            <a href="chapter.html" class="btn btn-primary" data-practice-chapter-link>
+              Open Chapter Learning
+            </a>
+          </div>
+        </section>
+
+        <aside class="practice-sidebar">
+          <h2>Practice Resources</h2>
+
+          <a href="chapter.html?tab=notes">Study Notes</a>
+          <a href="chapter.html?tab=formulas">Formula Sheets</a>
+          <a href="chapter.html?tab=videos">Video Lessons</a>
+          <a href="chapter.html?tab=practice">Practice Questions</a>
+          <a href="chapter.html?tab=pyq">Authentic PYQs</a>
+
+          <div class="practice-notice">
+            <strong>Important distinction</strong>
+            <p style="margin-top:6px;">
+              This section contains original practice questions.
+              Authentic previous-year questions are maintained separately
+              in the PYQ section.
+            </p>
+          </div>
+
+          <div style="margin-top:20px;">
+            <h2>My Preparation</h2>
+            <a href="student-progress.html">Learning Progress</a>
+            <a href="analytics.html">Performance Analytics</a>
+            <a href="planner.html">Study Planner</a>
+            <a href="mock-tests.html">Mock Tests</a>
+          </div>
+        </aside>
+
+      </div>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">Learn smarter. Prepare better. Achieve more.</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+
+      const examId = params.get("exam") || "";
+      const subjectId = params.get("subject") || "";
+      const chapterId = params.get("chapter") || "";
+
+      const chapterLink = document.querySelector("[data-practice-chapter-link]");
+
+      if (chapterLink && chapterId) {
+        const url = new URL("chapter.html", window.location.href);
+
+        if (examId) url.searchParams.set("exam", examId);
+        if (subjectId) url.searchParams.set("subject", subjectId);
+
+        url.searchParams.set("chapter", chapterId);
+        url.searchParams.set("tab", "practice");
+
+        chapterLink.href = url.toString();
+      }
+
+      document.documentElement.dataset.examId = examId;
+      document.documentElement.dataset.subjectId = subjectId;
+      document.documentElement.dataset.chapterId = chapterId;
+
+      const search = document.querySelector("[data-practice-search]");
+      const difficulty = document.querySelector("[data-practice-difficulty]");
+      const subject = document.querySelector("[data-practice-subject-filter]");
+      const list = document.querySelector("[data-learning-practice]");
+
+      function filterQuestions() {
+        if (!list) return;
+
+        const query = (search?.value || "").trim().toLowerCase();
+        const selectedDifficulty = difficulty?.value || "all";
+        const selectedSubject = subject?.value || "all";
+
+        const cards = Array.from(list.children).filter(element =>
+          element.nodeType === 1 &&
+          !element.classList.contains("practice-empty")
+        );
+
+        cards.forEach(card => {
+          const text = (card.textContent || "").toLowerCase();
+          const cardDifficulty = (card.dataset.difficulty || "").toLowerCase();
+          const cardSubject = (card.dataset.subject || "").toLowerCase();
+
+          const matchesQuery = !query || text.includes(query);
+          const matchesDifficulty =
+            selectedDifficulty === "all" ||
+            cardDifficulty === selectedDifficulty;
+          const matchesSubject =
+            selectedSubject === "all" ||
+            cardSubject === selectedSubject;
+
+          card.hidden = !(
+            matchesQuery &&
+            matchesDifficulty &&
+            matchesSubject
+          );
+        });
+      }
+
+      search?.addEventListener("input", filterQuestions);
+      difficulty?.addEventListener("change", filterQuestions);
+      subject?.addEventListener("change", filterQuestions);
+
+      if (list) {
+        new MutationObserver(filterQuestions).observe(list, {
+          childList: true
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
