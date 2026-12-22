@@ -1,0 +1,886 @@
+
+/* ============================================================
+   EDUVORA — ADVANCED ANIMATION SYSTEM
+   Version: 1.0.0
+   File: css/animations.css
+
+   Includes:
+   1. Cinematic homepage entrance
+   2. Text reveal animations
+   3. Examination card effects
+   4. Floating and glowing effects
+   5. Interactive hover animations
+   6. Scroll reveal
+   7. Loading animations
+   8. Responsive motion
+   9. Accessibility support
+   ============================================================ */
+
+/* ============================================================
+   ANIMATION VARIABLES
+   ============================================================ */
+
+:root {
+  --motion-fast: 180ms;
+  --motion-normal: 350ms;
+  --motion-slow: 750ms;
+  --motion-cinematic: 1200ms;
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --glow-purple:
+    0 0 18px rgba(154, 119, 255, 0.25),
+    0 0 45px rgba(154, 119, 255, 0.12);
+
+  --glow-cyan:
+    0 0 18px rgba(99, 229, 243, 0.25),
+    0 0 45px rgba(99, 229, 243, 0.12);
+}
+
+/* ============================================================
+   KEYFRAMES
+   ============================================================ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -20px, 0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.08);
+    opacity: 0.78;
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 12px rgba(154, 119, 255, 0.12);
+  }
+
+  50% {
+    box-shadow:
+      0 0 24px rgba(154, 119, 255, 0.3),
+      0 0 55px rgba(154, 119, 255, 0.13);
+  }
+}
+
+@keyframes borderGlow {
+  0%, 100% {
+    border-color: rgba(190, 171, 255, 0.15);
+  }
+
+  50% {
+    border-color: rgba(190, 171, 255, 0.48);
+  }
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes rotateSlow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rotateReverse {
+  from {
+    transform: rotate(360deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg) translateX(12px) rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg) translateX(12px) rotate(-360deg);
+  }
+}
+
+@keyframes breathing {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes scrollHint {
+  0% {
+    transform: translateX(-8px);
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(8px);
+    opacity: 0.35;
+  }
+}
+
+@keyframes dotPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 6px rgba(125, 240, 211, 0.4);
+  }
+
+  50% {
+    transform: scale(1.35);
+    box-shadow: 0 0 15px rgba(125, 240, 211, 0.8);
+  }
+}
+
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ringExpand {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes loadingBar {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+/* ============================================================
+   INITIAL PAGE ENTRANCE
+   ============================================================ */
+
+body {
+  animation: fadeIn 900ms ease both;
+}
+
+.site-header {
+  animation: slideDown 800ms var(--ease-premium) both;
+}
+
+.brand {
+  animation: fadeIn 900ms ease 100ms both;
+}
+
+.hero-content {
+  animation: slideUp 1100ms var(--ease-premium) 150ms both;
+}
+
+.hero-eyebrow {
+  animation: slideUp 800ms var(--ease-premium) 250ms both;
+}
+
+.hero-content h1 {
+  animation: slideUp 1000ms var(--ease-premium) 350ms both;
+}
+
+.hero-description {
+  animation: slideUp 1000ms var(--ease-premium) 480ms both;
+}
+
+.hero-actions {
+  animation: slideUp 1000ms var(--ease-premium) 600ms both;
+}
+
+.hero-trust {
+  animation: fadeIn 1000ms ease 850ms both;
+}
+
+.examination-selector {
+  animation: slideUp 1100ms var(--ease-premium) 700ms both;
+}
+
+/* ============================================================
+   GRADIENT TEXT
+   ============================================================ */
+
+.gradient-text {
+  background-size: 200% 200%;
+  animation: gradientShift 9s ease infinite;
+}
+
+/* ============================================================
+   HERO EYEBROW
+   ============================================================ */
+
+.status-dot {
+  animation: dotPulse 2.5s ease-in-out infinite;
+}
+
+.hero-eyebrow {
+  transition:
+    background var(--motion-normal) ease,
+    border-color var(--motion-normal) ease,
+    box-shadow var(--motion-normal) ease;
+}
+
+.hero-eyebrow:hover {
+  background: rgba(145, 112, 255, 0.17);
+  border-color: rgba(160, 132, 255, 0.45);
+  box-shadow: var(--glow-purple);
+}
+
+/* ============================================================
+   PRIMARY BUTTONS
+   ============================================================ */
+
+.primary-button,
+.header-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.primary-button::before,
+.header-cta::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  content: "";
+
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 80%
+  );
+
+  transform: translateX(-120%);
+  transition: transform 700ms var(--ease-smooth);
+}
+
+.primary-button:hover::before,
+.header-cta:hover::before {
+  transform: translateX(120%);
+}
+
+.primary-button:active,
+.header-cta:active {
+  transform: scale(0.97);
+}
+
+/* ============================================================
+   EXAMINATION CARDS
+   ============================================================ */
+
+.exam-card {
+  animation: cardEntrance 800ms var(--ease-premium) both;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.exam-card:nth-child(1) {
+  animation-delay: 850ms;
+}
+
+.exam-card:nth-child(2) {
+  animation-delay: 930ms;
+}
+
+.exam-card:nth-child(3) {
+  animation-delay: 1010ms;
+}
+
+.exam-card:nth-child(4) {
+  animation-delay: 1090ms;
+}
+
+.exam-card:nth-child(5) {
+  animation-delay: 1170ms;
+}
+
+.exam-card:nth-child(6) {
+  animation-delay: 1250ms;
+}
+
+.exam-card:nth-child(7) {
+  animation-delay: 1330ms;
+}
+
+.exam-card:nth-child(8) {
+  animation-delay: 1410ms;
+}
+
+.exam-card:hover {
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.28),
+    0 0 30px rgba(145, 112, 255, 0.16);
+}
+
+.exam-card:hover .exam-name {
+  color: #d9ceff;
+}
+
+.exam-card:hover .exam-number {
+  color: var(--cyan);
+}
+
+.exam-card:hover .exam-arrow {
+  transform: translate(4px, -4px);
+}
+
+/* ============================================================
+   PLATFORM CARDS
+   ============================================================ */
+
+.platform-card {
+  animation: fadeIn 900ms ease both;
+  transform-style: preserve-3d;
+}
+
+.platform-card:nth-child(1) {
+  animation-delay: 100ms;
+}
+
+.platform-card:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.platform-card:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.platform-card:nth-child(4) {
+  animation-delay: 400ms;
+}
+
+.platform-card:hover .feature-icon {
+  animation: pulse 1.5s ease-in-out infinite;
+  box-shadow: var(--glow-purple);
+}
+
+/* ============================================================
+   LEARNING STEPS
+   ============================================================ */
+
+.learning-step {
+  transition:
+    transform 450ms var(--ease-premium),
+    background 350ms ease,
+    border-color 350ms ease,
+    box-shadow 350ms ease;
+}
+
+.learning-step:hover {
+  box-shadow: var(--glow-purple);
+}
+
+.learning-step > span {
+  transition:
+    transform 350ms var(--ease-elastic),
+    color 350ms ease;
+}
+
+.learning-step:hover > span {
+  transform: translateY(-4px) scale(1.08);
+  color: var(--cyan);
+}
+
+/* ============================================================
+   SCROLL INDICATOR
+   ============================================================ */
+
+.scroll-line {
+  animation: scrollHint 2s ease-in-out infinite;
+}
+
+/* ============================================================
+   SECTION REVEAL SUPPORT
+   ============================================================ */
+
+.js-reveal {
+  opacity: 0;
+  transform: translateY(35px);
+
+  transition:
+    opacity 850ms var(--ease-premium),
+    transform 850ms var(--ease-premium);
+}
+
+.js-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.js-reveal-left {
+  opacity: 0;
+  transform: translateX(-35px);
+
+  transition:
+    opacity 850ms var(--ease-premium),
+    transform 850ms var(--ease-premium);
+}
+
+.js-reveal-left.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.js-reveal-right {
+  opacity: 0;
+  transform: translateX(35px);
+
+  transition:
+    opacity 850ms var(--ease-premium),
+    transform 850ms var(--ease-premium);
+}
+
+.js-reveal-right.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.js-reveal-scale {
+  opacity: 0;
+  transform: scale(0.94);
+
+  transition:
+    opacity 850ms var(--ease-premium),
+    transform 850ms var(--ease-premium);
+}
+
+.js-reveal-scale.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ============================================================
+   FINAL CTA
+   ============================================================ */
+
+.final-cta {
+  animation: fadeIn 1.2s ease both;
+  overflow: hidden;
+}
+
+.final-cta::before {
+  position: absolute;
+  top: -50%;
+  left: -20%;
+
+  width: 140%;
+  height: 200%;
+
+  content: "";
+
+  background: radial-gradient(
+    ellipse,
+    rgba(145, 112, 255, 0.1),
+    transparent 65%
+  );
+
+  pointer-events: none;
+  animation: breathing 8s ease-in-out infinite;
+}
+
+.final-cta > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   OPTIONAL FLOATING ELEMENTS
+   ============================================================ */
+
+.floating {
+  animation: float 5s ease-in-out infinite;
+}
+
+.floating-slow {
+  animation: floatSlow 8s ease-in-out infinite;
+}
+
+.floating-delayed {
+  animation: float 5s ease-in-out 1.5s infinite;
+}
+
+.pulse-effect {
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.glow-effect {
+  animation: glowPulse 4s ease-in-out infinite;
+}
+
+.rotate-slow {
+  animation: rotateSlow 35s linear infinite;
+}
+
+/* ============================================================
+   GLASS AND GLOW EFFECTS
+   ============================================================ */
+
+.glass-effect {
+  transition:
+    border-color 350ms ease,
+    box-shadow 350ms ease,
+    background 350ms ease;
+}
+
+.glass-effect:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--glow-purple);
+}
+
+/* ============================================================
+   LOADING ANIMATION COMPONENTS
+   ============================================================ */
+
+.eduvora-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 25px;
+
+  background: var(--bg-primary);
+
+  transition:
+    opacity 650ms ease,
+    visibility 650ms ease;
+}
+
+.eduvora-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-logo {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 5px;
+
+  background: var(--gradient-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.loader-track {
+  width: 150px;
+  height: 3px;
+
+  overflow: hidden;
+
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.loader-progress {
+  width: 35%;
+  height: 100%;
+
+  background: var(--gradient-primary);
+  border-radius: 10px;
+
+  animation: loadingBar 1.5s ease-in-out infinite;
+}
+
+/* ============================================================
+   SKELETON LOADING
+   ============================================================ */
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.035) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.035) 75%
+  );
+
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+
+  border-radius: 8px;
+}
+
+/* ============================================================
+   THEME CHANGE TRANSITION
+   ============================================================ */
+
+#eduvora-3d-background {
+  transition: background-color 1200ms ease;
+}
+
+.exam-card,
+.platform-card,
+.learning-step {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* ============================================================
+   INTERACTION STATES
+   ============================================================ */
+
+a,
+button {
+  transition-timing-function: var(--ease-smooth);
+}
+
+a:active {
+  opacity: 0.85;
+}
+
+/* ============================================================
+   TOUCH DEVICE OPTIMIZATION
+   ============================================================ */
+
+@media (hover: none) {
+  .exam-card:hover,
+  .platform-card:hover,
+  .learning-step:hover {
+    transform: none;
+  }
+
+  .exam-card:active,
+  .platform-card:active {
+    transform: scale(0.985);
+  }
+
+  .primary-button:hover,
+  .header-cta:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   MOBILE ANIMATION OPTIMIZATION
+   ============================================================ */
+
+@media (max-width: 760px) {
+  .hero-content {
+    animation-duration: 800ms;
+  }
+
+  .exam-card,
+  .platform-card {
+    animation-duration: 600ms;
+  }
+
+  .exam-card:nth-child(n) {
+    animation-delay: 100ms;
+  }
+
+  .platform-card:nth-child(n) {
+    animation-delay: 100ms;
+  }
+
+  .js-reveal,
+  .js-reveal-left,
+  .js-reveal-right {
+    transform: translateY(20px);
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION ACCESSIBILITY
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+  }
+
+  .js-reveal,
+  .js-reveal-left,
+  .js-reveal-right,
+  .js-reveal-scale {
+    opacity: 1;
+    transform: none;
+  }
+
+  .eduvora-loader {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   END OF EDUVORA ANIMATION SYSTEM
+   ============================================================ */
