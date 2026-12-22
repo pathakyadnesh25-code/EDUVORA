@@ -5,298 +5,708 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080713">
+  <meta name="color-scheme" content="dark">
 
   <title>EDUVORA — Your Future. Your Universe.</title>
 
-  <meta name="description" content="EDUVORA is an AI-powered learning platform for JEE, NEET, MHT-CET and school board examinations.">
+  <meta
+    name="description"
+    content="EDUVORA is an intelligent learning platform for JEE Main, JEE Advanced, NEET UG, MHT-CET, Maharashtra Board, CBSE and ICSE examinations."
+  >
   <meta name="robots" content="index, follow">
+  <meta name="application-name" content="EDUVORA">
+  <meta property="og:title" content="EDUVORA — Your Future. Your Universe.">
+  <meta
+    property="og:description"
+    content="Discover a smarter way to learn, practice and progress with EDUVORA."
+  >
+  <meta property="og:type" content="website">
 
   <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+
+  <!-- STYLESHEETS -->
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/animations.css">
   <link rel="stylesheet" href="./css/responsive.css">
 
+  <!-- FONT OPTIMIZATION -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- SUPABASE CLIENT LIBRARY -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
 </head>
 
 <body>
 
-  <!-- 3D FULLSCREEN BACKGROUND -->
-  <div id="eduvora-3d-background" aria-hidden="true">
+  <!-- =====================================================
+       FULLSCREEN 3D BACKGROUND
+  ====================================================== -->
+
+  <div
+    id="eduvora-3d-background"
+    aria-hidden="true"
+  >
     <canvas id="eduvora-3d-canvas"></canvas>
   </div>
 
-  <!-- SITE NAVIGATION -->
-  <header class="site-header">
-    <a href="./index.html" class="brand" aria-label="EDUVORA Home">
-      <span class="brand-symbol">E</span>
-      <span class="brand-name">EDUVORA</span>
-    </a>
+  <!-- =====================================================
+       ACCESSIBILITY
+  ====================================================== -->
 
-    <nav class="main-navigation" aria-label="Main navigation">
-      <a href="./index.html" class="nav-link active">Home</a>
-      <a href="./examinations.html" class="nav-link">Examinations</a>
-      <a href="./courses.html" class="nav-link">Courses</a>
-      <a href="./pricing.html" class="nav-link">Pricing</a>
-      <a href="./about.html" class="nav-link">About</a>
-    </nav>
+  <a class="skip-link" href="#main-content">
+    Skip to main content
+  </a>
 
-    <div class="header-actions">
-      <a href="./login.html" class="login-link">Log in</a>
-      <a href="./register.html" class="header-cta">Get Started</a>
-    </div>
+  <!-- =====================================================
+       MAIN WEBSITE SHELL
+  ====================================================== -->
 
-    <button
-      class="mobile-menu-toggle"
-      id="mobile-menu-toggle"
-      aria-label="Open navigation menu"
-      aria-expanded="false"
-      type="button"
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-  </header>
+  <div class="eduvora-site-shell">
 
-  <!-- MAIN HOMEPAGE -->
-  <main>
+    <!-- ===================================================
+         HEADER / NAVIGATION
+    ==================================================== -->
 
-    <section class="hero-section" id="home">
+    <header class="site-header">
 
-      <div class="hero-content">
+      <a
+        href="./index.html"
+        class="brand"
+        aria-label="EDUVORA Home"
+      >
+        <span class="brand-symbol">E</span>
+        <span class="brand-name">EDUVORA</span>
+      </a>
 
-        <div class="hero-eyebrow">
-          <span class="status-dot"></span>
-          THE NEXT GENERATION OF LEARNING
-        </div>
+      <nav
+        class="main-navigation"
+        id="main-navigation"
+        aria-label="Main navigation"
+      >
+        <a
+          href="./index.html"
+          class="nav-link active"
+          aria-current="page"
+        >
+          Home
+        </a>
 
-        <h1>
-          Your Future.
-          <span class="gradient-text">Your Universe.</span>
-        </h1>
+        <a href="./examinations.html" class="nav-link">
+          Examinations
+        </a>
 
-        <p class="hero-description">
-          Discover a smarter way to learn. Explore personalized
-          education, master every concept and move closer to your
-          dream through intelligent learning technology.
-        </p>
+        <a href="./courses.html" class="nav-link">
+          Courses
+        </a>
 
-        <div class="hero-actions">
-          <a href="#examinations" class="primary-button">
-            Explore Examinations
-            <span aria-hidden="true">↗</span>
-          </a>
+        <a href="./pricing.html" class="nav-link">
+          Pricing
+        </a>
 
-          <a href="./about.html" class="secondary-button">
-            Discover EDUVORA
-          </a>
-        </div>
+        <a href="./about.html" class="nav-link">
+          About
+        </a>
+      </nav>
 
-        <div class="hero-trust">
-          <span>Learn intelligently.</span>
-          <span class="trust-separator">•</span>
-          <span>Practice consistently.</span>
-          <span class="trust-separator">•</span>
-          <span>Achieve confidently.</span>
-        </div>
+      <div class="header-actions">
+
+        <a href="./login.html" class="login-link">
+          Log in
+        </a>
+
+        <a href="./register.html" class="header-cta">
+          Get Started
+        </a>
 
       </div>
 
-      <!-- EXAMINATION SELECTOR -->
-      <section class="examination-selector" id="examinations">
+      <button
+        class="mobile-menu-toggle"
+        id="mobile-menu-toggle"
+        data-mobile-menu-toggle
+        type="button"
+        aria-label="Open navigation menu"
+        aria-controls="main-navigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
 
-        <div class="selector-heading">
-          <div>
-            <span class="section-eyebrow">YOUR LEARNING JOURNEY</span>
-            <h2>Choose your examination</h2>
+    </header>
+
+    <!-- ===================================================
+         MAIN CONTENT
+    ==================================================== -->
+
+    <main id="main-content">
+
+      <!-- =================================================
+           HERO SECTION
+      ================================================== -->
+
+      <section class="hero-section" id="home">
+
+        <div class="hero-content">
+
+          <div class="hero-eyebrow">
+            <span class="status-dot"></span>
+            THE NEXT GENERATION OF LEARNING
           </div>
 
-          <a href="./examinations.html" class="view-all-link">
-            View all examinations →
-          </a>
-        </div>
+          <h1>
+            Your Future.
+            <span class="gradient-text">
+              Your Universe.
+            </span>
+          </h1>
 
-        <div class="exam-list">
+          <p class="hero-description">
+            Discover a smarter way to learn. Explore personalized
+            education, master every concept and move closer to your
+            dream through intelligent learning technology.
+          </p>
 
-          <a class="exam-card" href="./examinations.html?exam=jee-main" data-exam="jee-main">
-            <span class="exam-number">01</span>
-            <span class="exam-name">JEE Main</span>
-            <span class="exam-description">Engineering entrance</span>
-            <span class="exam-arrow">↗</span>
-          </a>
+          <div class="hero-actions">
 
-          <a class="exam-card" href="./examinations.html?exam=jee-advanced" data-exam="jee-advanced">
-            <span class="exam-number">02</span>
-            <span class="exam-name">JEE Advanced</span>
-            <span class="exam-description">Advanced engineering</span>
-            <span class="exam-arrow">↗</span>
-          </a>
+            <a href="#examinations" class="primary-button">
+              Explore Examinations
+              <span aria-hidden="true">↗</span>
+            </a>
 
-          <a class="exam-card" href="./examinations.html?exam=neet-ug" data-exam="neet-ug">
-            <span class="exam-number">03</span>
-            <span class="exam-name">NEET UG</span>
-            <span class="exam-description">Medical entrance</span>
-            <span class="exam-arrow">↗</span>
-          </a>
+            <a href="./about.html" class="secondary-button">
+              Discover EDUVORA
+            </a>
 
-          <a class="exam-card" href="./examinations.html?exam=mht-cet-pcm" data-exam="mht-cet-pcm">
-            <span class="exam-number">04</span>
-            <span class="exam-name">MHT-CET PCM</span>
-            <span class="exam-description">Engineering entrance</span>
-            <span class="exam-arrow">↗</span>
-          </a>
+          </div>
 
-          <a class="exam-card" href="./examinations.html?exam=mht-cet-pcb" data-exam="mht-cet-pcb">
-            <span class="exam-number">05</span>
-            <span class="exam-name">MHT-CET PCB</span>
-            <span class="exam-description">Health sciences entrance</span>
-            <span class="exam-arrow">↗</span>
-          </a>
-
-          <a class="exam-card" href="./examinations.html?exam=maharashtra-board" data-exam="maharashtra-board">
-            <span class="exam-number">06</span>
-            <span class="exam-name">Maharashtra Board</span>
-            <span class="exam-description">Classes 8, 9 and 10</span>
-            <span class="exam-arrow">↗</span>
-          </a>
-
-          <a class="exam-card" href="./examinations.html?exam=cbse" data-exam="cbse">
-            <span class="exam-number">07</span>
-            <span class="exam-name">CBSE</span>
-            <span class="exam-description">Classes 8, 9 and 10</span>
-            <span class="exam-arrow">↗</span>
-          </a>
-
-          <a class="exam-card" href="./examinations.html?exam=icse" data-exam="icse">
-            <span class="exam-number">08</span>
-            <span class="exam-name">ICSE</span>
-            <span class="exam-description">Classes 8, 9 and 10</span>
-            <span class="exam-arrow">↗</span>
-          </a>
+          <div class="hero-trust">
+            <span>Learn intelligently.</span>
+            <span class="trust-separator">•</span>
+            <span>Practice consistently.</span>
+            <span class="trust-separator">•</span>
+            <span>Achieve confidently.</span>
+          </div>
 
         </div>
+
+        <!-- ===============================================
+             EXAMINATION SELECTOR
+        ================================================ -->
+
+        <section
+          class="examination-selector"
+          id="examinations"
+          aria-labelledby="exam-heading"
+        >
+
+          <div class="selector-heading">
+
+            <div>
+              <span class="section-eyebrow">
+                YOUR LEARNING JOURNEY
+              </span>
+
+              <h2 id="exam-heading">
+                Choose your examination
+              </h2>
+            </div>
+
+            <a
+              href="./examinations.html"
+              class="view-all-link"
+            >
+              View all examinations →
+            </a>
+
+          </div>
+
+          <div class="exam-list">
+
+            <!-- JEE MAIN -->
+
+            <a
+              class="exam-card"
+              href="./examinations.html?exam=jee-main"
+              data-exam="jee-main"
+              data-select-exam="jee-main"
+              aria-label="Explore JEE Main"
+            >
+              <span class="exam-number">01</span>
+              <span class="exam-name">JEE Main</span>
+              <span class="exam-description">
+                Engineering entrance
+              </span>
+              <span class="exam-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <!-- JEE ADVANCED -->
+
+            <a
+              class="exam-card"
+              href="./examinations.html?exam=jee-advanced"
+              data-exam="jee-advanced"
+              data-select-exam="jee-advanced"
+              aria-label="Explore JEE Advanced"
+            >
+              <span class="exam-number">02</span>
+              <span class="exam-name">JEE Advanced</span>
+              <span class="exam-description">
+                Advanced engineering
+              </span>
+              <span class="exam-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <!-- NEET UG -->
+
+            <a
+              class="exam-card"
+              href="./examinations.html?exam=neet-ug"
+              data-exam="neet-ug"
+              data-select-exam="neet-ug"
+              aria-label="Explore NEET UG"
+            >
+              <span class="exam-number">03</span>
+              <span class="exam-name">NEET UG</span>
+              <span class="exam-description">
+                Medical entrance
+              </span>
+              <span class="exam-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <!-- MHT CET PCM -->
+
+            <a
+              class="exam-card"
+              href="./examinations.html?exam=mht-cet-pcm"
+              data-exam="mht-cet-pcm"
+              data-select-exam="mht-cet-pcm"
+              aria-label="Explore MHT-CET PCM"
+            >
+              <span class="exam-number">04</span>
+              <span class="exam-name">MHT-CET PCM</span>
+              <span class="exam-description">
+                Engineering entrance
+              </span>
+              <span class="exam-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <!-- MHT CET PCB -->
+
+            <a
+              class="exam-card"
+              href="./examinations.html?exam=mht-cet-pcb"
+              data-exam="mht-cet-pcb"
+              data-select-exam="mht-cet-pcb"
+              aria-label="Explore MHT-CET PCB"
+            >
+              <span class="exam-number">05</span>
+              <span class="exam-name">MHT-CET PCB</span>
+              <span class="exam-description">
+                Health sciences entrance
+              </span>
+              <span class="exam-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <!-- MAHARASHTRA BOARD -->
+
+            <a
+              class="exam-card"
+              href="./examinations.html?exam=maharashtra-board"
+              data-exam="maharashtra-board"
+              data-select-exam="maharashtra-board"
+              aria-label="Explore Maharashtra Board"
+            >
+              <span class="exam-number">06</span>
+              <span class="exam-name">Maharashtra Board</span>
+              <span class="exam-description">
+                Classes 8, 9 and 10
+              </span>
+              <span class="exam-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <!-- CBSE -->
+
+            <a
+              class="exam-card"
+              href="./examinations.html?exam=cbse"
+              data-exam="cbse"
+              data-select-exam="cbse"
+              aria-label="Explore CBSE"
+            >
+              <span class="exam-number">07</span>
+              <span class="exam-name">CBSE</span>
+              <span class="exam-description">
+                Classes 8, 9 and 10
+              </span>
+              <span class="exam-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <!-- ICSE -->
+
+            <a
+              class="exam-card"
+              href="./examinations.html?exam=icse"
+              data-exam="icse"
+              data-select-exam="icse"
+              aria-label="Explore ICSE"
+            >
+              <span class="exam-number">08</span>
+              <span class="exam-name">ICSE</span>
+              <span class="exam-description">
+                Classes 8, 9 and 10
+              </span>
+              <span class="exam-arrow" aria-hidden="true">↗</span>
+            </a>
+
+          </div>
+
+        </section>
+
+        <!-- SCROLL INDICATOR -->
+
+        <div class="hero-scroll-indicator">
+          <span class="scroll-line"></span>
+          <span>SCROLL TO EXPLORE</span>
+        </div>
+
       </section>
 
-      <div class="hero-scroll-indicator">
-        <span class="scroll-line"></span>
-        <span>SCROLL TO EXPLORE</span>
-      </div>
+      <!-- =================================================
+           PLATFORM FEATURES
+      ================================================== -->
 
-    </section>
+      <section
+        class="platform-section"
+        id="platform"
+        aria-labelledby="platform-heading"
+      >
 
-    <!-- LEARNING PLATFORM INTRODUCTION -->
-    <section class="platform-section" id="platform">
+        <div class="section-heading">
 
-      <div class="section-heading">
-        <span class="section-eyebrow">BEYOND TRADITIONAL LEARNING</span>
-        <h2>Everything you need to <span class="gradient-text">move forward.</span></h2>
+          <span class="section-eyebrow">
+            BEYOND TRADITIONAL LEARNING
+          </span>
+
+          <h2 id="platform-heading">
+            Everything you need to
+            <span class="gradient-text">move forward.</span>
+          </h2>
+
+          <p>
+            A connected learning environment built around understanding,
+            consistent practice and measurable progress.
+          </p>
+
+        </div>
+
+        <div class="platform-grid">
+
+          <article class="platform-card">
+            <div class="feature-icon" aria-hidden="true">✧</div>
+            <h3>Personalized Learning</h3>
+            <p>
+              Build a learning journey around your examination,
+              subjects and learning progress.
+            </p>
+          </article>
+
+          <article class="platform-card">
+            <div class="feature-icon" aria-hidden="true">◈</div>
+            <h3>Chapter-wise Learning</h3>
+            <p>
+              Access organized notes, formulas, learning resources
+              and practice questions.
+            </p>
+          </article>
+
+          <article class="platform-card">
+            <div class="feature-icon" aria-hidden="true">⌘</div>
+            <h3>Smart Practice</h3>
+            <p>
+              Practice examination-pattern questions and
+              track your performance.
+            </p>
+          </article>
+
+          <article class="platform-card">
+            <div class="feature-icon" aria-hidden="true">◎</div>
+            <h3>Performance Analytics</h3>
+            <p>
+              Understand your progress, identify weak topics
+              and improve your preparation.
+            </p>
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- =================================================
+           LEARNING PROCESS
+      ================================================== -->
+
+      <section class="learning-section" id="how-it-works">
+
+        <div class="section-heading">
+
+          <span class="section-eyebrow">
+            YOUR JOURNEY STARTS HERE
+          </span>
+
+          <h2>
+            Learn. Practice.
+            <span class="gradient-text">Progress.</span>
+          </h2>
+
+        </div>
+
+        <div class="learning-steps">
+
+          <article class="learning-step">
+            <span>01</span>
+            <h3>Select your examination</h3>
+            <p>
+              Choose your examination and academic curriculum.
+            </p>
+          </article>
+
+          <article class="learning-step">
+            <span>02</span>
+            <h3>Master your subjects</h3>
+            <p>
+              Study concepts through organized learning resources.
+            </p>
+          </article>
+
+          <article class="learning-step">
+            <span>03</span>
+            <h3>Practice and evaluate</h3>
+            <p>
+              Test your understanding with questions
+              and mock examinations.
+            </p>
+          </article>
+
+          <article class="learning-step">
+            <span>04</span>
+            <h3>Track your progress</h3>
+            <p>
+              Use performance insights to guide your next steps.
+            </p>
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- =================================================
+           FINAL CALL TO ACTION
+      ================================================== -->
+
+      <section class="final-cta">
+
+        <span class="section-eyebrow">
+          THE FUTURE OF LEARNING
+        </span>
+
+        <h2>
+          Make your next step
+          <span class="gradient-text">count.</span>
+        </h2>
+
         <p>
-          A connected learning environment built around understanding,
-          consistent practice and measurable progress.
+          Start building a stronger learning journey with EDUVORA.
         </p>
+
+        <a href="./register.html" class="primary-button">
+          Create your account ↗
+        </a>
+
+      </section>
+
+    </main>
+
+    <!-- ===================================================
+         FOOTER
+    ==================================================== -->
+
+    <footer class="site-footer">
+
+      <a
+        href="./index.html"
+        class="brand footer-brand"
+        aria-label="EDUVORA Home"
+      >
+        <span class="brand-symbol">E</span>
+        <span class="brand-name">EDUVORA</span>
+      </a>
+
+      <p>
+        Intelligent learning. Meaningful progress.
+      </p>
+
+      <div class="footer-links">
+
+        <a href="./about.html">About</a>
+        <a href="./contact.html">Contact</a>
+        <a href="./privacy-policy.html">Privacy</a>
+        <a href="./terms.html">Terms</a>
+
       </div>
 
-      <div class="platform-grid">
+      <p class="copyright">
+        © <span id="current-year">2026</span>
+        EDUVORA. All rights reserved.
+      </p>
 
-        <article class="platform-card">
-          <div class="feature-icon">✧</div>
-          <h3>Personalized Learning</h3>
-          <p>Build a learning journey around your examination, subjects and learning progress.</p>
-        </article>
+    </footer>
 
-        <article class="platform-card">
-          <div class="feature-icon">◈</div>
-          <h3>Chapter-wise Learning</h3>
-          <p>Access organized notes, formulas, learning resources and practice questions.</p>
-        </article>
+  </div>
 
-        <article class="platform-card">
-          <div class="feature-icon">⌘</div>
-          <h3>Smart Practice</h3>
-          <p>Practice examination-pattern questions and track your performance.</p>
-        </article>
+  <!-- =====================================================
+       JAVASCRIPT LIBRARIES
+  ====================================================== -->
 
-        <article class="platform-card">
-          <div class="feature-icon">◎</div>
-          <h3>Performance Analytics</h3>
-          <p>Understand your progress, identify weak topics and improve your preparation.</p>
-        </article>
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
 
-      </div>
+  <!-- =====================================================
+       APPLICATION CONFIGURATION AND DATABASE
+  ====================================================== -->
 
-    </section>
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/supabase-client.js"></script>
 
-    <!-- LEARNING PROCESS -->
-    <section class="learning-section">
-      <div class="section-heading">
-        <span class="section-eyebrow">YOUR JOURNEY STARTS HERE</span>
-        <h2>Learn. Practice. <span class="gradient-text">Progress.</span></h2>
-      </div>
+  <!-- =====================================================
+       CORE APPLICATION MODULES
+  ====================================================== -->
 
-      <div class="learning-steps">
-        <article class="learning-step">
-          <span>01</span>
-          <h3>Select your examination</h3>
-          <p>Choose your examination and academic curriculum.</p>
-        </article>
+  <script defer src="./js/security.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script defer src="./js/exam.js"></script>
 
-        <article class="learning-step">
-          <span>02</span>
-          <h3>Master your subjects</h3>
-          <p>Study concepts through organized learning resources.</p>
-        </article>
+  <!-- =====================================================
+       LEARNING AND TESTING
+  ====================================================== -->
 
-        <article class="learning-step">
-          <span>03</span>
-          <h3>Practice and evaluate</h3>
-          <p>Test your understanding with questions and mock examinations.</p>
-        </article>
+  <script defer src="./js/learning.js"></script>
+  <script defer src="./js/mock-test.js"></script>
+  <script defer src="./js/results.js"></script>
 
-        <article class="learning-step">
-          <span>04</span>
-          <h3>Track your progress</h3>
-          <p>Use performance insights to guide your next steps.</p>
-        </article>
-      </div>
-    </section>
+  <!-- =====================================================
+       STUDENT DASHBOARD AND TRACKING
+  ====================================================== -->
 
-    <!-- FINAL CALL TO ACTION -->
-    <section class="final-cta">
-      <span class="section-eyebrow">THE FUTURE OF LEARNING</span>
-      <h2>Make your next step <span class="gradient-text">count.</span></h2>
-      <p>Start building a stronger learning journey with EDUVORA.</p>
-      <a href="./register.html" class="primary-button">Create your account ↗</a>
-    </section>
+  <script defer src="./js/dashboard.js"></script>
+  <script defer src="./js/tracker.js"></script>
+  <script defer src="./js/planner.js"></script>
+  <script defer src="./js/notifications.js"></script>
+  <script defer src="./js/profile.js"></script>
+  <script defer src="./js/settings.js"></script>
 
-  </main>
+  <!-- =====================================================
+       PLATFORM FEATURES
+  ====================================================== -->
 
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <a href="./index.html" class="brand footer-brand">
-      <span class="brand-symbol">E</span>
-      <span class="brand-name">EDUVORA</span>
-    </a>
+  <script defer src="./js/search.js"></script>
+  <script defer src="./js/subscription.js"></script>
+  <script defer src="./js/payment.js"></script>
+  <script defer src="./js/support.js"></script>
+  <script defer src="./js/analytics.js"></script>
 
-    <p>Intelligent learning. Meaningful progress.</p>
+  <!-- =====================================================
+       ACCESSIBILITY AND PERFORMANCE
+  ====================================================== -->
 
-    <div class="footer-links">
-      <a href="./about.html">About</a>
-      <a href="./contact.html">Contact</a>
-      <a href="./privacy-policy.html">Privacy</a>
-      <a href="./terms.html">Terms</a>
-    </div>
+  <script defer src="./js/accessibility.js"></script>
+  <script defer src="./js/performance.js"></script>
 
-    <p class="copyright">
-      © <span id="current-year">2026</span> EDUVORA. All rights reserved.
-    </p>
-  </footer>
+  <!-- =====================================================
+       MAIN APPLICATION INITIALIZATION
+  ====================================================== -->
+
+  <script defer src="./js/main.js"></script>
+
+  <!-- =====================================================
+       THREE.JS 3D BACKGROUND ENGINE
+  ====================================================== -->
 
   <script type="module" src="./js/home-3d.js"></script>
-  <script src="./js/main.js" defer></script>
+
+  <!-- =====================================================
+       HOMEPAGE INTEGRATION
+  ====================================================== -->
+
+  <script>
+    (function () {
+      "use strict";
+
+      const examCards = document.querySelectorAll(
+        ".exam-card[data-exam]"
+      );
+
+      const currentYear = document.getElementById("current-year");
+
+      if (currentYear) {
+        currentYear.textContent = new Date().getFullYear();
+      }
+
+      function activateExam(card) {
+        const examId = card.getAttribute("data-exam");
+
+        if (!examId) return;
+
+        window.dispatchEvent(
+          new CustomEvent("eduvora:examchange", {
+            detail: {
+              examId: examId
+            }
+          })
+        );
+      }
+
+      examCards.forEach(function (card) {
+
+        card.addEventListener("pointerenter", function () {
+          activateExam(card);
+        });
+
+        card.addEventListener("focus", function () {
+          activateExam(card);
+        });
+
+        card.addEventListener("click", function () {
+          activateExam(card);
+        });
+
+      });
+
+      // Set a default examination theme when the page opens.
+      window.addEventListener("load", function () {
+
+        window.dispatchEvent(
+          new CustomEvent("eduvora:examchange", {
+            detail: {
+              examId: "jee-main"
+            }
+          })
+        );
+
+      });
+
+    })();
+  </script>
 
 </body>
 </html>
