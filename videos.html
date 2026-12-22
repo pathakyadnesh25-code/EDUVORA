@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Explore chapter-wise educational video lessons on EDUVORA.">
+  <title>Video Learning | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .videos-page {
+      width: min(1200px, calc(100% - 36px));
+      margin: auto;
+      padding: 35px 0 80px;
+    }
+
+    .videos-hero {
+      padding: 32px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(119,83,255,.2), transparent 40%),
+        var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 23px;
+    }
+
+    .videos-hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin: 12px 0;
+    }
+
+    .videos-hero p {
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+      max-width: 780px;
+    }
+
+    .videos-context {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .videos-context span {
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: rgba(255,255,255,.06);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .8rem;
+    }
+
+    .videos-toolbar {
+      display: grid;
+      grid-template-columns: minmax(200px, 1fr) repeat(2, minmax(150px, .45fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .videos-toolbar input,
+    .videos-toolbar select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      border-radius: 11px;
+      background: var(--surface-card, rgba(255,255,255,.04));
+      color: var(--text-primary, #fff);
+      font: inherit;
+    }
+
+    .videos-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .videos-main,
+    .videos-sidebar {
+      padding: 23px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 17px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+    }
+
+    .videos-main h2,
+    .videos-sidebar h2 {
+      font-size: 1.15rem;
+      margin-bottom: 15px;
+    }
+
+    .video-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .videos-empty {
+      padding: 30px 18px;
+      text-align: center;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.17));
+      border-radius: 13px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .videos-empty strong {
+      display: block;
+      color: var(--text-primary, #fff);
+      margin-bottom: 7px;
+    }
+
+    .videos-sidebar a {
+      display: block;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-color, rgba(255,255,255,.1));
+      color: var(--text-secondary, #aaa6bd);
+      text-decoration: none;
+      font-size: .85rem;
+    }
+
+    .videos-sidebar a:hover {
+      color: var(--text-primary, #fff);
+    }
+
+    .videos-tip {
+      padding: 14px;
+      margin-top: 18px;
+      border-radius: 12px;
+      background: rgba(124,92,255,.08);
+      border: 1px solid rgba(124,92,255,.2);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+
+    .videos-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    @media(max-width:900px) {
+      .videos-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:650px) {
+      .videos-page {
+        width: calc(100% - 28px);
+      }
+
+      .videos-toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .videos-hero,
+      .videos-main,
+      .videos-sidebar {
+        padding: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="mock-tests.html">Mock Tests</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="videos-page">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="examinations.html">Examinations</a>
+        <span>/</span>
+        <a href="subjects.html">Subjects</a>
+        <span>/</span>
+        <a href="chapters.html">Chapters</a>
+        <span>/</span>
+        <span aria-current="page">Video Learning</span>
+      </nav>
+
+      <section class="videos-hero">
+        <span class="hero-eyebrow">EDUVORA VIDEO CLASSROOM</span>
+
+        <h1>Learn Through Video Lessons</h1>
+
+        <p>
+          Strengthen your understanding with organized educational videos
+          connected to examinations, subjects and individual chapters.
+        </p>
+
+        <div class="videos-context">
+          <span data-videos-exam>All Examinations</span>
+          <span data-videos-subject>All Subjects</span>
+          <span data-videos-chapter>All Chapters</span>
+        </div>
+      </section>
+
+      <section class="videos-toolbar" aria-label="Video filters">
+
+        <input
+          type="search"
+          id="videoSearch"
+          data-videos-search
+          placeholder="Search video lessons..."
+          aria-label="Search video lessons"
+        >
+
+        <select
+          id="videoSubject"
+          data-videos-subject-filter
+          aria-label="Filter videos by subject"
+        >
+          <option value="all">All Subjects</option>
+          <option value="physics">Physics</option>
+          <option value="chemistry">Chemistry</option>
+          <option value="mathematics">Mathematics</option>
+          <option value="biology">Biology</option>
+        </select>
+
+        <select
+          id="videoSort"
+          data-videos-sort
+          aria-label="Sort video lessons"
+        >
+          <option value="default">Recommended order</option>
+          <option value="title">Title: A to Z</option>
+          <option value="recent">Recently added</option>
+        </select>
+
+      </section>
+
+      <div class="videos-layout">
+
+        <section class="videos-main">
+          <h2>Available Video Lessons</h2>
+
+          <p style="color:var(--text-secondary,#aaa6bd);font-size:.84rem;line-height:1.6;margin-bottom:18px;">
+            Lessons will be displayed according to the selected examination
+            and chapter when published video resources are available.
+          </p>
+
+          <div
+            class="video-list"
+            id="videoList"
+            data-learning-videos
+          >
+            <div class="videos-empty">
+              <strong>Video lessons will appear here</strong>
+              Choose an examination, subject and chapter to explore
+              available learning videos.
+            </div>
+          </div>
+
+          <div class="videos-actions">
+            <a href="chapters.html" class="btn btn-outline">Browse Chapters</a>
+            <a href="chapter.html" class="btn btn-primary" data-videos-chapter-link>
+              Open Chapter Learning
+            </a>
+          </div>
+        </section>
+
+        <aside class="videos-sidebar">
+          <h2>Continue Learning</h2>
+
+          <a href="chapter.html?tab=notes">Study Notes</a>
+          <a href="chapter.html?tab=formulas">Formula Sheets</a>
+          <a href="chapter.html?tab=videos">Video Lessons</a>
+          <a href="practice.html">Original Practice Questions</a>
+          <a href="pyq.html">Authentic PYQs</a>
+          <a href="mock-tests.html">Mock Tests</a>
+
+          <div class="videos-tip">
+            <strong>Effective video learning</strong>
+            <p style="margin-top:6px;">
+              Watch actively, pause to write important points, revise
+              formulas and solve related questions after each lesson.
+            </p>
+          </div>
+
+          <div style="margin-top:20px;">
+            <h2>My Preparation</h2>
+            <a href="student-progress.html">Learning Progress</a>
+            <a href="analytics.html">Performance Analytics</a>
+            <a href="planner.html">Study Planner</a>
+            <a href="dashboard.html">Dashboard</a>
+          </div>
+        </aside>
+
+      </div>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">Learn smarter. Prepare better. Achieve more.</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+
+      const examId = params.get("exam") || "";
+      const subjectId = params.get("subject") || "";
+      const chapterId = params.get("chapter") || "";
+
+      const chapterLink = document.querySelector("[data-videos-chapter-link]");
+
+      if (chapterLink && chapterId) {
+        const url = new URL("chapter.html", window.location.href);
+
+        if (examId) url.searchParams.set("exam", examId);
+        if (subjectId) url.searchParams.set("subject", subjectId);
+
+        url.searchParams.set("chapter", chapterId);
+        url.searchParams.set("tab", "videos");
+
+        chapterLink.href = url.toString();
+      }
+
+      document.documentElement.dataset.examId = examId;
+      document.documentElement.dataset.subjectId = subjectId;
+      document.documentElement.dataset.chapterId = chapterId;
+
+      const search = document.querySelector("[data-videos-search]");
+      const subject = document.querySelector("[data-videos-subject-filter]");
+      const sort = document.querySelector("[data-videos-sort]");
+      const list = document.querySelector("[data-learning-videos]");
+
+      function filterVideos() {
+        if (!list) return;
+
+        const query = (search?.value || "").trim().toLowerCase();
+        const selectedSubject = subject?.value || "all";
+
+        const cards = Array.from(list.children).filter(element =>
+          element.nodeType === 1 &&
+          !element.classList.contains("videos-empty")
+        );
+
+        cards.forEach(card => {
+          const text = (card.textContent || "").toLowerCase();
+          const cardSubject = (card.dataset.subject || "").toLowerCase();
+
+          const matchesQuery = !query || text.includes(query);
+          const matchesSubject =
+            selectedSubject === "all" ||
+            cardSubject === selectedSubject;
+
+          card.hidden = !(matchesQuery && matchesSubject);
+        });
+
+        if (sort?.value === "title") {
+          cards.sort((a, b) =>
+            a.textContent.trim().localeCompare(b.textContent.trim())
+          );
+        } else if (sort?.value === "recent") {
+          cards.sort((a, b) => {
+            const dateA = Date.parse(a.dataset.createdAt || "") || 0;
+            const dateB = Date.parse(b.dataset.createdAt || "") || 0;
+            return dateB - dateA;
+          });
+        }
+
+        cards.forEach(card => list.appendChild(card));
+      }
+
+      search?.addEventListener("input", filterVideos);
+      subject?.addEventListener("change", filterVideos);
+      sort?.addEventListener("change", filterVideos);
+
+      if (list) {
+        new MutationObserver(filterVideos).observe(list, {
+          childList: true
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
