@@ -1,0 +1,831 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+
+  <title>Examinations | EDUVORA</title>
+
+  <meta
+    name="description"
+    content="Explore JEE, NEET, MHT-CET, Maharashtra Board, CBSE and ICSE learning programmes on EDUVORA."
+  >
+  <meta name="robots" content="index, follow">
+
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+
+  <!-- MAIN STYLESHEETS -->
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/animations.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+
+  <!-- FONTS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    .examinations-page {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 65px 0 90px;
+      min-height: 75vh;
+    }
+
+    .examinations-hero {
+      text-align: center;
+      max-width: 850px;
+      margin: 0 auto 55px;
+    }
+
+    .examinations-hero h1 {
+      margin: 16px 0;
+      font-family: Outfit, sans-serif;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1.12;
+    }
+
+    .examinations-hero p {
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.8;
+      opacity: .78;
+    }
+
+    .exam-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 25px;
+    }
+
+    .exam-search {
+      flex: 1 1 260px;
+      max-width: 450px;
+    }
+
+    .exam-search input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      color: inherit;
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .exam-search input:focus {
+      border-color: #9c83ff;
+      box-shadow: 0 0 0 3px rgba(156,131,255,.13);
+    }
+
+    .exam-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .exam-filter-button {
+      padding: 10px 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 30px;
+      background: rgba(255,255,255,.045);
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      font-size: .88rem;
+      transition: .2s ease;
+    }
+
+    .exam-filter-button:hover,
+    .exam-filter-button.active {
+      background: rgba(139,112,255,.18);
+      border-color: #9c83ff;
+    }
+
+    .exam-catalogue-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .exam-catalogue-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 185px;
+      padding: 22px;
+      text-align: left;
+      color: inherit;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      cursor: pointer;
+      transition: transform .25s ease, border-color .25s ease,
+        background .25s ease;
+    }
+
+    .exam-catalogue-card:hover,
+    .exam-catalogue-card.selected {
+      transform: translateY(-4px);
+      border-color: rgba(156,131,255,.75);
+      background: rgba(139,112,255,.11);
+    }
+
+    .exam-catalogue-number {
+      font-size: .78rem;
+      letter-spacing: .12em;
+      opacity: .55;
+    }
+
+    .exam-catalogue-card h3 {
+      margin: 0;
+      font-family: Outfit, sans-serif;
+      font-size: 1.15rem;
+    }
+
+    .exam-catalogue-card p {
+      margin: 0;
+      font-size: .86rem;
+      line-height: 1.55;
+      opacity: .7;
+    }
+
+    .exam-catalogue-arrow {
+      margin-top: auto;
+      align-self: flex-end;
+      font-size: 1.2rem;
+    }
+
+    .exam-empty-state {
+      grid-column: 1 / -1;
+      padding: 35px 20px;
+      text-align: center;
+      border: 1px dashed rgba(255,255,255,.2);
+      border-radius: 16px;
+      opacity: .75;
+    }
+
+    .selected-exam-panel {
+      margin-top: 65px;
+      padding: clamp(22px, 4vw, 38px);
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 22px;
+      background: rgba(255,255,255,.045);
+    }
+
+    .selected-exam-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .selected-exam-header h2 {
+      margin: 8px 0;
+      font-family: Outfit, sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+    }
+
+    .selected-exam-header p {
+      margin: 0;
+      opacity: .72;
+      line-height: 1.6;
+    }
+
+    .exam-resource-section {
+      margin-top: 30px;
+    }
+
+    .exam-resource-section h3 {
+      margin-bottom: 16px;
+      font-family: Outfit, sans-serif;
+      font-size: 1.25rem;
+    }
+
+    .exam-resource-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .exam-resource-list:empty::after {
+      content: "Select an examination to explore its available learning resources.";
+      display: block;
+      grid-column: 1 / -1;
+      padding: 20px;
+      opacity: .65;
+      border: 1px dashed rgba(255,255,255,.17);
+      border-radius: 12px;
+    }
+
+    .exam-resource-list > * {
+      min-width: 0;
+    }
+
+    .exam-back-link {
+      display: inline-flex;
+      margin-top: 25px;
+      text-decoration: none;
+    }
+
+    @media (max-width: 950px) {
+      .exam-catalogue-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .exam-resource-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .examinations-page {
+        width: min(100% - 28px, 1200px);
+        padding-top: 42px;
+      }
+
+      .exam-catalogue-grid,
+      .exam-resource-list {
+        grid-template-columns: 1fr;
+      }
+
+      .exam-catalogue-card {
+        min-height: 145px;
+      }
+
+      .exam-toolbar {
+        align-items: stretch;
+      }
+
+      .exam-search {
+        max-width: none;
+      }
+
+      .exam-filters {
+        overflow-x: auto;
+        padding-bottom: 5px;
+      }
+
+      .exam-filter-button {
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ACCESSIBILITY -->
+  <a class="skip-link" href="#main-content">
+    Skip to main content
+  </a>
+
+  <div class="eduvora-site-shell">
+
+    <!-- ================================================
+         HEADER
+    ================================================= -->
+
+    <header class="site-header">
+
+      <a
+        href="./index.html"
+        class="brand"
+        aria-label="EDUVORA Home"
+      >
+        <span class="brand-symbol">E</span>
+        <span class="brand-name">EDUVORA</span>
+      </a>
+
+      <nav
+        class="main-navigation"
+        id="main-navigation"
+        aria-label="Main navigation"
+      >
+        <a href="./index.html" class="nav-link">
+          Home
+        </a>
+
+        <a
+          href="./examinations.html"
+          class="nav-link active"
+          aria-current="page"
+        >
+          Examinations
+        </a>
+
+        <a href="./courses.html" class="nav-link">
+          Courses
+        </a>
+
+        <a href="./pricing.html" class="nav-link">
+          Pricing
+        </a>
+
+        <a href="./about.html" class="nav-link">
+          About
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="./login.html" class="login-link">
+          Log in
+        </a>
+
+        <a href="./register.html" class="header-cta">
+          Get Started
+        </a>
+      </div>
+
+      <button
+        class="mobile-menu-toggle"
+        id="mobile-menu-toggle"
+        data-mobile-menu-toggle
+        type="button"
+        aria-label="Open navigation menu"
+        aria-controls="main-navigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+    </header>
+
+    <!-- ================================================
+         MAIN CONTENT
+    ================================================= -->
+
+    <main id="main-content">
+
+      <section class="examinations-page">
+
+        <!-- PAGE INTRODUCTION -->
+
+        <div class="examinations-hero">
+
+          <span class="section-eyebrow">
+            YOUR FUTURE STARTS HERE
+          </span>
+
+          <h1>
+            Explore your
+            <span class="gradient-text">examination.</span>
+          </h1>
+
+          <p>
+            Choose your examination to discover subjects,
+            chapters, learning resources, practice questions
+            and preparation tools.
+          </p>
+
+        </div>
+
+        <!-- SEARCH AND FILTERS -->
+
+        <div class="exam-toolbar">
+
+          <div class="exam-search">
+            <input
+              type="search"
+              id="exam-search"
+              data-exam-search
+              placeholder="Search examinations..."
+              aria-label="Search examinations"
+              autocomplete="off"
+            >
+          </div>
+
+          <div
+            class="exam-filters"
+            role="group"
+            aria-label="Filter examinations"
+          >
+
+            <button
+              type="button"
+              class="exam-filter-button active"
+              data-exam-filter="all"
+              aria-pressed="true"
+            >
+              All
+            </button>
+
+            <button
+              type="button"
+              class="exam-filter-button"
+              data-exam-filter="engineering"
+              aria-pressed="false"
+            >
+              Engineering
+            </button>
+
+            <button
+              type="button"
+              class="exam-filter-button"
+              data-exam-filter="medical"
+              aria-pressed="false"
+            >
+              Medical
+            </button>
+
+            <button
+              type="button"
+              class="exam-filter-button"
+              data-exam-filter="board"
+              aria-pressed="false"
+            >
+              School Boards
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- EXAMINATION CATALOGUE -->
+
+        <div
+          class="exam-catalogue-grid"
+          id="examList"
+          data-exam-list
+          aria-live="polite"
+        >
+
+          <!-- FALLBACK EXAMINATION CARDS
+               exam.js can populate this container from config. -->
+
+          <button
+            type="button"
+            class="exam-catalogue-card"
+            data-select-exam="jee-main"
+            data-exam="jee-main"
+          >
+            <span class="exam-catalogue-number">01</span>
+            <h3>JEE Main</h3>
+            <p>National engineering entrance examination.</p>
+            <span class="exam-catalogue-arrow">↗</span>
+          </button>
+
+          <button
+            type="button"
+            class="exam-catalogue-card"
+            data-select-exam="jee-advanced"
+            data-exam="jee-advanced"
+          >
+            <span class="exam-catalogue-number">02</span>
+            <h3>JEE Advanced</h3>
+            <p>Advanced engineering entrance examination.</p>
+            <span class="exam-catalogue-arrow">↗</span>
+          </button>
+
+          <button
+            type="button"
+            class="exam-catalogue-card"
+            data-select-exam="neet-ug"
+            data-exam="neet-ug"
+          >
+            <span class="exam-catalogue-number">03</span>
+            <h3>NEET UG</h3>
+            <p>Medical entrance examination.</p>
+            <span class="exam-catalogue-arrow">↗</span>
+          </button>
+
+          <button
+            type="button"
+            class="exam-catalogue-card"
+            data-select-exam="mht-cet-pcm"
+            data-exam="mht-cet-pcm"
+          >
+            <span class="exam-catalogue-number">04</span>
+            <h3>MHT-CET PCM</h3>
+            <p>Engineering entrance for PCM students.</p>
+            <span class="exam-catalogue-arrow">↗</span>
+          </button>
+
+          <button
+            type="button"
+            class="exam-catalogue-card"
+            data-select-exam="mht-cet-pcb"
+            data-exam="mht-cet-pcb"
+          >
+            <span class="exam-catalogue-number">05</span>
+            <h3>MHT-CET PCB</h3>
+            <p>Health sciences entrance for PCB students.</p>
+            <span class="exam-catalogue-arrow">↗</span>
+          </button>
+
+          <button
+            type="button"
+            class="exam-catalogue-card"
+            data-select-exam="maharashtra-board"
+            data-exam="maharashtra-board"
+          >
+            <span class="exam-catalogue-number">06</span>
+            <h3>Maharashtra Board</h3>
+            <p>School curriculum for Classes 8, 9 and 10.</p>
+            <span class="exam-catalogue-arrow">↗</span>
+          </button>
+
+          <button
+            type="button"
+            class="exam-catalogue-card"
+            data-select-exam="cbse"
+            data-exam="cbse"
+          >
+            <span class="exam-catalogue-number">07</span>
+            <h3>CBSE</h3>
+            <p>School curriculum for Classes 8, 9 and 10.</p>
+            <span class="exam-catalogue-arrow">↗</span>
+          </button>
+
+          <button
+            type="button"
+            class="exam-catalogue-card"
+            data-select-exam="icse"
+            data-exam="icse"
+          >
+            <span class="exam-catalogue-number">08</span>
+            <h3>ICSE</h3>
+            <p>School curriculum for Classes 8, 9 and 10.</p>
+            <span class="exam-catalogue-arrow">↗</span>
+          </button>
+
+        </div>
+
+        <!-- SELECTED EXAMINATION -->
+
+        <section
+          class="selected-exam-panel"
+          id="selected-exam-panel"
+          aria-labelledby="selected-exam-title"
+        >
+
+          <div class="selected-exam-header">
+
+            <div>
+
+              <span class="section-eyebrow">
+                YOUR SELECTED EXAMINATION
+              </span>
+
+              <h2
+                id="selected-exam-title"
+                data-selected-exam-name
+              >
+                Choose an examination
+              </h2>
+
+              <p data-selected-exam-description>
+                Select one of the examinations above to explore
+                its available subjects and chapters.
+              </p>
+
+            </div>
+
+            <a
+              href="./login.html"
+              class="secondary-button"
+              id="exam-start-learning"
+            >
+              Start learning ↗
+            </a>
+
+          </div>
+
+          <!-- SUBJECTS -->
+
+          <div class="exam-resource-section">
+
+            <h3>Subjects</h3>
+
+            <div
+              class="exam-resource-list"
+              id="subjectList"
+              data-subject-list
+              aria-live="polite"
+            >
+              <p>
+                Select an examination to load its subjects.
+              </p>
+            </div>
+
+          </div>
+
+          <!-- CHAPTERS -->
+
+          <div class="exam-resource-section">
+
+            <h3>Chapters</h3>
+
+            <div
+              class="exam-resource-list"
+              id="chapterList"
+              data-chapter-list
+              aria-live="polite"
+            >
+              <p>
+                Choose an examination and subject to explore chapters.
+              </p>
+            </div>
+
+          </div>
+
+          <a
+            href="./index.html"
+            class="exam-back-link"
+          >
+            ← Back to homepage
+          </a>
+
+        </section>
+
+      </section>
+
+    </main>
+
+    <!-- ================================================
+         FOOTER
+    ================================================= -->
+
+    <footer class="site-footer">
+
+      <a
+        href="./index.html"
+        class="brand footer-brand"
+        aria-label="EDUVORA Home"
+      >
+        <span class="brand-symbol">E</span>
+        <span class="brand-name">EDUVORA</span>
+      </a>
+
+      <p>
+        Intelligent learning. Meaningful progress.
+      </p>
+
+      <div class="footer-links">
+        <a href="./about.html">About</a>
+        <a href="./contact.html">Contact</a>
+        <a href="./privacy-policy.html">Privacy</a>
+        <a href="./terms.html">Terms</a>
+      </div>
+
+      <p class="copyright">
+        © <span id="current-year">2026</span>
+        EDUVORA. All rights reserved.
+      </p>
+
+    </footer>
+
+  </div>
+
+  <!-- ================================================
+       JAVASCRIPT LIBRARIES
+  ================================================= -->
+
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
+
+  <!-- CONFIGURATION AND DATABASE -->
+
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/supabase-client.js"></script>
+
+  <!-- CORE MODULES -->
+
+  <script defer src="./js/security.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script defer src="./js/exam.js"></script>
+
+  <!-- MAIN INITIALIZATION -->
+
+  <script defer src="./js/main.js"></script>
+
+  <!-- PAGE INTEGRATION -->
+
+  <script>
+    (function () {
+      "use strict";
+
+      const year = document.getElementById("current-year");
+
+      if (year) {
+        year.textContent = new Date().getFullYear();
+      }
+
+      const searchInput = document.querySelector("[data-exam-search]");
+      const filterButtons = document.querySelectorAll("[data-exam-filter]");
+
+      let activeFilter = "all";
+
+      function getExamCards() {
+        return document.querySelectorAll(
+          "[data-exam-list] [data-exam]"
+        );
+      }
+
+      function filterExaminations() {
+        const searchTerm = searchInput
+          ? searchInput.value.trim().toLowerCase()
+          : "";
+
+        getExamCards().forEach(function (card) {
+          const name = card.textContent.toLowerCase();
+          const examId = (card.dataset.exam || "").toLowerCase();
+
+          let category = "board";
+
+          if (
+            examId.includes("jee") ||
+            examId.includes("mht-cet-pcm")
+          ) {
+            category = "engineering";
+          } else if (
+            examId.includes("neet") ||
+            examId.includes("mht-cet-pcb")
+          ) {
+            category = "medical";
+          }
+
+          const matchesSearch =
+            name.includes(searchTerm) ||
+            examId.includes(searchTerm);
+
+          const matchesCategory =
+            activeFilter === "all" ||
+            activeFilter === category;
+
+          card.hidden = !(matchesSearch && matchesCategory);
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener("input", filterExaminations);
+      }
+
+      filterButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          activeFilter = button.dataset.examFilter || "all";
+
+          filterButtons.forEach(function (item) {
+            const active = item === button;
+
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-pressed", String(active));
+          });
+
+          filterExaminations();
+        });
+      });
+
+      // Select an examination from the URL if supplied.
+      const params = new URLSearchParams(window.location.search);
+      const requestedExam = params.get("exam");
+
+      function selectRequestedExam() {
+        if (!requestedExam) return;
+
+        const card = Array.from(getExamCards()).find(function (item) {
+          return item.dataset.exam === requestedExam;
+        });
+
+        if (card) {
+          card.click();
+
+          document
+            .getElementById("selected-exam-panel")
+            ?.scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+        }
+      }
+
+      // Allow exam.js to initialize before processing URL selection.
+      window.addEventListener("load", function () {
+        if (requestedExam) {
+          selectRequestedExam();
+        }
+      });
+
+    })();
+  </script>
+
+</body>
+</html>
