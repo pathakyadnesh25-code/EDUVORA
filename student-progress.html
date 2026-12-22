@@ -1,0 +1,792 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Track your EDUVORA study time, learning progress, practice performance, mock tests and academic strengths.">
+  <title>My Learning Progress | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .progress-page {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 80px;
+    }
+
+    .progress-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .progress-heading h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      margin: 8px 0;
+    }
+
+    .progress-heading p {
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+      max-width: 650px;
+    }
+
+    .progress-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .progress-card,
+    .progress-panel {
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 18px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+    }
+
+    .progress-card small {
+      display: block;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      margin-bottom: 12px;
+    }
+
+    .progress-card strong {
+      display: block;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .progress-card p {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .78rem;
+      margin: 8px 0 0;
+      line-height: 1.5;
+    }
+
+    .progress-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .progress-panel + .progress-panel {
+      margin-top: 20px;
+    }
+
+    .progress-panel h2 {
+      font-size: 1.15rem;
+      margin: 0 0 8px;
+    }
+
+    .panel-description {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .84rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .goal-header strong {
+      font-size: 1.7rem;
+    }
+
+    .goal-track,
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.09);
+      overflow: hidden;
+    }
+
+    .goal-fill,
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #7955ff, #20c5d8);
+      transition: width .4s ease;
+    }
+
+    .goal-details {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .8rem;
+      margin-top: 12px;
+    }
+
+    .study-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.04);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .83rem;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #888;
+      flex-shrink: 0;
+    }
+
+    .progress-stat-list {
+      display: grid;
+      gap: 17px;
+    }
+
+    .progress-stat-row {
+      display: grid;
+      gap: 9px;
+    }
+
+    .progress-stat-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: .85rem;
+    }
+
+    .progress-stat-header span:last-child {
+      color: var(--text-secondary, #aaa6bd);
+    }
+
+    .progress-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .progress-empty {
+      padding: 18px;
+      text-align: center;
+      color: var(--text-secondary, #aaa6bd);
+      border: 1px dashed var(--border-color, rgba(255,255,255,.18));
+      border-radius: 12px;
+      font-size: .84rem;
+      line-height: 1.6;
+    }
+
+    .progress-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .progress-info-card {
+      padding: 17px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.09));
+      border-radius: 13px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .progress-info-card h3 {
+      font-size: .92rem;
+      margin: 0 0 8px;
+    }
+
+    .progress-info-card p {
+      font-size: .8rem;
+      line-height: 1.6;
+      color: var(--text-secondary, #aaa6bd);
+      margin: 0;
+    }
+
+    .progress-quick-links {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .progress-quick-links a {
+      display: block;
+      text-decoration: none;
+      color: var(--text-primary, #fff);
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      background: rgba(255,255,255,.03);
+      font-size: .85rem;
+      line-height: 1.5;
+    }
+
+    .progress-quick-links a:hover {
+      border-color: rgba(124,92,255,.5);
+      background: rgba(124,92,255,.09);
+    }
+
+    .progress-note {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .77rem;
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 950px) {
+      .progress-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .progress-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .progress-page {
+        width: min(100% - 28px, 1200px);
+        padding-top: 26px;
+      }
+
+      .progress-card,
+      .progress-panel {
+        padding: 17px;
+      }
+
+      .progress-info-grid,
+      .progress-quick-links {
+        grid-template-columns: 1fr;
+      }
+
+      .progress-actions {
+        width: 100%;
+      }
+
+      .progress-actions button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="planner.html">Planner</a>
+          <a href="analytics.html">Analytics</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="progress-page">
+
+      <!-- PAGE INTRO -->
+      <section class="progress-heading">
+        <div>
+          <span class="hero-eyebrow">YOUR LEARNING JOURNEY</span>
+          <h1>My Learning <span class="text-gradient">Progress</span></h1>
+          <p>
+            Understand your study habits, monitor your learning progress,
+            identify weak areas and improve your examination preparation.
+          </p>
+        </div>
+
+        <div class="progress-actions">
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            data-analytics-refresh
+          >
+            Refresh Progress
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            data-analytics-export
+          >
+            Export Report
+          </button>
+        </div>
+      </section>
+
+      <!-- OVERVIEW CARDS -->
+      <section class="progress-grid">
+
+        <article class="progress-card">
+          <small>Total Study Time</small>
+          <strong data-analytics-time data-stat="totalStudyTime">--</strong>
+          <p>Recorded learning sessions</p>
+        </article>
+
+        <article class="progress-card">
+          <small>Today's Study Time</small>
+          <strong data-tracker-today-time data-stat="todayStudyTime">--</strong>
+          <p>Time spent studying today</p>
+        </article>
+
+        <article class="progress-card">
+          <small>Topics Completed</small>
+          <strong data-analytics-topic data-stat="completedTopics">--</strong>
+          <p>Completed learning topics</p>
+        </article>
+
+        <article class="progress-card">
+          <small>Current Study Streak</small>
+          <strong data-analytics-streak data-stat="studyStreak">--</strong>
+          <p>Consecutive study days</p>
+        </article>
+
+      </section>
+
+      <div class="progress-layout">
+
+        <!-- MAIN COLUMN -->
+        <div>
+
+          <!-- DAILY GOAL -->
+          <section class="progress-panel">
+            <h2>Daily Study Goal</h2>
+            <p class="panel-description">
+              Monitor your daily study target and current progress.
+            </p>
+
+            <div class="goal-header">
+              <div>
+                <strong data-daily-goal-percentage>0%</strong>
+                <p class="panel-description" style="margin:5px 0 0;">
+                  Daily goal completion
+                </p>
+              </div>
+
+              <div style="text-align:right;">
+                <span data-tracker-goal-minutes>--</span>
+                <p class="panel-description" style="margin:5px 0 0;">
+                  Goal duration
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="goal-track"
+              role="progressbar"
+              aria-label="Daily study goal progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              data-tracker-goal-progress
+            >
+              <div class="goal-fill" data-tracker-goal-bar></div>
+            </div>
+
+            <div class="goal-details">
+              <span>Today's study time: <strong data-tracker-today-time>--</strong></span>
+              <span>Remaining: <strong data-daily-goal-remaining>--</strong></span>
+            </div>
+
+            <div class="study-status">
+              <span class="status-dot"></span>
+              <span data-tracker-status>Study tracking status will appear here.</span>
+            </div>
+          </section>
+
+          <!-- STUDY ACTIVITY -->
+          <section class="progress-panel">
+            <h2>Study Activity</h2>
+            <p class="panel-description">
+              Review the time recorded during your learning sessions.
+            </p>
+
+            <div class="progress-stat-list">
+              <div class="progress-stat-row">
+                <div class="progress-stat-header">
+                  <strong>Today's Study Time</strong>
+                  <span data-tracker-today-time>--</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" data-tracker-goal-bar></div>
+                </div>
+              </div>
+
+              <div class="progress-stat-row">
+                <div class="progress-stat-header">
+                  <strong>Weekly Study Activity</strong>
+                  <span data-analytics-time>--</span>
+                </div>
+                <div
+                  class="progress-list"
+                  data-weekly-activity
+                >
+                  <div class="progress-empty">
+                    Weekly activity will appear after study sessions are recorded.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="progress-note">
+              Study time is calculated from recorded sessions. Time spent
+              with the website open should not automatically be treated as
+              verified active learning.
+            </p>
+          </section>
+
+          <!-- SUBJECT PERFORMANCE -->
+          <section class="progress-panel">
+            <h2>Subject Performance</h2>
+            <p class="panel-description">
+              Understand your performance across different subjects.
+            </p>
+
+            <div
+              class="progress-list"
+              data-analytics-subjects
+            >
+              <div class="progress-empty">
+                Subject performance will appear after topic and question
+                performance records are available.
+              </div>
+            </div>
+          </section>
+
+          <!-- TOPIC PROGRESS -->
+          <section class="progress-panel">
+            <h2>Chapter & Topic Progress</h2>
+            <p class="panel-description">
+              Track completed topics and identify the chapters that need
+              more attention.
+            </p>
+
+            <div
+              class="progress-list"
+              data-analytics-weak-topics
+            >
+              <div class="progress-empty">
+                Topic progress will appear after learning activity is recorded.
+              </div>
+            </div>
+          </section>
+
+          <!-- PRACTICE AND PYQ -->
+          <section class="progress-panel">
+            <h2>Practice & PYQ Performance</h2>
+            <p class="panel-description">
+              Keep your original practice-question activity separate from
+              authentic previous-year question performance.
+            </p>
+
+            <div class="progress-info-grid">
+              <article class="progress-info-card">
+                <h3>Original Practice Questions</h3>
+                <p data-progress-practice>
+                  Practice attempt analytics will appear when question-attempt
+                  tracking is connected.
+                </p>
+              </article>
+
+              <article class="progress-info-card">
+                <h3>Authentic PYQs</h3>
+                <p data-progress-pyq>
+                  Verified PYQ attempt analytics will appear when PYQ tracking
+                  is connected.
+                </p>
+              </article>
+            </div>
+
+            <p class="progress-note">
+              Original practice questions and authentic PYQs must remain
+              separate in all performance reports.
+            </p>
+          </section>
+
+          <!-- MOCK TEST HISTORY -->
+          <section class="progress-panel">
+            <h2>Mock Test Analytics</h2>
+            <p class="panel-description">
+              Review completed tests and monitor your examination readiness.
+            </p>
+
+            <div
+              class="progress-list"
+              data-analytics-test-history
+            >
+              <div class="progress-empty">
+                Your completed and graded mock-test history will appear here.
+              </div>
+            </div>
+
+            <div class="progress-info-grid">
+              <article class="progress-info-card">
+                <h3>Test Performance</h3>
+                <p data-analytics-test>
+                  Performance analytics will appear after mock-test attempts
+                  have been recorded and graded.
+                </p>
+              </article>
+
+              <article class="progress-info-card">
+                <h3>Areas to Improve</h3>
+                <p>
+                  Use your subject accuracy, topic performance and test history
+                  to identify areas that need more practice.
+                </p>
+              </article>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <aside>
+
+          <!-- CURRENT LEARNING CONTEXT -->
+          <section class="progress-panel">
+            <h2>Current Learning Context</h2>
+            <p class="panel-description">
+              The examination and topic currently associated with your
+              learning session.
+            </p>
+
+            <div class="progress-stat-list">
+
+              <div class="progress-stat-row">
+                <div class="progress-stat-header">
+                  <strong>Examination</strong>
+                </div>
+                <div data-current-exam class="panel-description">
+                  Not selected
+                </div>
+              </div>
+
+              <div class="progress-stat-row">
+                <div class="progress-stat-header">
+                  <strong>Subject</strong>
+                </div>
+                <div data-current-subject class="panel-description">
+                  Not selected
+                </div>
+              </div>
+
+              <div class="progress-stat-row">
+                <div class="progress-stat-header">
+                  <strong>Chapter</strong>
+                </div>
+                <div data-current-chapter class="panel-description">
+                  Not selected
+                </div>
+              </div>
+
+              <div class="progress-stat-row">
+                <div class="progress-stat-header">
+                  <strong>Topic</strong>
+                </div>
+                <div data-current-topic class="panel-description">
+                  Not selected
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- STUDY SESSION -->
+          <section class="progress-panel">
+            <h2>Study Session</h2>
+            <p class="panel-description">
+              Monitor the current study session.
+            </p>
+
+            <div class="progress-card" style="padding:17px;">
+              <small>Current Session Duration</small>
+              <strong data-tracker-session-time>--</strong>
+              <p>Time recorded in the active session</p>
+            </div>
+
+            <div class="study-status">
+              <span class="status-dot"></span>
+              <span data-tracker-status>Tracking status unavailable.</span>
+            </div>
+
+            <p class="progress-note">
+              Session controls and automatic tracking depend on the tracker
+              module and its configured persistence.
+            </p>
+          </section>
+
+          <!-- STRENGTHS AND WEAKNESSES -->
+          <section class="progress-panel">
+            <h2>Strengths & Weak Areas</h2>
+            <p class="panel-description">
+              Use your recorded learning and assessment performance to
+              decide what to revise next.
+            </p>
+
+            <div data-progress-strengths class="progress-empty">
+              Strength analysis will appear when sufficient topic and
+              assessment data is available.
+            </div>
+
+            <div style="margin-top:12px;" data-progress-weaknesses class="progress-empty">
+              Weak-area analysis will appear when sufficient performance
+              data is available.
+            </div>
+          </section>
+
+          <!-- STUDY ROADMAP -->
+          <section class="progress-panel">
+            <h2>Study Roadmap</h2>
+            <p class="panel-description">
+              Use these steps to improve your preparation consistently.
+            </p>
+
+            <div class="progress-list">
+              <div class="progress-info-card">
+                <h3>01. Complete Learning</h3>
+                <p>Study the chapter notes and understand the concepts.</p>
+              </div>
+
+              <div class="progress-info-card">
+                <h3>02. Revise Formulas</h3>
+                <p>Review important formulas and make revision notes.</p>
+              </div>
+
+              <div class="progress-info-card">
+                <h3>03. Practise Questions</h3>
+                <p>Solve original practice questions and analyse mistakes.</p>
+              </div>
+
+              <div class="progress-info-card">
+                <h3>04. Attempt Authentic PYQs</h3>
+                <p>Practise verified previous-year questions separately.</p>
+              </div>
+
+              <div class="progress-info-card">
+                <h3>05. Take Mock Tests</h3>
+                <p>Attempt tests, review results and improve weak areas.</p>
+              </div>
+            </div>
+          </section>
+
+        </aside>
+      </div>
+
+      <!-- QUICK LINKS -->
+      <section class="progress-panel" style="margin-top:22px;">
+        <h2>Continue Your Preparation</h2>
+        <p class="panel-description">
+          Quickly access your main learning tools.
+        </p>
+
+        <div class="progress-quick-links">
+          <a href="examinations.html">Examinations<br><small>Choose your examination</small></a>
+          <a href="courses.html">Learning Resources<br><small>Explore available courses</small></a>
+          <a href="mock-tests.html">Mock Tests<br><small>Practise examination tests</small></a>
+          <a href="planner.html">Study Planner<br><small>Organize your schedule</small></a>
+          <a href="analytics.html">Detailed Analytics<br><small>Review your performance</small></a>
+          <a href="dashboard.html">Dashboard<br><small>Return to your overview</small></a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">
+            Learn smarter. Prepare better. Achieve more.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- EDUVORA CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- PROGRESS AND ANALYTICS -->
+  <script src="js/tracker.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
