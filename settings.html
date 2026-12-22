@@ -1,0 +1,794 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Customize your EDUVORA learning experience, notifications, privacy and accessibility settings.">
+  <title>Settings | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .settings-page {
+      width: min(1100px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 80px;
+    }
+
+    .settings-heading {
+      margin-bottom: 28px;
+    }
+
+    .settings-heading h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      margin: 8px 0;
+    }
+
+    .settings-heading p {
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .settings-panel {
+      padding: 24px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      min-width: 0;
+    }
+
+    .settings-navigation {
+      display: grid;
+      gap: 8px;
+      position: sticky;
+      top: 90px;
+    }
+
+    .settings-navigation a {
+      padding: 12px 14px;
+      border-radius: 11px;
+      color: var(--text-primary, #fff);
+      text-decoration: none;
+      border: 1px solid transparent;
+      font-size: .9rem;
+    }
+
+    .settings-navigation a:hover {
+      background: rgba(124,92,255,.12);
+      border-color: rgba(124,92,255,.3);
+    }
+
+    .settings-section {
+      scroll-margin-top: 100px;
+    }
+
+    .settings-section + .settings-section {
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border-color, rgba(255,255,255,.1));
+    }
+
+    .settings-section h2 {
+      font-size: 1.15rem;
+      margin: 0 0 7px;
+    }
+
+    .settings-description {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .85rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 17px 0;
+      border-bottom: 1px solid var(--border-color, rgba(255,255,255,.07));
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-copy {
+      min-width: 0;
+    }
+
+    .setting-copy strong {
+      display: block;
+      font-size: .92rem;
+      margin-bottom: 5px;
+    }
+
+    .setting-copy p {
+      margin: 0;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .8rem;
+      line-height: 1.5;
+    }
+
+    .setting-control {
+      width: min(190px, 42%);
+      flex-shrink: 0;
+    }
+
+    .setting-control select,
+    .setting-control input[type="time"],
+    .setting-control input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      color: var(--text-primary, #fff);
+      background: rgba(255,255,255,.045);
+      border: 1px solid var(--border-color, rgba(255,255,255,.13));
+      border-radius: 10px;
+      font: inherit;
+      font-size: .85rem;
+    }
+
+    .setting-control select option {
+      color: #111;
+      background: #fff;
+    }
+
+    .setting-toggle {
+      width: 46px;
+      height: 26px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .setting-toggle input {
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      position: absolute;
+    }
+
+    .setting-toggle span {
+      display: block;
+      width: 46px;
+      height: 26px;
+      border-radius: 30px;
+      background: #555;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .setting-toggle span::after {
+      content: "";
+      display: block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      position: relative;
+      top: 3px;
+      left: 3px;
+      transition: transform .2s ease;
+    }
+
+    .setting-toggle input:checked + span {
+      background: #7955ff;
+    }
+
+    .setting-toggle input:checked + span::after {
+      transform: translateX(20px);
+    }
+
+    .setting-toggle input:focus-visible + span {
+      outline: 3px solid #9b8aff;
+      outline-offset: 3px;
+    }
+
+    .settings-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .settings-message {
+      margin-top: 14px;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .85rem;
+      line-height: 1.6;
+    }
+
+    .settings-warning {
+      padding: 15px;
+      border: 1px solid rgba(255,185,75,.25);
+      background: rgba(255,185,75,.07);
+      border-radius: 12px;
+      color: var(--text-secondary, #ddd);
+      font-size: .85rem;
+      line-height: 1.6;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 800px) {
+      .settings-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .settings-navigation {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .settings-page {
+        width: min(100% - 28px, 1100px);
+        padding-top: 26px;
+      }
+
+      .settings-panel {
+        padding: 18px;
+      }
+
+      .setting-row {
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .setting-control {
+        width: 42%;
+      }
+
+      .settings-navigation {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .settings-actions {
+        flex-direction: column;
+      }
+
+      .settings-actions button {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .setting-row {
+        flex-wrap: wrap;
+      }
+
+      .setting-control {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="planner.html">Planner</a>
+          <a href="analytics.html">Analytics</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="settings-page">
+
+      <!-- INTRO -->
+      <section class="settings-heading">
+        <span class="hero-eyebrow">PERSONALIZE YOUR EXPERIENCE</span>
+        <h1>Account <span class="text-gradient">Settings</span></h1>
+        <p>
+          Customize EDUVORA according to your learning habits,
+          preferences and accessibility needs.
+        </p>
+      </section>
+
+      <div class="settings-layout">
+
+        <!-- SETTINGS NAVIGATION -->
+        <aside class="settings-panel">
+          <nav class="settings-navigation" aria-label="Settings sections">
+            <a href="#appearance">Appearance</a>
+            <a href="#study">Study Preferences</a>
+            <a href="#notifications">Notifications</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#accessibility">Accessibility</a>
+            <a href="#account">Account</a>
+          </nav>
+        </aside>
+
+        <!-- SETTINGS CONTENT -->
+        <div class="settings-panel">
+
+          <!-- APPEARANCE -->
+          <section class="settings-section" id="appearance">
+            <h2>Appearance</h2>
+            <p class="settings-description">
+              Customize how EDUVORA looks on your device.
+            </p>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Theme</strong>
+                <p>Choose your preferred interface theme.</p>
+              </div>
+
+              <div class="setting-control">
+                <select data-setting="theme" aria-label="Theme">
+                  <option value="dark">Dark</option>
+                  <option value="light">Light</option>
+                  <option value="system">System Default</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Accent Color</strong>
+                <p>Choose the main highlight color.</p>
+              </div>
+
+              <div class="setting-control">
+                <select data-setting="accentColor" aria-label="Accent color">
+                  <option value="purple">Purple</option>
+                  <option value="blue">Blue</option>
+                  <option value="cyan">Cyan</option>
+                  <option value="green">Green</option>
+                  <option value="pink">Pink</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Compact Mode</strong>
+                <p>Reduce spacing to display more content.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-setting="compactMode"
+                  aria-label="Enable compact mode"
+                >
+                <span></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- STUDY PREFERENCES -->
+          <section class="settings-section" id="study">
+            <h2>Study Preferences</h2>
+            <p class="settings-description">
+              Configure your daily learning targets and study routine.
+            </p>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Daily Study Goal</strong>
+                <p>Your preferred daily study duration.</p>
+              </div>
+
+              <div class="setting-control">
+                <select data-setting="dailyGoalMinutes" aria-label="Daily study goal">
+                  <option value="30">30 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="90">1.5 hours</option>
+                  <option value="120">2 hours</option>
+                  <option value="180">3 hours</option>
+                  <option value="240">4 hours</option>
+                  <option value="300">5 hours</option>
+                  <option value="360">6 hours</option>
+                  <option value="480">8 hours</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Study Reminder</strong>
+                <p>Choose when you want to receive a reminder.</p>
+              </div>
+
+              <div class="setting-control">
+                <input
+                  type="time"
+                  data-setting="reminderTime"
+                  aria-label="Study reminder time"
+                  value="19:00"
+                >
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Break Interval</strong>
+                <p>Recommended break after focused study.</p>
+              </div>
+
+              <div class="setting-control">
+                <select data-setting="breakIntervalMinutes" aria-label="Break interval">
+                  <option value="25">25 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                  <option value="50">50 minutes</option>
+                  <option value="60">60 minutes</option>
+                  <option value="90">90 minutes</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Automatic Progress Saving</strong>
+                <p>Save supported learning progress automatically.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-setting="autoSave"
+                  checked
+                  aria-label="Enable automatic progress saving"
+                >
+                <span></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- NOTIFICATIONS -->
+          <section class="settings-section" id="notifications">
+            <h2>Notifications</h2>
+            <p class="settings-description">
+              Manage reminders and notification preferences.
+            </p>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Browser Notifications</strong>
+                <p>Allow supported browser notifications.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-setting="browserNotifications"
+                  aria-label="Enable browser notifications"
+                >
+                <span></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Examination Reminders</strong>
+                <p>Receive reminders for your examination preparation.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-setting="examReminders"
+                  checked
+                  aria-label="Enable examination reminders"
+                >
+                <span></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Sound Effects</strong>
+                <p>Enable supported interface sounds.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-setting="soundEffects"
+                  aria-label="Enable sound effects"
+                >
+                <span></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- PRIVACY -->
+          <section class="settings-section" id="privacy">
+            <h2>Privacy</h2>
+            <p class="settings-description">
+              Control optional profile visibility and learning data preferences.
+            </p>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Show Profile Publicly</strong>
+                <p>Allow supported public profile features to display your profile.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-setting="publicProfile"
+                  aria-label="Show profile publicly"
+                >
+                <span></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Share Learning Statistics</strong>
+                <p>Allow supported community features to show your learning statistics.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-setting="shareStatistics"
+                  aria-label="Share learning statistics"
+                >
+                <span></span>
+              </label>
+            </div>
+
+            <div class="settings-warning">
+              These preferences control optional display features.
+              They do not replace account security, database permissions
+              or your legal privacy rights.
+            </div>
+          </section>
+
+          <!-- ACCESSIBILITY -->
+          <section class="settings-section" id="accessibility">
+            <h2>Accessibility</h2>
+            <p class="settings-description">
+              Adjust the interface to make learning more comfortable.
+            </p>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>High Contrast</strong>
+                <p>Increase contrast for improved readability.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-accessibility-setting="highContrast"
+                  aria-label="Enable high contrast"
+                >
+                <span></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Larger Text</strong>
+                <p>Use larger text across supported sections.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-accessibility-setting="largerText"
+                  aria-label="Enable larger text"
+                >
+                <span></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Reduce Animations</strong>
+                <p>Reduce motion effects across the interface.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-accessibility-setting="reducedMotion"
+                  aria-label="Reduce animations"
+                >
+                <span></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Keyboard Navigation</strong>
+                <p>Enable supported keyboard navigation improvements.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  data-accessibility-setting="keyboardNavigation"
+                  checked
+                  aria-label="Enable keyboard navigation"
+                >
+                <span></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- ACCOUNT -->
+          <section class="settings-section" id="account">
+            <h2>Account</h2>
+            <p class="settings-description">
+              Manage your account information and security.
+            </p>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>My Profile</strong>
+                <p>Update your personal and academic information.</p>
+              </div>
+
+              <a href="profile.html" class="btn btn-outline btn-sm">
+                Open Profile
+              </a>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Password & Login</strong>
+                <p>Manage your authentication and password.</p>
+              </div>
+
+              <a href="login.html" class="btn btn-outline btn-sm">
+                Login Page
+              </a>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Subscription</strong>
+                <p>View your plan and subscription details.</p>
+              </div>
+
+              <a href="pricing.html" class="btn btn-outline btn-sm">
+                View Plans
+              </a>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong>Sign Out</strong>
+                <p>Sign out of your current EDUVORA account.</p>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                data-auth-action="logout"
+              >
+                Sign Out
+              </button>
+            </div>
+
+            <div class="settings-warning">
+              Account deletion is not available from this page.
+              Contact support for account-related deletion requests.
+            </div>
+          </section>
+
+          <!-- SAVE ACTIONS -->
+          <div class="settings-actions">
+            <button
+              type="button"
+              class="btn btn-outline"
+              data-settings-reset
+            >
+              Reset Settings
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-settings-save
+            >
+              Save Preferences
+            </button>
+          </div>
+
+          <p
+            class="settings-message"
+            data-settings-message
+            aria-live="polite"
+          ></p>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">
+            Learn smarter. Prepare better. Achieve more.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- EDUVORA CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- SETTINGS MODULES -->
+  <script src="js/settings.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
