@@ -1,0 +1,627 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Track your EDUVORA learning performance, study time, subject accuracy, mock test results and academic progress.">
+  <title>Learning Analytics | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .analytics-page {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 80px;
+    }
+
+    .analytics-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .analytics-heading h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin: 8px 0;
+    }
+
+    .analytics-heading p {
+      color: var(--text-secondary, #aaa6bd);
+      max-width: 650px;
+      line-height: 1.7;
+    }
+
+    .analytics-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .analytics-section {
+      margin-top: 32px;
+    }
+
+    .analytics-section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 16px;
+    }
+
+    .analytics-section-heading h2 {
+      font-size: 1.35rem;
+      margin: 0;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .analytics-card {
+      padding: 22px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 18px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      min-width: 0;
+    }
+
+    .analytics-card-label {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .9rem;
+      margin-bottom: 12px;
+    }
+
+    .analytics-card-value {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 750;
+      letter-spacing: -.04em;
+      overflow-wrap: anywhere;
+    }
+
+    .analytics-card-note {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .analytics-panel {
+      padding: 24px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      min-width: 0;
+    }
+
+    .analytics-panel h3 {
+      font-size: 1.05rem;
+      margin: 0 0 8px;
+    }
+
+    .analytics-panel-description {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .87rem;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .analytics-two-column {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+    }
+
+    .analytics-three-column {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .analytics-data-area {
+      min-height: 150px;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .9rem;
+      line-height: 1.7;
+    }
+
+    .analytics-data-area:empty::before {
+      content: "Your analytics will appear here when learning activity is available.";
+      display: block;
+      padding: 20px 0;
+    }
+
+    .analytics-empty-note {
+      padding: 20px;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.15));
+      border-radius: 14px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.6;
+      font-size: .9rem;
+    }
+
+    .analytics-chart-placeholder {
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.15));
+      color: var(--text-secondary, #aaa6bd);
+      text-align: center;
+      padding: 20px;
+      font-size: .9rem;
+      line-height: 1.6;
+    }
+
+    .analytics-streak-value {
+      font-size: 2.6rem;
+      font-weight: 800;
+      margin: 16px 0 6px;
+    }
+
+    .analytics-tip {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(124, 92, 255, .09);
+      border: 1px solid rgba(124, 92, 255, .2);
+      line-height: 1.7;
+      font-size: .9rem;
+      color: var(--text-secondary, #aaa6bd);
+    }
+
+    .analytics-tip strong {
+      display: block;
+      color: var(--text-primary, #fff);
+      margin-bottom: 5px;
+    }
+
+    .analytics-footer-note {
+      margin-top: 25px;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .82rem;
+      line-height: 1.7;
+    }
+
+    .analytics-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .82rem;
+      color: var(--text-secondary, #aaa6bd);
+    }
+
+    .analytics-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8b82a8;
+    }
+
+    @media (max-width: 900px) {
+      .analytics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .analytics-two-column {
+        grid-template-columns: 1fr;
+      }
+
+      .analytics-three-column {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .analytics-page {
+        width: min(100% - 28px, 1200px);
+        padding-top: 28px;
+      }
+
+      .analytics-heading {
+        flex-direction: column;
+      }
+
+      .analytics-actions {
+        width: 100%;
+      }
+
+      .analytics-actions button {
+        flex: 1;
+      }
+
+      .analytics-grid,
+      .analytics-three-column {
+        grid-template-columns: 1fr;
+      }
+
+      .analytics-card,
+      .analytics-panel {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="planner.html">Planner</a>
+          <a href="analytics.html" class="active" aria-current="page">Analytics</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="analytics-page">
+
+      <!-- PAGE INTRO -->
+      <section class="analytics-heading">
+        <div>
+          <span class="hero-eyebrow">YOUR PERFORMANCE CENTRE</span>
+          <h1>Learning <span class="text-gradient">Analytics</span></h1>
+          <p>
+            Understand your study habits, monitor your academic progress,
+            identify weak topics and improve your examination preparation
+            using your learning data.
+          </p>
+          <div class="analytics-status" style="margin-top:14px;">
+            Analytics are based on your recorded learning activity.
+          </div>
+        </div>
+
+        <div class="analytics-actions">
+          <button
+            type="button"
+            class="btn btn-outline"
+            data-analytics-refresh
+          >
+            <span aria-hidden="true">↻</span> Refresh
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-analytics-export
+          >
+            Export Report
+          </button>
+        </div>
+      </section>
+
+      <!-- OVERVIEW -->
+      <section class="analytics-section">
+        <div class="analytics-section-heading">
+          <h2>Performance Overview</h2>
+        </div>
+
+        <div class="analytics-grid">
+          <article class="analytics-card">
+            <div class="analytics-card-label">Total Study Time</div>
+            <div class="analytics-card-value" data-analytics-time>
+              --
+            </div>
+            <div class="analytics-card-note">
+              Recorded learning sessions
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-label">Topics Completed</div>
+            <div class="analytics-card-value" data-analytics-topic>
+              --
+            </div>
+            <div class="analytics-card-note">
+              Based on saved topic progress
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-label">Mock Test Performance</div>
+            <div class="analytics-card-value" data-analytics-test>
+              --
+            </div>
+            <div class="analytics-card-note">
+              Based on available test attempts
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-label">Study Streak</div>
+            <div class="analytics-streak-value" data-analytics-streak>
+              --
+            </div>
+            <div class="analytics-card-note">
+              Consecutive study activity, when available
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- STUDY TIME -->
+      <section class="analytics-section">
+        <div class="analytics-section-heading">
+          <h2>Study Time Analysis</h2>
+        </div>
+
+        <div class="analytics-two-column">
+          <article class="analytics-panel">
+            <h3>Your Study Activity</h3>
+            <p class="analytics-panel-description">
+              Review your recorded study sessions and understand how
+              consistently you are using your study time.
+            </p>
+
+            <div
+              class="analytics-data-area"
+              data-analytics-time
+              aria-live="polite"
+            >
+              <div class="analytics-chart-placeholder">
+                Your study-time information will appear here after
+                study sessions are recorded.
+              </div>
+            </div>
+          </article>
+
+          <article class="analytics-panel">
+            <h3>Build a Consistent Routine</h3>
+            <p class="analytics-panel-description">
+              Regular study sessions can help you maintain momentum
+              throughout your preparation.
+            </p>
+
+            <div class="analytics-tip">
+              <strong>Study consistency matters</strong>
+              Set a realistic daily study target in your planner.
+              Track your actual learning sessions and gradually improve
+              your routine.
+            </div>
+
+            <div style="margin-top:18px;">
+              <a href="planner.html" class="btn btn-outline btn-sm">
+                Open Study Planner
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SUBJECT PERFORMANCE -->
+      <section class="analytics-section">
+        <div class="analytics-section-heading">
+          <h2>Subject Performance</h2>
+        </div>
+
+        <article class="analytics-panel">
+          <h3>Subject-wise Accuracy</h3>
+          <p class="analytics-panel-description">
+            Compare your performance across subjects using recorded
+            practice and test data.
+          </p>
+
+          <div
+            class="analytics-data-area"
+            data-analytics-subjects
+            aria-live="polite"
+          >
+            <div class="analytics-empty-note">
+              Subject performance will be displayed when sufficient
+              practice or mock-test data is available.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- WEAK TOPICS -->
+      <section class="analytics-section">
+        <div class="analytics-section-heading">
+          <h2>Strengths and Weak Areas</h2>
+        </div>
+
+        <div class="analytics-two-column">
+          <article class="analytics-panel">
+            <h3>Topics Requiring Attention</h3>
+            <p class="analytics-panel-description">
+              Identify topics where your recorded performance suggests
+              that additional revision may help.
+            </p>
+
+            <div
+              class="analytics-data-area"
+              data-analytics-weak-topics
+              aria-live="polite"
+            >
+              <div class="analytics-empty-note">
+                Weak-topic analysis will appear after you record
+                practice attempts or topic performance.
+              </div>
+            </div>
+          </article>
+
+          <article class="analytics-panel">
+            <h3>Improve Your Preparation</h3>
+            <p class="analytics-panel-description">
+              Use your performance data to decide what to study next.
+            </p>
+
+            <div class="analytics-tip">
+              <strong>Suggested revision method</strong>
+              Revisit difficult concepts, study the relevant notes,
+              practise questions and attempt a topic test to check
+              your improvement.
+            </div>
+
+            <div style="margin-top:18px;">
+              <a href="examinations.html" class="btn btn-outline btn-sm">
+                Explore Examinations
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- MOCK TEST HISTORY -->
+      <section class="analytics-section">
+        <div class="analytics-section-heading">
+          <h2>Mock Test Analytics</h2>
+          <a href="mock-tests.html" class="btn btn-outline btn-sm">
+            Take a Mock Test
+          </a>
+        </div>
+
+        <article class="analytics-panel">
+          <h3>Your Test History</h3>
+          <p class="analytics-panel-description">
+            Review available test attempts and monitor your performance
+            as you continue practising.
+          </p>
+
+          <div
+            class="analytics-data-area"
+            data-analytics-test-history
+            aria-live="polite"
+          >
+            <div class="analytics-empty-note">
+              Your mock-test history will appear here after you complete
+              tests and their results are available.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- LEARNING ROADMAP -->
+      <section class="analytics-section">
+        <div class="analytics-section-heading">
+          <h2>Continue Your Learning Journey</h2>
+        </div>
+
+        <div class="analytics-three-column">
+          <article class="analytics-panel">
+            <h3>Study Planner</h3>
+            <p class="analytics-panel-description">
+              Organise your daily and weekly study sessions.
+            </p>
+            <a href="planner.html" class="btn btn-outline btn-sm">
+              Open Planner
+            </a>
+          </article>
+
+          <article class="analytics-panel">
+            <h3>Learning Dashboard</h3>
+            <p class="analytics-panel-description">
+              View your learning overview and recent activity.
+            </p>
+            <a href="dashboard.html" class="btn btn-outline btn-sm">
+              Open Dashboard
+            </a>
+          </article>
+
+          <article class="analytics-panel">
+            <h3>Practice Questions</h3>
+            <p class="analytics-panel-description">
+              Strengthen your understanding through regular practice.
+            </p>
+            <a href="examinations.html" class="btn btn-outline btn-sm">
+              Start Learning
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <p class="analytics-footer-note">
+        Analytics depend on the availability and accuracy of your saved
+        learning sessions, topic progress and test attempts. Empty
+        sections do not indicate a zero score; they may mean that
+        sufficient data has not yet been recorded. EDUVORA must have
+        its database tables, authentication permissions and data policies
+        configured for account-specific analytics to work.
+      </p>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">
+            Learn smarter. Prepare better. Achieve more.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- EDUVORA CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- PAGE MODULES -->
+  <script src="js/analytics.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
