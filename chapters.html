@@ -1,0 +1,628 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="Explore chapter-wise syllabus, notes, formulas, practice questions, PYQs and videos on EDUVORA.">
+  <title>Chapters | EDUVORA</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .chapters-page {
+      width: min(1200px, calc(100% - 40px));
+      margin: auto;
+      padding: 42px 0 80px;
+    }
+
+    .chapters-hero {
+      padding: 30px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(119,83,255,.18), transparent 38%),
+        var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 25px;
+    }
+
+    .chapters-hero h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      margin: 12px 0;
+    }
+
+    .chapters-hero p {
+      color: var(--text-secondary, #aaa6bd);
+      max-width: 720px;
+      line-height: 1.7;
+    }
+
+    .breadcrumb {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .83rem;
+      margin-bottom: 20px;
+    }
+
+    .breadcrumb a {
+      color: var(--text-secondary, #aaa6bd);
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--text-primary, #fff);
+    }
+
+    .chapter-context {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .context-card {
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      background: var(--surface-card, rgba(255,255,255,.035));
+      min-width: 0;
+    }
+
+    .context-card small {
+      display: block;
+      color: var(--text-secondary, #aaa6bd);
+      margin-bottom: 8px;
+    }
+
+    .context-card strong {
+      overflow-wrap: anywhere;
+    }
+
+    .chapter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 25px 0;
+    }
+
+    .chapter-toolbar input,
+    .chapter-toolbar select {
+      min-height: 46px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      color: var(--text-primary, #fff);
+      background: var(--surface-card, rgba(255,255,255,.04));
+      border: 1px solid var(--border-color, rgba(255,255,255,.12));
+    }
+
+    .chapter-toolbar input {
+      flex: 1;
+      min-width: 220px;
+      max-width: 440px;
+    }
+
+    .chapter-toolbar select {
+      min-width: 190px;
+    }
+
+    .chapter-progress-panel {
+      padding: 22px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 17px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      margin-bottom: 25px;
+    }
+
+    .chapter-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 13px;
+    }
+
+    .chapter-progress-header strong {
+      font-size: 1.4rem;
+    }
+
+    .chapter-progress-track {
+      height: 10px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(255,255,255,.09);
+    }
+
+    .chapter-progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #7955ff, #20c5d8);
+    }
+
+    .chapter-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chapter-card {
+      min-width: 0;
+      padding: 21px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 17px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+      transition: transform .2s ease, border-color .2s ease;
+    }
+
+    .chapter-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(124,92,255,.5);
+    }
+
+    .chapter-card h2,
+    .chapter-card h3 {
+      font-size: 1.05rem;
+      margin: 0 0 9px;
+    }
+
+    .chapter-card p {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .83rem;
+      line-height: 1.6;
+    }
+
+    .chapter-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chapter-number {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: rgba(124,92,255,.15);
+      font-weight: 800;
+    }
+
+    .chapter-resources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 15px 0;
+    }
+
+    .resource-tag {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.055);
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .72rem;
+    }
+
+    .chapter-card .btn {
+      width: 100%;
+      justify-content: center;
+      margin-top: 5px;
+    }
+
+    .chapter-empty {
+      grid-column: 1 / -1;
+      padding: 35px 20px;
+      text-align: center;
+      border: 1px dashed var(--border-color, rgba(255,255,255,.18));
+      border-radius: 16px;
+      color: var(--text-secondary, #aaa6bd);
+      line-height: 1.7;
+    }
+
+    .chapter-empty h2 {
+      color: var(--text-primary, #fff);
+      margin-bottom: 10px;
+    }
+
+    .chapter-help {
+      margin-top: 28px;
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      background: rgba(255,255,255,.025);
+    }
+
+    .chapter-help h2 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .chapter-help p {
+      color: var(--text-secondary, #aaa6bd);
+      font-size: .84rem;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 850px) {
+      .chapter-list {
+        grid-template-columns: 1fr;
+      }
+
+      .chapter-context {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .chapters-page {
+        width: calc(100% - 28px);
+        padding-top: 25px;
+      }
+
+      .chapters-hero {
+        padding: 21px;
+      }
+
+      .chapter-toolbar > * {
+        width: 100%;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="eduvora-site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-container">
+        <a href="index.html" class="brand" aria-label="EDUVORA Home">
+          <span class="brand-logo">E</span>
+          <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+        </a>
+
+        <button
+          class="mobile-menu-toggle"
+          type="button"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="mock-tests.html">Mock Tests</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="profile.html" class="btn btn-outline btn-sm">My Profile</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="chapters-page">
+
+      <!-- BREADCRUMB -->
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="examinations.html">Examinations</a>
+        <span>/</span>
+        <a href="subjects.html">Subjects</a>
+        <span>/</span>
+        <span aria-current="page">Chapters</span>
+      </nav>
+
+      <!-- HERO -->
+      <section class="chapters-hero">
+        <span class="hero-eyebrow">CHAPTER-WISE LEARNING</span>
+        <h1>Explore Your <span class="text-gradient">Chapters</span></h1>
+        <p>
+          Follow your syllabus chapter by chapter. Access study notes,
+          formula sheets, learning videos, original practice questions
+          and authentic previous-year questions.
+        </p>
+      </section>
+
+      <!-- SELECTED CONTEXT -->
+      <section class="chapter-context">
+        <article class="context-card">
+          <small>Examination</small>
+          <strong data-selected-exam-name>Not selected</strong>
+        </article>
+
+        <article class="context-card">
+          <small>Subject</small>
+          <strong data-selected-subject-name>Not selected</strong>
+        </article>
+
+        <article class="context-card">
+          <small>Available Chapters</small>
+          <strong data-chapter-count>Loading...</strong>
+        </article>
+      </section>
+
+      <!-- CHAPTER PROGRESS -->
+      <section class="chapter-progress-panel">
+        <div class="chapter-progress-header">
+          <div>
+            <h2>Subject Completion</h2>
+            <p style="color:var(--text-secondary,#aaa6bd);font-size:.82rem;margin-top:6px;">
+              Your recorded chapter completion progress.
+            </p>
+          </div>
+
+          <strong data-chapter-progress-percentage>0%</strong>
+        </div>
+
+        <div
+          class="chapter-progress-track"
+          role="progressbar"
+          aria-label="Subject chapter completion"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          data-chapter-progress
+        >
+          <div
+            class="chapter-progress-fill"
+            data-chapter-progress-fill
+          ></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--text-secondary,#aaa6bd);font-size:.8rem;">
+          <span>Completed: <strong data-chapters-completed>0</strong></span>
+          <span>Remaining: <strong data-chapters-remaining>--</strong></span>
+        </div>
+      </section>
+
+      <!-- SEARCH AND FILTER -->
+      <section class="chapter-toolbar">
+        <input
+          type="search"
+          id="chapterSearch"
+          data-chapter-search
+          placeholder="Search chapters..."
+          aria-label="Search chapters"
+        >
+
+        <select
+          id="chapterFilter"
+          data-chapter-filter
+          aria-label="Filter chapters"
+        >
+          <option value="all">All chapters</option>
+          <option value="completed">Completed chapters</option>
+          <option value="pending">Not completed</option>
+        </select>
+
+        <select
+          id="chapterSort"
+          data-chapter-sort
+          aria-label="Sort chapters"
+        >
+          <option value="default">Default order</option>
+          <option value="az">Name: A to Z</option>
+          <option value="za">Name: Z to A</option>
+        </select>
+      </section>
+
+      <!-- CHAPTER LIST -->
+      <section>
+        <div class="section-heading" style="margin-bottom:18px;">
+          <div>
+            <span class="hero-eyebrow">YOUR SYLLABUS</span>
+            <h2>Chapter Library</h2>
+          </div>
+        </div>
+
+        <div
+          class="chapter-list"
+          id="chapterList"
+          data-chapter-list
+          aria-live="polite"
+        >
+          <div class="chapter-empty">
+            <h2>Loading chapters...</h2>
+            <p>
+              Please wait while EDUVORA retrieves the selected subject's chapters.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEARNING GUIDE -->
+      <section class="chapter-help">
+        <h2>How to study each chapter effectively</h2>
+        <p>
+          Start with the chapter notes, understand the concepts, revise the
+          formulas, watch the available learning videos and solve original
+          practice questions. Then attempt authentic PYQs to understand
+          examination patterns. Track your mistakes and revise weak topics.
+        </p>
+
+        <div class="progress-quick-links" style="margin-top:18px;">
+          <a href="student-progress.html">My Progress<br><small>Track your learning</small></a>
+          <a href="planner.html">Study Planner<br><small>Schedule your revision</small></a>
+          <a href="mock-tests.html">Mock Tests<br><small>Assess your preparation</small></a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-logo">E</span>
+            <span class="brand-name">EDUVORA<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">
+            Learn smarter. Prepare better. Achieve more.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="examinations.html">Examinations</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+        </div>
+
+        <p class="footer-copyright">
+          © <span data-current-year>2026</span> EDUVORA. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- CORE -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- EXAM AND LEARNING -->
+  <script src="js/exam.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/tracker.js"></script>
+
+  <!-- SUPPORT -->
+  <script src="js/search.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- CHAPTER SEARCH AND FILTER -->
+  <script>
+    (() => {
+      "use strict";
+
+      const list = document.querySelector("[data-chapter-list]");
+      const search = document.querySelector("[data-chapter-search]");
+      const filter = document.querySelector("[data-chapter-filter]");
+      const sort = document.querySelector("[data-chapter-sort]");
+      const count = document.querySelector("[data-chapter-count]");
+
+      if (!list) return;
+
+      function getCards() {
+        return Array.from(
+          list.querySelectorAll(".chapter-card, [data-chapter-card]")
+        );
+      }
+
+      function isCompleted(card) {
+        return card.dataset.completed === "true" ||
+          card.classList.contains("is-completed") ||
+          card.querySelector("[data-chapter-completed]")?.textContent
+            .toLowerCase().includes("completed");
+      }
+
+      function applyFilters() {
+        const query = (search?.value || "").trim().toLowerCase();
+        const selected = filter?.value || "all";
+        const cards = getCards();
+
+        let visible = 0;
+
+        cards.forEach(card => {
+          const matchesText = !query ||
+            card.textContent.toLowerCase().includes(query);
+
+          const completed = isCompleted(card);
+
+          const matchesStatus =
+            selected === "all" ||
+            (selected === "completed" && completed) ||
+            (selected === "pending" && !completed);
+
+          const show = matchesText && matchesStatus;
+          card.hidden = !show;
+
+          if (show) visible++;
+        });
+
+        const countElement = document.querySelector("[data-chapter-count]");
+
+        if (countElement) {
+          countElement.textContent = `${visible} visible`;
+        }
+      }
+
+      function sortCards() {
+        const cards = getCards();
+        const mode = sort?.value || "default";
+
+        if (mode === "default" || cards.length < 2) {
+          applyFilters();
+          return;
+        }
+
+        cards.sort((a, b) => {
+          const first = a.querySelector("h2,h3")?.textContent.trim() || "";
+          const second = b.querySelector("h2,h3")?.textContent.trim() || "";
+
+          return mode === "za"
+            ? second.localeCompare(first)
+            : first.localeCompare(second);
+        });
+
+        cards.forEach(card => list.appendChild(card));
+        applyFilters();
+      }
+
+      search?.addEventListener("input", applyFilters);
+      filter?.addEventListener("change", applyFilters);
+      sort?.addEventListener("change", sortCards);
+
+      const observer = new MutationObserver(applyFilters);
+
+      observer.observe(list, {
+        childList: true,
+        subtree: true
+      });
+
+      applyFilters();
+
+      // Read selected subject and examination from the URL.
+      const params = new URLSearchParams(window.location.search);
+      const subjectId = params.get("subject");
+      const examId = params.get("exam");
+
+      if (subjectId) {
+        document.documentElement.dataset.subjectId = subjectId;
+      }
+
+      if (examId) {
+        document.documentElement.dataset.examId = examId;
+      }
+    })();
+  </script>
+
+</body>
+</html>
