@@ -224,9 +224,9 @@
     init() {
       const menuButton = $("[data-mobile-menu-toggle], [data-menu-toggle], #mobileMenuToggle");
       const controlledId = menuButton?.getAttribute("aria-controls");
-      const menu = controlledId
-        ? document.getElementById(controlledId)
-        : $("[data-mobile-menu], #mobileMenu, .main-navigation");
+      const menu =
+        (controlledId && document.getElementById(controlledId)) ||
+        $("[data-mobile-menu], #mobileMenu, .main-navigation");
 
       if (menuButton && menu) {
         if (!menu.id) menu.id = "eduvora-mobile-navigation";
