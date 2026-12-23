@@ -222,7 +222,7 @@
       setScene(button.dataset.sceneSelect);
     });
 
-    window.addEventListener("eduvora:examchange", function (event) {
+    function syncSelectedScene(event) {
       var exam = event.detail && (event.detail.examination || event.detail.examId);
       if (!exam) return;
 
@@ -239,7 +239,10 @@
       controls.querySelectorAll("[data-scene-select]").forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.dataset.sceneSelect === theme));
       });
-    });
+    }
+
+    window.addEventListener("eduvora:examchange", syncSelectedScene);
+    window.addEventListener("eduvora:examselected", syncSelectedScene);
 
     var initial = controls.querySelector('[data-scene-select="jee-main"]');
     if (initial) initial.setAttribute("aria-pressed", "true");
