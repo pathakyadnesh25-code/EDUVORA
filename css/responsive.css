@@ -1288,3 +1288,18 @@ footer {
     transform: translateY(-6px) rotate(-45deg);
   }
 }
+
+
+/* Header account links are copied into the mobile drawer by app.js. */
+.mobile-nav-action {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  .site-header .main-navigation .mobile-nav-action {
+    display: flex !important;
+    margin-top: 3px;
+    border: 1px solid rgba(173, 190, 255, .14);
+    background: rgba(255, 255, 255, .035);
+  }
+}
