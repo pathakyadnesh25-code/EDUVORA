@@ -772,161 +772,120 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function createNeetScene() {
     const group = createExamGroup("neet-ug");
 
-    /*
-      NEET UG — premium biomedical environment:
-      translucent living cell, illuminated nucleus,
-      mitochondria, a slow-turning DNA helix and
-      a delicate molecular structure.
-    */
+    // NEET UG: a single cinematic, continuously rotating DNA helix.
+    // The visual language follows the supplied teal/cyan reference.
+    const dna = new THREE.Group();
+    dna.position.set(0.15, 0.05, -0.35);
+    dna.rotation.z = -0.24;
+    group.add(dna);
 
-    // Main cell body: soft, translucent and layered.
-    const cellPosition = [-3.65, 0.05, -1.4];
+    const turns = 3.15;
+    const height = 10.2;
+    const radius = 1.38;
+    const samples = 220;
+    const strandA = [];
+    const strandB = [];
 
-    const cell = addMesh(
-      group,
-      new THREE.SphereGeometry(1.72, 56, 48),
-      makeMaterial("#247e72", {
-        opacity: 0.17,
-        emissiveIntensity: 0.55,
-        metalness: 0.18,
-        roughness: 0.62
-      }),
-      cellPosition
-    );
-    cell.userData.animation = "pulse";
-
-    const membrane = addMesh(
-      group,
-      new THREE.SphereGeometry(1.86, 56, 48),
-      makeGlowMaterial("#8df4d1", 0.12),
-      cellPosition
-    );
-    membrane.userData.animation = "pulse";
-
-    // Two fine membrane contours create a refined scientific look.
-    [1.92, 2.02].forEach((radius, index) => {
-      const contour = addRing(
-        group,
-        radius,
-        index ? "#56d8ba" : "#b0ffdf"
-      );
-      contour.position.set(...cellPosition);
-      contour.rotation.set(0.8 + index * 0.35, 0.25, 0.55);
-      contour.userData.animation = "rotation";
-      contour.userData.speed = index ? 0.035 : -0.025;
-    });
-
-    // Nucleus and nucleolus, placed inside the cell.
-    const nucleus = addMesh(
-      group,
-      new THREE.SphereGeometry(0.69, 40, 40),
-      makeMaterial("#4c91d8", {
-        opacity: 0.8,
-        emissiveIntensity: 0.85,
-        metalness: 0.3
-      }),
-      [-3.45, 0.1, -0.25]
-    );
-    nucleus.userData.animation = "pulse";
-
-    const nucleolus = addMesh(
-      group,
-      new THREE.SphereGeometry(0.24, 28, 28),
-      makeMaterial("#b4ffe1", {
-        emissiveIntensity: 1.25,
-        metalness: 0.25
-      }),
-      [-3.28, 0.18, 0.2]
-    );
-    nucleolus.userData.animation = "pulse";
-
-    // Mitochondria: elongated, softly glowing structures.
-    const mitochondria = [
-      [-4.55, 0.82, -0.2, 0.2],
-      [-2.75, -0.78, -0.45, -0.55],
-      [-4.7, -0.7, -0.35, 0.7],
-      [-2.65, 0.95, -0.6, 0.25]
-    ];
-
-    mitochondria.forEach((item, index) => {
-      const organelle = addMesh(
-        group,
-        new THREE.TorusKnotGeometry(0.27, 0.075, 72, 8, 2, 3),
-        makeMaterial(index % 2 ? "#a5f4d2" : "#54d7bd", {
-          emissiveIntensity: 0.8,
-          metalness: 0.35
-        }),
-        [item[0], item[1], item[2]]
-      );
-      organelle.rotation.z = item[3];
-      organelle.userData.animation = "rotation";
-      organelle.userData.speed = index % 2 ? 0.11 : -0.09;
-    });
-
-    // DNA helix is the prominent secondary feature on the right.
-    createDNA(group, 3.55, 0.82, "#50d8bd", "#b5ffda");
-
-    // Subtle molecular model, lower-right, kept visually separate.
-    const moleculeCenter = [4.75, -2.15, -1.1];
-    const atoms = [
-      [0, 0, 0],
-      [0.62, 0.42, 0],
-      [1.25, 0.02, 0],
-      [0.66, -0.52, 0],
-      [0.65, 0.02, 0.58],
-      [0.65, 0.02, -0.58]
-    ];
-
-    atoms.forEach((point, index) => {
-      const atom = addMesh(
-        group,
-        new THREE.SphereGeometry(index === 0 ? 0.25 : 0.16, 24, 24),
-        makeMaterial(index % 2 ? "#b5ffda" : "#62c9ee", {
-          emissiveIntensity: 0.95
-        }),
-        [
-          moleculeCenter[0] + point[0],
-          moleculeCenter[1] + point[1],
-          moleculeCenter[2] + point[2]
-        ]
-      );
-      atom.userData.animation = "pulse";
-      atom.userData.phase = index * 0.7;
-    });
-
-    for (let i = 1; i < atoms.length; i++) {
-      addLine(
-        group,
-        [
-          [moleculeCenter[0], moleculeCenter[1], moleculeCenter[2]],
-          [
-            moleculeCenter[0] + atoms[i][0],
-            moleculeCenter[1] + atoms[i][1],
-            moleculeCenter[2] + atoms[i][2]
-          ]
-        ],
-        "#83e9d1",
-        0.48
-      );
+    for (let i = 0; i <= samples; i++) {
+      const t = i / samples;
+      const angle = t * Math.PI * 2 * turns;
+      const y = (t - 0.5) * height;
+      strandA.push(new THREE.Vector3(
+        Math.cos(angle) * radius, y, Math.sin(angle) * radius
+      ));
+      strandB.push(new THREE.Vector3(
+        Math.cos(angle + Math.PI) * radius, y, Math.sin(angle + Math.PI) * radius
+      ));
     }
 
-    // A few floating vesicles add depth without clutter.
-    [
-      [-5.95, 2.25, -3.2, 0.16],
-      [-1.25, 2.3, -3.8, 0.11],
-      [1.15, -2.65, -3.4, 0.13],
-      [6.0, 1.85, -3.1, 0.18],
-      [-5.8, -2.25, -3.6, 0.1]
-    ].forEach((point, index) => {
-      const vesicle = addMesh(
-        group,
-        new THREE.SphereGeometry(point[3], 20, 20),
-        makeGlowMaterial(index % 2 ? "#a5f4d2" : "#6bdcc6", 0.48),
-        [point[0], point[1], point[2]]
+    const curveA = new THREE.CatmullRomCurve3(strandA);
+    const curveB = new THREE.CatmullRomCurve3(strandB);
+
+    const tubeA = addMesh(
+      dna,
+      new THREE.TubeGeometry(curveA, 260, 0.085, 12, false),
+      new THREE.MeshStandardMaterial({
+        color: "#27d9d0", emissive: "#087d91", emissiveIntensity: 1.05,
+        metalness: 0.72, roughness: 0.22
+      })
+    );
+    const tubeB = addMesh(
+      dna,
+      new THREE.TubeGeometry(curveB, 260, 0.085, 12, false),
+      new THREE.MeshStandardMaterial({
+        color: "#9af9e8", emissive: "#1a9fa7", emissiveIntensity: 0.8,
+        metalness: 0.62, roughness: 0.25
+      })
+    );
+
+    // Fine luminous inner filaments make the helix feel layered.
+    [curveA, curveB].forEach((curve, index) => {
+      const inner = addMesh(
+        dna,
+        new THREE.TubeGeometry(curve, 260, 0.022, 8, false),
+        makeGlowMaterial(index ? "#c4fff1" : "#54fff0", 0.9)
       );
-      vesicle.userData.animation = "pulse";
-      vesicle.userData.phase = index;
     });
+
+    // Base-pair bridges, with bright endpoints and a gentle travelling pulse.
+    const bridgeCount = 31;
+    for (let i = 0; i < bridgeCount; i++) {
+      const t = (i + 0.35) / bridgeCount;
+      const angle = t * Math.PI * 2 * turns;
+      const y = (t - 0.5) * height;
+      const a = new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+      const b = new THREE.Vector3(Math.cos(angle + Math.PI) * radius, y, Math.sin(angle + Math.PI) * radius);
+      const middle = a.clone().add(b).multiplyScalar(0.5);
+      const direction = b.clone().sub(a);
+      const bridge = addMesh(
+        dna,
+        new THREE.CylinderGeometry(0.025, 0.025, direction.length(), 8, 1),
+        makeMaterial(i % 2 ? "#f0b98b" : "#8df9e8", {
+          emissiveIntensity: 1.05, metalness: 0.5, roughness: 0.24
+        }),
+        middle.toArray()
+      );
+      bridge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+      bridge.userData.animation = "pulse";
+      bridge.userData.phase = i * 0.34;
+
+      [a, b].forEach((point, side) => {
+        const bead = addMesh(
+          dna,
+          new THREE.SphereGeometry(0.105, 16, 16),
+          makeGlowMaterial(side ? "#c5fff2" : "#63e9ee", 0.95),
+          point.toArray()
+        );
+        bead.userData.animation = "pulse";
+        bead.userData.phase = i * 0.28 + side * 0.4;
+      });
+    }
+
+    // Soft bokeh-like scientific particles in the background.
+    for (let i = 0; i < 48; i++) {
+      const particle = addMesh(
+        group,
+        new THREE.SphereGeometry(random(0.018, 0.065), 10, 10),
+        makeGlowMaterial(i % 4 === 0 ? "#ffb69a" : "#58e8df", random(0.22, 0.62)),
+        [random(-8, 8), random(-5.4, 5.4), random(-4.5, -2.2)]
+      );
+      particle.userData.animation = "float";
+      particle.userData.phase = i * 0.37;
+      particle.userData.baseY = particle.position.y;
+    }
+
+    dna.userData.animation = "rotation";
+    dna.userData.speed = 0.075;
+    dna.userData.axis = "y";
+
+    // Gentle camera-facing glow behind the helix.
+    const halo = addMesh(
+      group,
+      new THREE.SphereGeometry(3.8, 36, 32),
+      makeGlowMaterial("#087f88", 0.055),
+      [0, 0, -2.4]
+    );
+    halo.userData.animation = "glow";
   }
 
   function createMhtPcmScene() {
@@ -1057,191 +1016,193 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function createMhtPcbScene() {
     const group = createExamGroup("mht-cet-pcb");
 
-    /*
-      MHT-CET PCB — distinct life-science composition:
-      a branching neuron on the left, a floating DNA
-      chromosome in the centre and a plant cell on the right.
-      Palette is restrained jade, mint and cool blue.
-    */
+    // MHT-CET PCB: one detailed neuron, inspired by the supplied reference.
+    // Cool blue/cyan lighting, a branching dendritic tree and travelling
+    // electrical impulses along the axon. No DNA or plant-cell elements.
 
-    // Neuron soma.
-    const somaPosition = [-4.05, 0.05, -1.1];
+    const neuron = new THREE.Group();
+    neuron.position.set(0.15, 0.0, -0.35);
+    group.add(neuron);
+
+    const somaPosition = new THREE.Vector3(-2.35, 0.15, 0.0);
+
     const soma = addMesh(
-      group,
-      new THREE.SphereGeometry(0.78, 44, 40),
-      makeMaterial("#4bd9b5", {
-        opacity: 0.82,
-        emissiveIntensity: 0.75,
-        metalness: 0.25
+      neuron,
+      new THREE.SphereGeometry(0.82, 56, 48),
+      new THREE.MeshStandardMaterial({
+        color: "#6bbde9", emissive: "#1d79ba", emissiveIntensity: 0.9,
+        metalness: 0.48, roughness: 0.3
       }),
-      somaPosition
+      somaPosition.toArray()
     );
+    soma.scale.set(1.12, 0.92, 0.82);
     soma.userData.animation = "pulse";
 
-    const somaGlow = addMesh(
-      group,
-      new THREE.SphereGeometry(1.02, 36, 36),
-      makeGlowMaterial("#8fffe0", 0.12),
-      somaPosition
+    const somaHalo = addMesh(
+      neuron,
+      new THREE.SphereGeometry(1.08, 40, 36),
+      makeGlowMaterial("#66cfff", 0.13),
+      somaPosition.toArray()
     );
-    somaGlow.userData.animation = "pulse";
+    somaHalo.userData.animation = "glow";
 
-    // Nucleus within the neuron.
-    const neuronNucleus = addMesh(
-      group,
-      new THREE.SphereGeometry(0.27, 28, 28),
-      makeMaterial("#83baff", {
-        emissiveIntensity: 1.15
+    const nucleus = addMesh(
+      neuron,
+      new THREE.SphereGeometry(0.34, 36, 32),
+      new THREE.MeshStandardMaterial({
+        color: "#b7eaff", emissive: "#4ca8e8", emissiveIntensity: 1.2,
+        metalness: 0.35, roughness: 0.24
       }),
-      [-3.92, 0.08, -0.25]
+      [-2.2, 0.2, 0.48]
     );
-    neuronNucleus.userData.animation = "pulse";
+    nucleus.userData.animation = "pulse";
 
-    // Dendrites branch outward from the soma.
-    const dendrites = [
-      [[-4.55, 0.55, -0.9], [-5.15, 1.12, -0.7], [-5.8, 1.18, -0.9], [-6.25, 1.7, -1.1]],
-      [[-4.62, 0.18, -0.9], [-5.35, 0.35, -0.8], [-5.9, 0.05, -1.0], [-6.45, 0.35, -1.2]],
-      [[-4.5, -0.45, -0.9], [-5.12, -1.05, -0.8], [-5.8, -1.2, -1.0], [-6.25, -1.72, -1.2]],
-      [[-3.72, 0.62, -0.9], [-3.35, 1.35, -0.8], [-2.75, 1.62, -1.0], [-2.45, 2.12, -1.1]],
-      [[-3.62, -0.48, -0.9], [-3.2, -1.12, -0.8], [-2.62, -1.45, -1.0], [-2.35, -1.95, -1.1]]
+    // Dendritic branches are smooth tubular forms with finer terminal twigs.
+    const branches = [
+      [[-2.85,0.55,0],[-3.45,1.05,0.12],[-4.05,1.15,0.05],[-4.55,1.82,0.12],[-5.15,2.18,0.18]],
+      [[-2.95,0.25,0],[-3.72,0.42,0.1],[-4.25,0.18,0.12],[-4.92,0.55,0.18],[-5.55,0.48,0.2]],
+      [[-2.86,-0.28,0],[-3.48,-0.82,0.12],[-4.12,-1.0,0.08],[-4.58,-1.62,0.16],[-5.22,-2.05,0.2]],
+      [[-2.55,0.78,0],[-2.35,1.42,0.1],[-1.9,1.9,0.15],[-1.72,2.55,0.18],[-1.28,2.92,0.2]],
+      [[-2.55,-0.55,0],[-2.22,-1.18,0.1],[-1.72,-1.62,0.15],[-1.58,-2.28,0.18],[-1.12,-2.62,0.2]],
+      [[-1.75,0.45,0],[-1.25,0.92,0.1],[-0.78,1.05,0.15],[-0.45,1.52,0.2]]
     ];
 
-    dendrites.forEach((branch, index) => {
-      addLine(group, branch, index % 2 ? "#8fffe0" : "#4bd9b5", 0.72);
+    branches.forEach((raw, index) => {
+      const curve = new THREE.CatmullRomCurve3(
+        raw.map(p => new THREE.Vector3(p[0], p[1], p[2]))
+      );
+      const branch = addMesh(
+        neuron,
+        new THREE.TubeGeometry(curve, 64, index < 3 ? 0.075 : 0.06, 10, false),
+        new THREE.MeshStandardMaterial({
+          color: "#76c9f2", emissive: "#236da9", emissiveIntensity: 0.75,
+          metalness: 0.5, roughness: 0.28
+        })
+      );
+      branch.userData.animation = "glow";
 
-      const tip = branch[branch.length - 1];
+      // Smaller offshoots create a more natural branching silhouette.
+      const tip = curve.getPointAt(0.78);
+      const tangent = curve.getTangentAt(0.78);
+      [-1, 1].forEach((side, twigIndex) => {
+        const end = tip.clone().add(new THREE.Vector3(
+          tangent.y * side * 0.42,
+          -tangent.x * side * 0.42 + (twigIndex ? 0.12 : -0.12),
+          0.08
+        ));
+        const twigCurve = new THREE.QuadraticBezierCurve3(
+          tip.clone(),
+          tip.clone().add(new THREE.Vector3(0.12 * side, 0.16 * side, 0.08)),
+          end
+        );
+        addMesh(
+          neuron,
+          new THREE.TubeGeometry(twigCurve, 24, 0.027, 7, false),
+          makeGlowMaterial("#9cddff", 0.72)
+        );
+      });
+
       const terminal = addMesh(
-        group,
-        new THREE.SphereGeometry(0.105, 18, 18),
-        makeGlowMaterial("#aaffdf", 0.75),
-        tip
+        neuron,
+        new THREE.SphereGeometry(0.09, 16, 16),
+        makeGlowMaterial("#c6edff", 0.9),
+        raw[raw.length - 1]
       );
       terminal.userData.animation = "pulse";
-      terminal.userData.phase = index * 0.8;
+      terminal.userData.phase = index * 0.65;
     });
 
-    // Axon extending from the neuron towards the centre.
-    const axonPoints = [
-      [-3.35, -0.08, -1.0],
-      [-2.35, -0.2, -1.0],
-      [-1.35, -0.42, -1.0],
-      [-0.35, -0.28, -1.0],
-      [0.55, -0.05, -1.0]
-    ];
-    addLine(group, axonPoints, "#62dff0", 0.82);
+    // Long axon extending from soma to the synaptic terminal.
+    const axonCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.68, -0.12, 0),
+      new THREE.Vector3(-0.55, -0.22, -0.02),
+      new THREE.Vector3(0.65, -0.12, 0),
+      new THREE.Vector3(1.85, 0.12, 0.02),
+      new THREE.Vector3(3.05, 0.32, 0.06),
+      new THREE.Vector3(4.05, 0.52, 0.08)
+    ]);
 
-    // Myelin sheath segments along the axon.
-    [-2.55, -1.65, -0.72, 0.18].forEach((x, index) => {
-      const sheath = addMesh(
-        group,
-        new THREE.TorusGeometry(0.18, 0.055, 10, 28),
-        makeMaterial("#a2f5dc", {
-          emissiveIntensity: 0.75,
-          opacity: 0.8
-        }),
-        [x, -0.29 + (index % 2) * 0.1, -0.86]
-      );
-      sheath.rotation.y = Math.PI / 2;
-      sheath.userData.animation = "rotation";
-      sheath.userData.speed = 0.07;
-    });
-
-    // DNA double helix in the central depth plane.
-    createDNA(group, 1.05, 0.63, "#52d9b8", "#9cf5d5");
-
-    // Plant cell: subtle cell-wall outline on the right.
-    const plantCellPosition = [4.45, 0.05, -1.35];
-    const wallGeometry = new THREE.EdgesGeometry(
-      new THREE.BoxGeometry(2.65, 2.05, 1.35)
-    );
-    const wall = new THREE.LineSegments(
-      wallGeometry,
-      new THREE.LineBasicMaterial({
-        color: "#9cf5d5",
-        transparent: true,
-        opacity: 0.72
+    addMesh(
+      neuron,
+      new THREE.TubeGeometry(axonCurve, 120, 0.105, 14, false),
+      new THREE.MeshStandardMaterial({
+        color: "#72c9f4", emissive: "#267ebc", emissiveIntensity: 0.72,
+        metalness: 0.55, roughness: 0.27
       })
     );
-    wall.position.set(...plantCellPosition);
-    group.add(wall);
-    wall.userData.animation = "rotation";
-    wall.userData.speed = 0.018;
 
-    const cytoplasm = addMesh(
-      group,
-      new THREE.SphereGeometry(0.9, 40, 36),
-      makeMaterial("#3aaf91", {
-        opacity: 0.2,
-        emissiveIntensity: 0.55,
-        metalness: 0.12
-      }),
-      [4.45, 0.05, -1.3]
-    );
-    cytoplasm.scale.set(1.15, 0.78, 0.55);
-    cytoplasm.userData.animation = "pulse";
-
-    // Large vacuole.
-    const vacuole = addMesh(
-      group,
-      new THREE.SphereGeometry(0.52, 36, 32),
-      makeMaterial("#5e9ed5", {
-        opacity: 0.28,
-        emissiveIntensity: 0.5,
-        metalness: 0.15
-      }),
-      [4.65, 0.05, -0.72]
-    );
-    vacuole.scale.set(1.05, 0.82, 0.65);
-    vacuole.userData.animation = "pulse";
-
-    // Nucleus and chloroplast-like organelles.
-    const plantNucleus = addMesh(
-      group,
-      new THREE.SphereGeometry(0.27, 28, 28),
-      makeMaterial("#a7f5d9", {
-        emissiveIntensity: 1
-      }),
-      [3.85, -0.18, -0.55]
-    );
-    plantNucleus.userData.animation = "pulse";
-
-    [
-      [3.55, 0.68, -0.72],
-      [5.15, 0.62, -0.85],
-      [3.55, -0.65, -0.82],
-      [5.18, -0.58, -0.75]
-    ].forEach((point, index) => {
-      const chloroplast = addMesh(
-        group,
-        new THREE.TorusGeometry(0.19, 0.075, 12, 32),
-        makeMaterial(index % 2 ? "#9cf5d5" : "#4bd9b5", {
-          emissiveIntensity: 0.8
+    // Myelin sheath segments along the axon.
+    for (let i = 0; i < 8; i++) {
+      const t = 0.12 + i * 0.105;
+      const point = axonCurve.getPointAt(t);
+      const tangent = axonCurve.getTangentAt(t);
+      const sheath = addMesh(
+        neuron,
+        new THREE.CapsuleGeometry(0.16, 0.48, 6, 14),
+        new THREE.MeshStandardMaterial({
+          color: "#a9e5ff", emissive: "#397db7", emissiveIntensity: 0.7,
+          metalness: 0.58, roughness: 0.24
         }),
-        point
+        point.toArray()
       );
-      chloroplast.rotation.x = Math.PI / 2;
-      chloroplast.userData.animation = "rotation";
-      chloroplast.userData.speed = index % 2 ? 0.08 : -0.06;
+      sheath.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+      sheath.userData.animation = "pulse";
+      sheath.userData.phase = i * 0.45;
+    }
+
+    // Three independent action-potential particles travel down the axon.
+    for (let i = 0; i < 3; i++) {
+      const impulse = addMesh(
+        neuron,
+        new THREE.SphereGeometry(0.17, 24, 20),
+        makeGlowMaterial(i === 1 ? "#d5f5ff" : "#55caff", 1),
+        axonCurve.getPointAt(i / 3).toArray()
+      );
+      impulse.userData.animation = "path-pulse";
+      impulse.userData.path = axonCurve;
+      impulse.userData.offset = i / 3;
+      impulse.userData.speed = 0.16 + i * 0.012;
+    }
+
+    // Branching synaptic endings at the far end of the axon.
+    const terminalBase = new THREE.Vector3(4.05, 0.52, 0.08);
+    [
+      [4.58,1.0,0.15],[4.82,0.55,0.1],[4.58,0.08,0.14],
+      [4.98,1.18,0.12],[5.18,0.48,0.1],[4.98,-0.15,0.12]
+    ].forEach((p, index) => {
+      const end = new THREE.Vector3(...p);
+      const curve = new THREE.QuadraticBezierCurve3(
+        terminalBase,
+        terminalBase.clone().lerp(end, 0.55).add(new THREE.Vector3(0, 0.18, 0)),
+        end
+      );
+      addMesh(
+        neuron,
+        new THREE.TubeGeometry(curve, 24, 0.045, 8, false),
+        makeGlowMaterial("#7ed8ff", 0.82)
+      );
+      const bouton = addMesh(
+        neuron,
+        new THREE.SphereGeometry(0.105, 18, 16),
+        makeGlowMaterial("#d0f1ff", 0.95),
+        end.toArray()
+      );
+      bouton.userData.animation = "pulse";
+      bouton.userData.phase = index * 0.5;
     });
 
-    // A fine particle halo around the plant cell.
-    [
-      [3.15, 1.55, -2.8],
-      [4.3, 1.72, -3.0],
-      [5.65, 1.35, -2.7],
-      [5.85, -1.35, -2.8],
-      [4.4, -1.72, -3.1],
-      [3.0, -1.35, -2.9]
-    ].forEach((point, index) => {
+    // Sparse blue-white drifting particles; keep the neuron the clear hero.
+    for (let i = 0; i < 55; i++) {
       const particle = addMesh(
         group,
-        new THREE.SphereGeometry(0.075, 16, 16),
-        makeGlowMaterial(index % 2 ? "#9cf5d5" : "#62dff0", 0.58),
-        point
+        new THREE.SphereGeometry(random(0.012, 0.045), 8, 8),
+        makeGlowMaterial(i % 7 === 0 ? "#a8e6ff" : "#4c9bd8", random(0.2, 0.58)),
+        [random(-7.5, 7.5), random(-4.2, 4.2), random(-4.8, -2.4)]
       );
-      particle.userData.animation = "pulse";
-      particle.userData.phase = index * 0.65;
-    });
+      particle.userData.animation = "float";
+      particle.userData.phase = i * 0.23;
+      particle.userData.baseY = particle.position.y;
+    }
   }
 
   function applyInitialTheme() {
@@ -1462,6 +1423,19 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
       if (type === "dna") {
         object.rotation.y += delta * 0.06;
+      }
+
+      if (type === "path-pulse" && object.userData.path) {
+        const progress = (time * object.userData.speed + object.userData.offset) % 1;
+        object.position.copy(object.userData.path.getPointAt(progress));
+        const glow = 0.82 + Math.sin(time * 8 + phase) * 0.18;
+        object.scale.setScalar(glow);
+      }
+
+      if (type === "float") {
+        object.position.y = object.userData.baseY +
+          Math.sin(time * 0.55 + phase) * 0.16;
+        object.position.x += Math.sin(time * 0.22 + phase) * delta * 0.025;
       }
 
       if (type === "pulse") {
