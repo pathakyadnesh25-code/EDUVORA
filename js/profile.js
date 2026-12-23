@@ -658,7 +658,7 @@
 
     state.uploadingAvatar = true;
 
-    document.querySelectorAll("[data-avatar-upload]").forEach((button) => {
+    document.querySelectorAll("[data-avatar-upload], [data-profile-avatar-upload]").forEach((button) => {
       button.disabled = true;
     });
 
@@ -739,7 +739,7 @@
     } finally {
       state.uploadingAvatar = false;
 
-      document.querySelectorAll("[data-avatar-upload]").forEach((button) => {
+      document.querySelectorAll("[data-avatar-upload], [data-profile-avatar-upload]").forEach((button) => {
         button.disabled = false;
       });
     }
@@ -859,7 +859,7 @@
 
   function bindAvatarInput() {
     document.querySelectorAll(
-      "[data-profile-avatar-input]"
+      "[data-profile-avatar-input], [data-profile-avatar-upload]"
     ).forEach((input) => {
       if (input.dataset.profileBound === "true") return;
 
@@ -876,13 +876,13 @@
       });
     });
 
-    document.querySelectorAll("[data-avatar-upload]").forEach((button) => {
+    document.querySelectorAll("[data-avatar-upload], [data-profile-avatar-upload]").forEach((button) => {
       if (button.dataset.profileBound === "true") return;
 
       button.dataset.profileBound = "true";
 
       button.addEventListener("click", () => {
-        document.querySelector("[data-profile-avatar-input]")?.click();
+        document.querySelector("[data-profile-avatar-input], [data-profile-avatar-upload]")?.click();
       });
     });
   }
