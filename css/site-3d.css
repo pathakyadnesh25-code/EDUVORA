@@ -245,7 +245,7 @@ body.eduvora-3d-enabled {
   }
 }
 
-body > :not(.eduvora-ambient-3d) { position: relative; z-index: 1; }
+body > :not(.eduvora-ambient-3d):not(#eduvora-3d-background) { position: relative; z-index: 1; }
 
 
 /* Shared 3D canvas is always behind interactive page content. */
