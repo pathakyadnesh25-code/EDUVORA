@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/site-3d.css">
 
   <style>
     :root {
@@ -1064,6 +1065,20 @@
 
         </div>
 
+        <div id="eduvora-3d-scene-controls" aria-label="Change homepage 3D examination scene">
+          <div class="eduvora-scene-controls-heading">
+            <span class="eduvora-scene-live-dot" aria-hidden="true"></span>
+            LIVE 3D EXAMINATION SCENES
+          </div>
+          <div class="eduvora-scene-controls-list">
+            <button type="button" class="eduvora-scene-button" data-scene-select="jee-main" aria-pressed="true">JEE Main</button>
+            <button type="button" class="eduvora-scene-button" data-scene-select="jee-advanced" aria-pressed="false">JEE Advanced</button>
+            <button type="button" class="eduvora-scene-button" data-scene-select="neet-ug" aria-pressed="false">NEET UG</button>
+            <button type="button" class="eduvora-scene-button" data-scene-select="mht-cet-pcm" aria-pressed="false">MHT-CET PCM</button>
+            <button type="button" class="eduvora-scene-button" data-scene-select="mht-cet-pcb" aria-pressed="false">MHT-CET PCB</button>
+          </div>
+        </div>
+
         <div class="selected-exam-panel" id="selectedExamPanel" aria-live="polite">
           <h3 id="selectedExamName">JEE Main</h3>
           <p id="selectedExamDescription">
@@ -1261,6 +1276,8 @@
   <script defer src="js/accessibility.js"></script>
   <script defer src="js/performance.js"></script>
   <script defer src="js/main.js"></script>
+
+  <script defer src="js/site-3d.js"></script>
 
   <!-- Homepage 3D engine -->
   <script type="module" src="js/home-3d.js"></script>
