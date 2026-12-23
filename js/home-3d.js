@@ -1,17 +1,26 @@
 
 /* ============================================================
-   EDUVORA — ADVANCED 3D ANIMATION ENGINE
-   Version: 1.0.0
+   EDUVORA — EXAMINATION 3D SCENE ENGINE
+   Version: 2.0.0
    File: js/home-3d.js
 
-   Engine:
-   - Three.js
-   - Fullscreen interactive galaxy
-   - Examination-specific environments
-   - Particle systems
-   - Planetary orbits
-   - Dynamic lighting
+   EXAMINATION-SPECIFIC SCENES:
+   1. JEE Main
+   2. JEE Advanced
+   3. NEET UG
+   4. MHT-CET PCM
+   5. MHT-CET PCB
+
+   Maharashtra Board, CBSE and ICSE use the default galaxy.
+
+   Engine: Three.js
+   Features:
+   - Procedural 3D examination environments
+   - Smooth scene transitions
+   - Animated scientific structures
    - Responsive rendering
+   - Mobile performance optimisation
+   - Reduced-motion support
    ============================================================ */
 
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
@@ -27,99 +36,69 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     container: "eduvora-3d-background",
     canvas: "eduvora-3d-canvas",
 
-    maxPixelRatio: 1.75,
+    cameraZ: 14,
 
-    starCount: 3500,
-    particleCount: 850,
+    desktopPixelRatio: 1.5,
+    mobilePixelRatio: 1.15,
 
-    cameraZ: 13,
+    desktopStars: 2300,
+    mobileStars: 900,
 
-    transitionDuration: 1.8,
+    transitionDuration: 1.7,
 
-    rotationSpeed: 0.00012,
+    mouseInfluence: 0.28,
 
-    mouseInfluence: 0.35,
-
-    mobileStarCount: 1400,
-    mobileParticleCount: 350
+    backgroundColor: "#080713"
   };
 
-  const EXAM_THEMES = {
+  const THEMES = {
     default: {
+      background: "#080713",
       primary: "#9272ff",
       secondary: "#4d5eff",
-      accent: "#5ee8ff",
-      background: "#080713",
-      energy: "#9b72ff"
+      accent: "#5ee8ff"
     },
 
     "jee-main": {
+      background: "#070b1b",
       primary: "#558bff",
       secondary: "#7259ff",
-      accent: "#64ddff",
-      background: "#070b1b",
-      energy: "#648aff"
+      accent: "#64ddff"
     },
 
     "jee-advanced": {
-      primary: "#8b68ff",
+      background: "#0c071c",
+      primary: "#a16aff",
       secondary: "#e16bff",
-      accent: "#6ceaff",
-      background: "#0d071c",
-      energy: "#a16aff"
+      accent: "#6ceaff"
     },
 
     "neet-ug": {
+      background: "#061612",
       primary: "#42d8b2",
       secondary: "#397de7",
-      accent: "#b0ffb8",
-      background: "#061612",
-      energy: "#4ce5a8"
+      accent: "#b0ffb8"
     },
 
     "mht-cet-pcm": {
+      background: "#100b19",
       primary: "#ff9d55",
       secondary: "#815bff",
-      accent: "#65dfff",
-      background: "#150d14",
-      energy: "#ff9d55"
+      accent: "#65dfff"
     },
 
     "mht-cet-pcb": {
+      background: "#061714",
       primary: "#45d7b5",
       secondary: "#5a8cff",
-      accent: "#a2f9d9",
-      background: "#061714",
-      energy: "#55e9bd"
-    },
-
-    "maharashtra-board": {
-      primary: "#ff9b69",
-      secondary: "#bb73ff",
-      accent: "#ffe19a",
-      background: "#160b15",
-      energy: "#ffab78"
-    },
-
-    cbse: {
-      primary: "#5f9fff",
-      secondary: "#a078ff",
-      accent: "#74e5ff",
-      background: "#080d1c",
-      energy: "#70a5ff"
-    },
-
-    icse: {
-      primary: "#d18aff",
-      secondary: "#758bff",
-      accent: "#f2a9e8",
-      background: "#130a1b",
-      energy: "#d18aff"
+      accent: "#a2f9d9"
     }
   };
 
+  const SUPPORTED_SCENES = Object.keys(THEMES);
+
   /* ==========================================================
-     APPLICATION STATE
+     STATE
      ========================================================== */
 
   const state = {
@@ -131,40 +110,33 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     renderer: null,
 
     clock: new THREE.Clock(),
-
     animationFrame: null,
 
-    starField: null,
-    particleField: null,
+    stars: null,
 
-    centralCore: null,
-    centralGlow: null,
-
-    orbitGroup: null,
-    planets: [],
-
-    ambientLight: null,
-    mainLight: null,
-
-    targetRotationX: 0,
-    targetRotationY: 0,
+    galaxyGroup: null,
+    examGroups: {},
 
     currentTheme: "default",
-    currentColors: null,
+    requestedTheme: "default",
 
-    transitionProgress: 1,
     transitionStart: 0,
-    transitionFrom: null,
-    transitionTo: null,
+    transitionFrom: "default",
+    transitionTo: "default",
 
     mouseX: 0,
     mouseY: 0,
 
-    isMobile: false,
-    isVisible: true,
-    isReducedMotion: false,
+    targetX: 0,
+    targetY: 0,
 
-    elapsed: 0
+    elapsed: 0,
+
+    isMobile: false,
+    isVisible: !document.hidden,
+    reducedMotion: false,
+
+    resizeObserver: null
   };
 
   const container = document.getElementById(CONFIG.container);
@@ -172,7 +144,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
   if (!container || !canvas) {
     console.warn(
-      "EDUVORA 3D: Background container or canvas not found."
+      "EDUVORA 3D: Required background container or canvas not found."
     );
     return;
   }
@@ -184,25 +156,123 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const clamp = (value, min, max) =>
     Math.max(min, Math.min(max, value));
 
-  const lerp = (start, end, amount) =>
-    start + (end - start) * amount;
+  const lerp = (a, b, t) =>
+    a + (b - a) * t;
 
-  const smoothStep = (value) =>
-    value * value * (3 - 2 * value);
+  const smooth = (t) =>
+    t * t * (3 - 2 * t);
 
-  const getColor = (hex) => new THREE.Color(hex);
+  const color = (hex) =>
+    new THREE.Color(hex);
 
-  function isMobileDevice() {
-    return (
-      window.matchMedia("(max-width: 760px)").matches ||
-      navigator.maxTouchPoints > 0
-    );
+  const random = (min, max) =>
+    min + Math.random() * (max - min);
+
+  function isMobile() {
+    return window.matchMedia("(max-width: 760px)").matches;
   }
 
-  function getReducedMotionPreference() {
+  function prefersReducedMotion() {
     return window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+  }
+
+  function makeMaterial(hex, options = {}) {
+    return new THREE.MeshStandardMaterial({
+      color: hex,
+      emissive: hex,
+      emissiveIntensity: options.emissiveIntensity ?? 0.35,
+      metalness: options.metalness ?? 0.55,
+      roughness: options.roughness ?? 0.35,
+      transparent: true,
+      opacity: options.opacity ?? 0.85,
+      wireframe: options.wireframe ?? false,
+      side: THREE.DoubleSide
+    });
+  }
+
+  function makeGlowMaterial(hex, opacity = 0.35) {
+    return new THREE.MeshBasicMaterial({
+      color: hex,
+      transparent: true,
+      opacity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+  }
+
+  function addMesh(group, geometry, material, position = [0, 0, 0]) {
+    const mesh = new THREE.Mesh(geometry, material);
+
+    mesh.position.set(...position);
+
+    group.add(mesh);
+
+    return mesh;
+  }
+
+  function addWireSphere(group, radius, hex, position = [0, 0, 0]) {
+    return addMesh(
+      group,
+      new THREE.IcosahedronGeometry(radius, 2),
+      makeMaterial(hex, {
+        wireframe: true,
+        opacity: 0.65
+      }),
+      position
+    );
+  }
+
+  function addRing(group, radius, hex, position = [0, 0, 0]) {
+    const ring = addMesh(
+      group,
+      new THREE.TorusGeometry(radius, 0.018, 8, 120),
+      makeGlowMaterial(hex, 0.75),
+      position
+    );
+
+    return ring;
+  }
+
+  function addLine(group, points, hex, opacity = 0.65) {
+    const geometry = new THREE.BufferGeometry().setFromPoints(
+      points.map((point) => new THREE.Vector3(...point))
+    );
+
+    const material = new THREE.LineBasicMaterial({
+      color: hex,
+      transparent: true,
+      opacity
+    });
+
+    const line = new THREE.Line(geometry, material);
+
+    group.add(line);
+
+    return line;
+  }
+
+  function setGroupOpacity(group, opacity) {
+    group.traverse((object) => {
+      if (!object.material) return;
+
+      const materials = Array.isArray(object.material)
+        ? object.material
+        : [object.material];
+
+      materials.forEach((material) => {
+        if (material.userData.baseOpacity === undefined) {
+          material.userData.baseOpacity = material.opacity;
+        }
+
+        material.transparent = true;
+
+        material.opacity =
+          material.userData.baseOpacity * opacity;
+      });
+    });
   }
 
   /* ==========================================================
@@ -210,10 +280,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
      ========================================================== */
 
   function initialize() {
-    if (state.initialized) return;
+    if (state.initialized || state.destroyed) return;
 
-    state.isMobile = isMobileDevice();
-    state.isReducedMotion = getReducedMotionPreference();
+    state.isMobile = isMobile();
+    state.reducedMotion = prefersReducedMotion();
 
     state.scene = new THREE.Scene();
 
@@ -221,7 +291,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       55,
       window.innerWidth / window.innerHeight,
       0.1,
-      200
+      150
     );
 
     state.camera.position.set(0, 0, CONFIG.cameraZ);
@@ -236,7 +306,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     state.renderer.setPixelRatio(
       Math.min(
         window.devicePixelRatio || 1,
-        state.isMobile ? 1.25 : CONFIG.maxPixelRatio
+        state.isMobile
+          ? CONFIG.mobilePixelRatio
+          : CONFIG.desktopPixelRatio
       )
     );
 
@@ -250,27 +322,25 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     state.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     state.renderer.toneMappingExposure = 1.15;
 
-    state.currentColors = {
-      primary: getColor(EXAM_THEMES.default.primary),
-      secondary: getColor(EXAM_THEMES.default.secondary),
-      accent: getColor(EXAM_THEMES.default.accent),
-      energy: getColor(EXAM_THEMES.default.energy)
-    };
-
     createLighting();
-    createStarField();
-    createParticleField();
-    createCentralCore();
-    createOrbitalSystem();
+    createStars();
+    createDefaultGalaxy();
 
-    attachEvents();
+    createJeeMainScene();
+    createJeeAdvancedScene();
+    createNeetScene();
+    createMhtPcmScene();
+    createMhtPcbScene();
 
     state.initialized = true;
 
     resize();
+    applyInitialTheme();
+
+    attachEvents();
     animate();
 
-    console.info("EDUVORA 3D engine initialized.");
+    console.info("EDUVORA 3D scenes initialized.");
   }
 
   /* ==========================================================
@@ -278,27 +348,24 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
      ========================================================== */
 
   function createLighting() {
-    state.ambientLight = new THREE.AmbientLight(
-      0x8274ff,
-      1.25
+    const ambient = new THREE.AmbientLight(0xffffff, 1.1);
+
+    state.scene.add(ambient);
+
+    const mainLight = new THREE.PointLight(
+      0x9272ff,
+      10,
+      55
     );
 
-    state.scene.add(state.ambientLight);
+    mainLight.position.set(0, 3, 5);
 
-    state.mainLight = new THREE.PointLight(
-      0x9b72ff,
-      9,
-      40
-    );
-
-    state.mainLight.position.set(0, 0, 2);
-
-    state.scene.add(state.mainLight);
+    state.scene.add(mainLight);
 
     const blueLight = new THREE.PointLight(
       0x526cff,
-      5,
-      35
+      6,
+      40
     );
 
     blueLight.position.set(-8, 4, -5);
@@ -307,8 +374,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
     const cyanLight = new THREE.PointLight(
       0x55eaff,
-      4,
-      35
+      5,
+      40
     );
 
     cyanLight.position.set(8, -4, -5);
@@ -317,43 +384,38 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
 
   /* ==========================================================
-     STAR FIELD
+     GALAXY BACKGROUND
+     Used by default, Maharashtra Board, CBSE and ICSE.
      ========================================================== */
 
-  function createStarField() {
+  function createStars() {
     const count = state.isMobile
-      ? CONFIG.mobileStarCount
-      : CONFIG.starCount;
+      ? CONFIG.mobileStars
+      : CONFIG.desktopStars;
 
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
-    const sizes = new Float32Array(count);
 
-    const colorA = getColor("#ffffff");
-    const colorB = getColor("#a68aff");
-    const colorC = getColor("#65dcff");
+    const palette = [
+      color("#ffffff"),
+      color("#a68aff"),
+      color("#65dcff")
+    ];
 
     for (let i = 0; i < count; i++) {
       const index = i * 3;
 
-      positions[index] = (Math.random() - 0.5) * 65;
-      positions[index + 1] = (Math.random() - 0.5) * 45;
-      positions[index + 2] = (Math.random() - 0.5) * 35 - 8;
+      positions[index] = random(-38, 38);
+      positions[index + 1] = random(-26, 26);
+      positions[index + 2] = random(-35, 8);
 
-      const selected = Math.random();
+      const selected = palette[
+        Math.floor(Math.random() * palette.length)
+      ];
 
-      const color =
-        selected < 0.55
-          ? colorA
-          : selected < 0.8
-            ? colorB
-            : colorC;
-
-      colors[index] = color.r;
-      colors[index + 1] = color.g;
-      colors[index + 2] = color.b;
-
-      sizes[i] = Math.random() * 1.5 + 0.3;
+      colors[index] = selected.r;
+      colors[index + 1] = selected.g;
+      colors[index + 2] = selected.b;
     }
 
     const geometry = new THREE.BufferGeometry();
@@ -368,13 +430,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       new THREE.BufferAttribute(colors, 3)
     );
 
-    geometry.setAttribute(
-      "size",
-      new THREE.BufferAttribute(sizes, 1)
-    );
-
     const material = new THREE.PointsMaterial({
-      size: state.isMobile ? 0.045 : 0.055,
+      size: state.isMobile ? 0.055 : 0.065,
       vertexColors: true,
       transparent: true,
       opacity: 0.9,
@@ -382,523 +439,1024 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       blending: THREE.AdditiveBlending
     });
 
-    state.starField = new THREE.Points(
-      geometry,
-      material
-    );
+    state.stars = new THREE.Points(geometry, material);
 
-    state.scene.add(state.starField);
+    state.scene.add(state.stars);
   }
 
-  /* ==========================================================
-     FLOATING ENERGY PARTICLES
-     ========================================================== */
-
-  function createParticleField() {
-    const count = state.isMobile
-      ? CONFIG.mobileParticleCount
-      : CONFIG.particleCount;
-
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-
-    const primary = getColor("#9272ff");
-    const secondary = getColor("#62dfff");
-
-    for (let i = 0; i < count; i++) {
-      const index = i * 3;
-
-      const angle = Math.random() * Math.PI * 2;
-      const radius = Math.random() * 11 + 2;
-
-      positions[index] = Math.cos(angle) * radius;
-      positions[index + 1] =
-        Math.sin(angle) * radius * 0.65;
-
-      positions[index + 2] =
-        (Math.random() - 0.5) * 12;
-
-      const color =
-        Math.random() > 0.5
-          ? primary
-          : secondary;
-
-      colors[index] = color.r;
-      colors[index + 1] = color.g;
-      colors[index + 2] = color.b;
-    }
-
-    const geometry = new THREE.BufferGeometry();
-
-    geometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(positions, 3)
-    );
-
-    geometry.setAttribute(
-      "color",
-      new THREE.BufferAttribute(colors, 3)
-    );
-
-    const material = new THREE.PointsMaterial({
-      size: 0.07,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.55,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
-
-    state.particleField = new THREE.Points(
-      geometry,
-      material
-    );
-
-    state.scene.add(state.particleField);
-  }
-
-  /* ==========================================================
-     CENTRAL ENERGY CORE
-     ========================================================== */
-
-  function createCentralCore() {
+  function createDefaultGalaxy() {
     const group = new THREE.Group();
 
-    const geometry = new THREE.IcosahedronGeometry(
-      1.65,
-      5
+    const core = addMesh(
+      group,
+      new THREE.IcosahedronGeometry(1.55, 4),
+      makeMaterial("#9272ff", {
+        emissiveIntensity: 1.2,
+        metalness: 0.7
+      })
     );
 
-    const material = new THREE.MeshStandardMaterial({
-      color: 0x9272ff,
-      emissive: 0x5130bb,
-      emissiveIntensity: 1.8,
-      roughness: 0.28,
-      metalness: 0.7,
-      transparent: true,
-      opacity: 0.9
-    });
+    core.userData.animation = "core";
 
-    const core = new THREE.Mesh(
-      geometry,
-      material
+    const glow = addMesh(
+      group,
+      new THREE.SphereGeometry(2.25, 32, 32),
+      makeGlowMaterial("#9272ff", 0.09)
     );
 
-    group.add(core);
-
-    const innerGeometry = new THREE.SphereGeometry(
-      0.88,
-      48,
-      48
-    );
-
-    const innerMaterial = new THREE.MeshBasicMaterial({
-      color: 0x9e8aff,
-      transparent: true,
-      opacity: 0.13,
-      blending: THREE.AdditiveBlending
-    });
-
-    const inner = new THREE.Mesh(
-      innerGeometry,
-      innerMaterial
-    );
-
-    group.add(inner);
-
-    const glowGeometry = new THREE.SphereGeometry(
-      2.3,
-      32,
-      32
-    );
-
-    const glowMaterial = new THREE.MeshBasicMaterial({
-      color: 0x9272ff,
-      transparent: true,
-      opacity: 0.075,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-
-    state.centralGlow = new THREE.Mesh(
-      glowGeometry,
-      glowMaterial
-    );
-
-    group.add(state.centralGlow);
-
-    /* ENERGY ORBIT RINGS */
+    glow.userData.animation = "glow";
 
     for (let i = 0; i < 3; i++) {
-      const ringGeometry = new THREE.TorusGeometry(
-        2.2 + i * 0.42,
-        0.009,
-        8,
-        160
+      const ring = addRing(
+        group,
+        2.3 + i * 0.48,
+        i === 1 ? "#62dfff" : "#a78aff"
       );
 
-      const ringMaterial = new THREE.MeshBasicMaterial({
-        color: i === 1 ? 0x62dfff : 0xa78aff,
-        transparent: true,
-        opacity: 0.48,
-        blending: THREE.AdditiveBlending
-      });
+      ring.rotation.x = Math.PI / 2 + random(-0.5, 0.5);
+      ring.rotation.y = random(-0.6, 0.6);
 
-      const ring = new THREE.Mesh(
-        ringGeometry,
-        ringMaterial
-      );
-
-      ring.rotation.x =
-        Math.PI / 2 + (Math.random() - 0.5) * 0.7;
-
-      ring.rotation.y =
-        (Math.random() - 0.5) * 0.8;
-
-      ring.userData.speed =
-        (Math.random() - 0.5) * 0.12;
-
-      group.add(ring);
+      ring.userData.animation = "ring";
+      ring.userData.speed = random(-0.2, 0.2);
     }
 
-    state.centralCore = group;
-
-    state.scene.add(group);
-  }
-
-  /* ==========================================================
-     ORBITAL PLANET SYSTEM
-     ========================================================== */
-
-  function createOrbitalSystem() {
-    const group = new THREE.Group();
-
-    const planetSettings = [
-      {
-        radius: 0.43,
-        distance: 5.1,
-        color: 0x6d91ff,
-        speed: 0.18,
-        angle: 0
-      },
-      {
-        radius: 0.28,
-        distance: 6.7,
-        color: 0x67e6dc,
-        speed: -0.12,
-        angle: 2.2
-      },
-      {
-        radius: 0.55,
-        distance: 8.3,
-        color: 0xb58aff,
-        speed: 0.075,
-        angle: 4.4
-      },
-      {
-        radius: 0.21,
-        distance: 4.1,
-        color: 0xffa4dc,
-        speed: -0.24,
-        angle: 1.1
-      }
+    const planetColors = [
+      "#6d91ff",
+      "#67e6dc",
+      "#b58aff",
+      "#ffa4dc"
     ];
 
-    planetSettings.forEach((settings, index) => {
-      const planetGroup = new THREE.Group();
-
-      const geometry = new THREE.SphereGeometry(
-        settings.radius,
-        32,
-        32
+    for (let i = 0; i < 4; i++) {
+      const planet = addMesh(
+        group,
+        new THREE.SphereGeometry(
+          random(0.2, 0.48),
+          24,
+          24
+        ),
+        makeMaterial(planetColors[i])
       );
 
-      const material = new THREE.MeshStandardMaterial({
-        color: settings.color,
-        roughness: 0.55,
-        metalness: 0.4,
-        emissive: settings.color,
-        emissiveIntensity: 0.3
-      });
+      planet.userData.animation = "planet";
+      planet.userData.distance = 4.5 + i * 1.1;
+      planet.userData.angle = i * 1.6;
+      planet.userData.speed = i % 2 ? -0.16 : 0.12;
+    }
 
-      const planet = new THREE.Mesh(
-        geometry,
-        material
-      );
-
-      planetGroup.add(planet);
-
-      if (index === 2) {
-        const ringGeometry = new THREE.TorusGeometry(
-          settings.radius * 1.65,
-          0.025,
-          8,
-          80
-        );
-
-        const ringMaterial = new THREE.MeshBasicMaterial({
-          color: 0xd1baff,
-          transparent: true,
-          opacity: 0.65
-        });
-
-        const ring = new THREE.Mesh(
-          ringGeometry,
-          ringMaterial
-        );
-
-        ring.rotation.x = Math.PI / 2.5;
-
-        planetGroup.add(ring);
-      }
-
-      group.add(planetGroup);
-
-      state.planets.push({
-        object: planetGroup,
-        distance: settings.distance,
-        speed: settings.speed,
-        angle: settings.angle,
-        verticalOffset:
-          (Math.random() - 0.5) * 3
-      });
-    });
-
-    state.orbitGroup = group;
+    state.galaxyGroup = group;
 
     state.scene.add(group);
   }
 
   /* ==========================================================
-     THEME TRANSITIONS
+     EXAM SCENE GROUP FACTORY
      ========================================================== */
 
-  function createThemeColors(theme) {
-    return {
-      primary: getColor(theme.primary),
-      secondary: getColor(theme.secondary),
-      accent: getColor(theme.accent),
-      energy: getColor(theme.energy)
-    };
+  function createExamGroup(name) {
+    const group = new THREE.Group();
+
+    group.name = name;
+    group.visible = false;
+
+    state.scene.add(group);
+
+    state.examGroups[name] = group;
+
+    return group;
+  }
+
+  /* ==========================================================
+     JEE MAIN
+     Physics, atoms and mathematical geometry.
+     ========================================================== */
+
+  function createJeeMainScene() {
+    const group = createExamGroup("jee-main");
+
+    /* Central atomic nucleus */
+
+    const nucleus = addMesh(
+      group,
+      new THREE.IcosahedronGeometry(0.8, 3),
+      makeMaterial("#558bff", {
+        emissiveIntensity: 1.1
+      })
+    );
+
+    nucleus.userData.animation = "pulse";
+
+    /* Three atomic orbital rings */
+
+    for (let i = 0; i < 3; i++) {
+      const ring = addRing(
+        group,
+        1.8 + i * 0.38,
+        i === 1 ? "#64ddff" : "#9272ff"
+      );
+
+      ring.rotation.x = Math.PI / 2;
+      ring.rotation.y = i * 0.75;
+
+      ring.userData.animation = "rotation";
+      ring.userData.speed = 0.12 + i * 0.04;
+    }
+
+    /* Orbiting electrons */
+
+    for (let i = 0; i < 4; i++) {
+      const electron = addMesh(
+        group,
+        new THREE.SphereGeometry(0.13, 20, 20),
+        makeMaterial("#64ddff", {
+          emissiveIntensity: 1.5
+        }),
+        [random(-2, 2), random(-2, 2), random(-1, 1)]
+      );
+
+      electron.userData.animation = "electron";
+      electron.userData.angle = i * Math.PI / 2;
+      electron.userData.radius = 2.2 + (i % 2) * 0.5;
+    }
+
+    /* Mathematical wireframe geometry */
+
+    const geometry = addWireSphere(
+      group,
+      3.3,
+      "#558bff",
+      [-4.1, 1.1, -1]
+    );
+
+    geometry.userData.animation = "rotation";
+
+    const cube = addMesh(
+      group,
+      new THREE.BoxGeometry(1.35, 1.35, 1.35),
+      makeMaterial("#7259ff", {
+        wireframe: true,
+        opacity: 0.7
+      }),
+      [4.1, -1.1, -1]
+    );
+
+    cube.userData.animation = "rotation";
+
+    /* Energy connection lines */
+
+    addLine(
+      group,
+      [
+        [-5, -2.5, -2],
+        [-2, 1.5, -1],
+        [0, 0, 0],
+        [3.5, 2.2, -1],
+        [5, -2.3, -2]
+      ],
+      "#64ddff",
+      0.35
+    );
+  }
+
+  /* ==========================================================
+     JEE ADVANCED
+     Complex mathematical structures and orbital systems.
+     ========================================================== */
+
+  function createJeeAdvancedScene() {
+    const group = createExamGroup("jee-advanced");
+
+    /* Large central geometric polyhedron */
+
+    const polyhedron = addMesh(
+      group,
+      new THREE.IcosahedronGeometry(1.65, 1),
+      makeMaterial("#a16aff", {
+        wireframe: true,
+        opacity: 0.8,
+        emissiveIntensity: 1
+      })
+    );
+
+    polyhedron.userData.animation = "rotation";
+
+    /* Intersecting mathematical rings */
+
+    for (let i = 0; i < 5; i++) {
+      const ring = addRing(
+        group,
+        2.2 + i * 0.38,
+        i % 2 ? "#6ceaff" : "#e16bff"
+      );
+
+      ring.rotation.set(
+        random(0, Math.PI),
+        random(0, Math.PI),
+        random(0, Math.PI)
+      );
+
+      ring.userData.animation = "rotation";
+      ring.userData.speed = random(0.08, 0.22);
+    }
+
+    /* Rotating geometric solids */
+
+    const shapes = [
+      new THREE.OctahedronGeometry(0.9, 0),
+      new THREE.TetrahedronGeometry(0.85, 0),
+      new THREE.DodecahedronGeometry(0.85, 0),
+      new THREE.TorusKnotGeometry(0.55, 0.12, 90, 12)
+    ];
+
+    const positions = [
+      [-4.3, 1.8, -1],
+      [4.3, 1.7, -1],
+      [-4.2, -2, -1],
+      [4.2, -2, -1]
+    ];
+
+    shapes.forEach((shape, index) => {
+      const mesh = addMesh(
+        group,
+        shape,
+        makeMaterial(
+          index % 2 ? "#6ceaff" : "#e16bff",
+          { wireframe: index === 1 }
+        ),
+        positions[index]
+      );
+
+      mesh.userData.animation = "rotation";
+    });
+
+    /* Connected geometry */
+
+    const points = [
+      [-4.3, 1.8, -1],
+      [-1.6, 0.7, 0],
+      [0, 0, 0],
+      [1.6, -0.7, 0],
+      [4.3, -2, -1]
+    ];
+
+    addLine(group, points, "#a16aff", 0.55);
+
+    addLine(
+      group,
+      [
+        [-4.2, -2, -1],
+        [-1.5, 0, 0],
+        [0, 0, 0],
+        [1.5, 0.8, 0],
+        [4.3, 1.7, -1]
+      ],
+      "#6ceaff",
+      0.45
+    );
+  }
+
+  /* ==========================================================
+     NEET UG
+     DNA, cell and molecular structures.
+     ========================================================== */
+
+  function createDNA(group, centerX, scale, hexA, hexB) {
+    const pointsA = [];
+    const pointsB = [];
+
+    const steps = 100;
+    const height = 5.8;
+    const radius = 0.85 * scale;
+
+    for (let i = 0; i < steps; i++) {
+      const t = i / (steps - 1);
+      const angle = t * Math.PI * 5;
+
+      const y = (t - 0.5) * height * scale;
+
+      const x1 =
+        centerX + Math.cos(angle) * radius;
+
+      const z1 =
+        Math.sin(angle) * radius;
+
+      const x2 =
+        centerX - Math.cos(angle) * radius;
+
+      const z2 =
+        -Math.sin(angle) * radius;
+
+      pointsA.push([x1, y, z1]);
+      pointsB.push([x2, y, z2]);
+
+      if (i % 10 === 0) {
+        addLine(
+          group,
+          [
+            [x1, y, z1],
+            [x2, y, z2]
+          ],
+          i % 20 === 0 ? hexA : hexB,
+          0.65
+        );
+      }
+    }
+
+    const strandA = addLine(group, pointsA, hexA, 0.9);
+    const strandB = addLine(group, pointsB, hexB, 0.9);
+
+    strandA.userData.animation = "dna";
+    strandB.userData.animation = "dna";
+  }
+
+  function createNeetScene() {
+    const group = createExamGroup("neet-ug");
+
+    /* DNA double helix */
+
+    createDNA(group, 0, 1, "#42d8b2", "#b0ffb8");
+
+    /* Central cell */
+
+    const cell = addMesh(
+      group,
+      new THREE.SphereGeometry(1.35, 40, 40),
+      makeMaterial("#397de7", {
+        opacity: 0.2,
+        emissiveIntensity: 0.6
+      }),
+      [-4.1, 0.2, -1]
+    );
+
+    cell.userData.animation = "pulse";
+
+    /* Cell nucleus */
+
+    const nucleus = addMesh(
+      group,
+      new THREE.SphereGeometry(0.5, 28, 28),
+      makeMaterial("#42d8b2", {
+        opacity: 0.85,
+        emissiveIntensity: 1
+      }),
+      [-4.1, 0.2, -0.4]
+    );
+
+    nucleus.userData.animation = "pulse";
+
+    /* Cell membrane */
+
+    const membrane = addMesh(
+      group,
+      new THREE.SphereGeometry(1.55, 32, 32),
+      makeGlowMaterial("#b0ffb8", 0.16),
+      [-4.1, 0.2, -1]
+    );
+
+    membrane.userData.animation = "pulse";
+
+    /* Molecular structure */
+
+    const moleculeCenter = [4.1, 0.3, -1];
+
+    const atoms = [
+      [0, 0, 0],
+      [0.9, 0.6, 0],
+      [1.7, 0, 0],
+      [0.9, -0.8, 0],
+      [0.9, 0.1, 0.85],
+      [0.9, 0.1, -0.85]
+    ];
+
+    atoms.forEach((position, index) => {
+      const atom = addMesh(
+        group,
+        new THREE.SphereGeometry(
+          index === 0 ? 0.4 : 0.25,
+          20,
+          20
+        ),
+        makeMaterial(
+          index % 2 ? "#b0ffb8" : "#42d8b2",
+          { emissiveIntensity: 1 }
+        ),
+        [
+          moleculeCenter[0] + position[0],
+          moleculeCenter[1] + position[1],
+          moleculeCenter[2] + position[2]
+        ]
+      );
+
+      atom.userData.animation = "pulse";
+    });
+
+    for (let i = 1; i < atoms.length; i++) {
+      addLine(
+        group,
+        [
+          [
+            moleculeCenter[0] + atoms[0][0],
+            moleculeCenter[1] + atoms[0][1],
+            moleculeCenter[2] + atoms[0][2]
+          ],
+          [
+            moleculeCenter[0] + atoms[i][0],
+            moleculeCenter[1] + atoms[i][1],
+            moleculeCenter[2] + atoms[i][2]
+          ]
+        ],
+        "#b0ffb8",
+        0.7
+      );
+    }
+  }
+
+  /* ==========================================================
+     MHT-CET PCM
+     Physics, mathematics and chemistry.
+     ========================================================== */
+
+  function createMhtPcmScene() {
+    const group = createExamGroup("mht-cet-pcm");
+
+    /* Central mathematical sphere */
+
+    const sphere = addMesh(
+      group,
+      new THREE.SphereGeometry(1.2, 32, 32),
+      makeMaterial("#ff9d55", {
+        wireframe: true,
+        emissiveIntensity: 1
+      })
+    );
+
+    sphere.userData.animation = "rotation";
+
+    /* Mathematical torus knot */
+
+    const knot = addMesh(
+      group,
+      new THREE.TorusKnotGeometry(
+        1.15,
+        0.22,
+        150,
+        16,
+        2,
+        3
+      ),
+      makeMaterial("#815bff", {
+        emissiveIntensity: 0.9
+      }),
+      [0, 0, -0.5]
+    );
+
+    knot.userData.animation = "rotation";
+
+    /* Physics pendulum */
+
+    const pendulumGroup = new THREE.Group();
+
+    pendulumGroup.position.set(-4, 2.2, -1);
+
+    group.add(pendulumGroup);
+
+    addLine(
+      pendulumGroup,
+      [[0, 0, 0], [0, -2.5, 0]],
+      "#65dfff",
+      0.8
+    );
+
+    const bob = addMesh(
+      pendulumGroup,
+      new THREE.SphereGeometry(0.36, 24, 24),
+      makeMaterial("#ff9d55"),
+      [0, -2.5, 0]
+    );
+
+    bob.userData.animation = "pulse";
+
+    pendulumGroup.userData.animation = "pendulum";
+
+    /* Chemical molecule */
+
+    const moleculePositions = [
+      [3.9, 1.4, -1],
+      [4.8, 1.9, -1],
+      [5.4, 1, -1],
+      [4.4, 0.5, -1],
+      [3.4, 0.4, -1]
+    ];
+
+    moleculePositions.forEach((position, index) => {
+      const atom = addMesh(
+        group,
+        new THREE.SphereGeometry(0.24, 20, 20),
+        makeMaterial(
+          index % 2 ? "#65dfff" : "#ff9d55"
+        ),
+        position
+      );
+
+      atom.userData.animation = "pulse";
+    });
+
+    for (let i = 0; i < moleculePositions.length - 1; i++) {
+      addLine(
+        group,
+        [
+          moleculePositions[i],
+          moleculePositions[i + 1]
+        ],
+        "#65dfff",
+        0.75
+      );
+    }
+
+    /* Geometric coordinate axes */
+
+    addLine(
+      group,
+      [
+        [-4, -3, -2],
+        [-4, 3, -2]
+      ],
+      "#ff9d55",
+      0.55
+    );
+
+    addLine(
+      group,
+      [
+        [-6, -1, -2],
+        [-2, -1, -2]
+      ],
+      "#815bff",
+      0.55
+    );
+  }
+
+  /* ==========================================================
+     MHT-CET PCB
+     Biology, cells, DNA and molecular structures.
+     ========================================================== */
+
+  function createMhtPcbScene() {
+    const group = createExamGroup("mht-cet-pcb");
+
+    /* Large central cell */
+
+    const cell = addMesh(
+      group,
+      new THREE.SphereGeometry(1.65, 40, 40),
+      makeMaterial("#45d7b5", {
+        opacity: 0.2,
+        emissiveIntensity: 0.8
+      })
+    );
+
+    cell.userData.animation = "pulse";
+
+    /* Outer cell membrane */
+
+    const membrane = addMesh(
+      group,
+      new THREE.SphereGeometry(1.85, 32, 32),
+      makeGlowMaterial("#a2f9d9", 0.18)
+    );
+
+    membrane.userData.animation = "pulse";
+
+    /* Nucleus */
+
+    const nucleus = addMesh(
+      group,
+      new THREE.SphereGeometry(0.65, 32, 32),
+      makeMaterial("#5a8cff", {
+        emissiveIntensity: 1.1
+      }),
+      [0.15, 0.15, 0.6]
+    );
+
+    nucleus.userData.animation = "pulse";
+
+    /* Organelles */
+
+    for (let i = 0; i < 9; i++) {
+      const angle = i * Math.PI * 2 / 9;
+
+      const organelle = addMesh(
+        group,
+        new THREE.SphereGeometry(0.18, 16, 16),
+        makeMaterial(
+          i % 2 ? "#a2f9d9" : "#5a8cff"
+        ),
+        [
+          Math.cos(angle) * 1.1,
+          Math.sin(angle) * 0.9,
+          random(-0.6, 0.6)
+        ]
+      );
+
+      organelle.userData.animation = "pulse";
+      organelle.userData.phase = i;
+    }
+
+    /* DNA strand on the right */
+
+    createDNA(group, 4.1, 0.65, "#45d7b5", "#a2f9d9");
+
+    /* Molecular bonds on the left */
+
+    const positions = [
+      [-4.4, 1.6, -1],
+      [-3.5, 2.1, -1],
+      [-2.8, 1.2, -1],
+      [-3.6, 0.5, -1],
+      [-4.6, 0.6, -1]
+    ];
+
+    positions.forEach((position, index) => {
+      const atom = addMesh(
+        group,
+        new THREE.SphereGeometry(0.24, 20, 20),
+        makeMaterial(
+          index % 2 ? "#5a8cff" : "#45d7b5"
+        ),
+        position
+      );
+
+      atom.userData.animation = "pulse";
+    });
+
+    for (let i = 0; i < positions.length; i++) {
+      addLine(
+        group,
+        [
+          positions[i],
+          positions[(i + 1) % positions.length]
+        ],
+        "#a2f9d9",
+        0.65
+      );
+    }
+  }
+
+  /* ==========================================================
+     SCENE TRANSITIONS
+     ========================================================== */
+
+  function applyInitialTheme() {
+    const theme = state.requestedTheme;
+
+    state.currentTheme = theme;
+
+    if (theme === "default") {
+      state.galaxyGroup.visible = true;
+      setGroupOpacity(state.galaxyGroup, 1);
+    } else {
+      state.galaxyGroup.visible = false;
+
+      const group = state.examGroups[theme];
+
+      if (group) {
+        group.visible = true;
+        setGroupOpacity(group, 1);
+      }
+    }
+
+    container.dataset.examTheme = theme;
+
+    updateBackgroundColor(theme);
+  }
+
+  function updateBackgroundColor(theme) {
+    const selected = THEMES[theme] || THEMES.default;
+
+    container.style.backgroundColor = selected.background;
+
+    document.documentElement.style.setProperty(
+      "--eduvora-3d-background",
+      selected.background
+    );
   }
 
   function setExamTheme(examName) {
-    const requestedTheme = EXAM_THEMES[examName]
+    /*
+      Board examinations and unknown values always
+      use the default galaxy scene.
+    */
+
+    const requested = SUPPORTED_SCENES.includes(examName)
       ? examName
       : "default";
 
-    if (requestedTheme === state.currentTheme) {
+    state.requestedTheme = requested;
+
+    if (!state.initialized || state.destroyed) {
       return;
     }
 
-    const nextTheme = EXAM_THEMES[requestedTheme];
+    if (requested === state.currentTheme) {
+      return;
+    }
 
-    state.transitionFrom = {
-      primary: state.currentColors.primary.clone(),
-      secondary: state.currentColors.secondary.clone(),
-      accent: state.currentColors.accent.clone(),
-      energy: state.currentColors.energy.clone()
-    };
-
-    state.transitionTo = createThemeColors(nextTheme);
+    state.transitionFrom = state.currentTheme;
+    state.transitionTo = requested;
 
     state.transitionStart = performance.now();
 
-    state.transitionProgress = 0;
-    state.currentTheme = requestedTheme;
+    const oldGroup =
+      state.transitionFrom === "default"
+        ? state.galaxyGroup
+        : state.examGroups[state.transitionFrom];
 
-    updateThemeTransition(0);
+    const newGroup =
+      state.transitionTo === "default"
+        ? state.galaxyGroup
+        : state.examGroups[state.transitionTo];
 
-    container.dataset.examTheme = requestedTheme;
+    if (newGroup) {
+      newGroup.visible = true;
+      setGroupOpacity(newGroup, 0);
+    }
+
+    if (oldGroup) {
+      oldGroup.visible = true;
+    }
+
+    state.currentTheme = requested;
+
+    updateBackgroundColor(requested);
+
+    container.dataset.examTheme = requested;
 
     window.dispatchEvent(
       new CustomEvent("eduvora:themechange", {
         detail: {
-          examination: requestedTheme
+          examination: requested
         }
       })
     );
   }
 
-  function updateThemeTransition() {
-    if (
-      !state.transitionFrom ||
-      !state.transitionTo
-    ) {
+  function updateTransitions() {
+    if (state.transitionFrom === state.transitionTo) {
       return;
     }
 
-    const duration =
-      CONFIG.transitionDuration * 1000;
+    const duration = CONFIG.transitionDuration * 1000;
 
-    const rawProgress = clamp(
-      (performance.now() - state.transitionStart) /
-        duration,
+    const progress = clamp(
+      (performance.now() - state.transitionStart) / duration,
       0,
       1
     );
 
-    const progress = smoothStep(rawProgress);
+    const amount = smooth(progress);
 
-    state.transitionProgress = progress;
+    const oldGroup =
+      state.transitionFrom === "default"
+        ? state.galaxyGroup
+        : state.examGroups[state.transitionFrom];
 
-    const mixColor = (key) =>
-      state.transitionFrom[key].clone().lerp(
-        state.transitionTo[key],
-        progress
-      );
+    const newGroup =
+      state.transitionTo === "default"
+        ? state.galaxyGroup
+        : state.examGroups[state.transitionTo];
 
-    state.currentColors = {
-      primary: mixColor("primary"),
-      secondary: mixColor("secondary"),
-      accent: mixColor("accent"),
-      energy: mixColor("energy")
-    };
-
-    const primary = state.currentColors.primary;
-    const secondary = state.currentColors.secondary;
-    const energy = state.currentColors.energy;
-
-    state.centralCore.children[0].material.color.copy(
-      primary
-    );
-
-    state.centralCore.children[0].material.emissive.copy(
-      energy
-    );
-
-    state.centralCore.children[2].material.color.copy(
-      energy
-    );
-
-    state.mainLight.color.copy(energy);
-
-    if (state.centralCore.children[0]) {
-      state.centralCore.children[0].material.needsUpdate = true;
+    if (oldGroup) {
+      setGroupOpacity(oldGroup, 1 - amount);
     }
 
-    if (state.starField) {
-      state.starField.material.opacity =
-        lerp(0.65, 0.95, progress);
+    if (newGroup) {
+      setGroupOpacity(newGroup, amount);
     }
 
-    if (rawProgress >= 1) {
-      state.transitionFrom = null;
-      state.transitionTo = null;
+    if (progress >= 1) {
+      if (oldGroup) {
+        oldGroup.visible = false;
+        setGroupOpacity(oldGroup, 1);
+      }
+
+      if (newGroup) {
+        newGroup.visible = true;
+        setGroupOpacity(newGroup, 1);
+      }
+
+      state.transitionFrom = state.transitionTo;
     }
   }
 
   /* ==========================================================
-     POINTER INTERACTION
+     ANIMATION SYSTEM
+     ========================================================== */
+
+  function updateObjectAnimations(group, time, delta) {
+    if (!group || !group.visible) return;
+
+    group.traverse((object) => {
+      if (!object.userData.animation) return;
+
+      const type = object.userData.animation;
+
+      const phase = object.userData.phase || 0;
+
+      if (state.reducedMotion) {
+        return;
+      }
+
+      if (type === "rotation") {
+        const speed = object.userData.speed || 0.18;
+
+        object.rotation.x += delta * speed;
+        object.rotation.y += delta * speed * 0.8;
+      }
+
+      if (type === "core") {
+        object.rotation.y += delta * 0.13;
+        object.rotation.x += delta * 0.07;
+      }
+
+      if (type === "glow") {
+        const pulse = 1 + Math.sin(time * 1.2) * 0.07;
+
+        object.scale.setScalar(pulse);
+      }
+
+      if (type === "ring") {
+        object.rotation.z +=
+          delta * (object.userData.speed || 0.1);
+      }
+
+      if (type === "planet") {
+        const angle =
+          time * object.userData.speed +
+          object.userData.angle;
+
+        const distance = object.userData.distance;
+
+        object.position.x = Math.cos(angle) * distance;
+
+        object.position.y =
+          Math.sin(angle) * distance * 0.4;
+
+        object.position.z =
+          Math.sin(angle * 0.7) * 1.5 - 2;
+
+        object.rotation.y += delta * 0.3;
+      }
+
+      if (type === "electron") {
+        const angle =
+          time * 0.7 + object.userData.angle;
+
+        const radius = object.userData.radius;
+
+        object.position.x = Math.cos(angle) * radius;
+
+        object.position.y =
+          Math.sin(angle) * radius * 0.5;
+
+        object.position.z =
+          Math.sin(angle * 1.4) * 0.8;
+      }
+
+      if (type === "dna") {
+        object.rotation.y += delta * 0.06;
+      }
+
+      if (type === "pulse") {
+        const scale =
+          1 + Math.sin(time * 1.5 + phase) * 0.045;
+
+        object.scale.setScalar(scale);
+      }
+
+      if (type === "pendulum") {
+        object.rotation.z =
+          Math.sin(time * 1.2) * 0.45;
+      }
+    });
+  }
+
+  function updateStars(delta) {
+    if (!state.stars || state.reducedMotion) return;
+
+    state.stars.rotation.y += delta * 0.006;
+    state.stars.rotation.x += delta * 0.002;
+  }
+
+  function updateCamera(delta) {
+    if (!state.camera) return;
+
+    if (state.reducedMotion) {
+      state.camera.position.set(0, 0, CONFIG.cameraZ);
+      state.camera.lookAt(0, 0, 0);
+      return;
+    }
+
+    const factor = 1 - Math.exp(-delta * 2);
+
+    state.camera.position.x = lerp(
+      state.camera.position.x,
+      state.targetX,
+      factor
+    );
+
+    state.camera.position.y = lerp(
+      state.camera.position.y,
+      state.targetY,
+      factor
+    );
+
+    state.camera.lookAt(0, 0, 0);
+  }
+
+  /* ==========================================================
+     MAIN LOOP
+     ========================================================== */
+
+  function animate() {
+    if (state.destroyed) return;
+
+    state.animationFrame = requestAnimationFrame(animate);
+
+    if (!state.isVisible || !state.renderer) {
+      return;
+    }
+
+    const delta = Math.min(state.clock.getDelta(), 0.05);
+
+    state.elapsed += delta;
+
+    updateTransitions();
+    updateStars(delta);
+
+    updateObjectAnimations(
+      state.galaxyGroup,
+      state.elapsed,
+      delta
+    );
+
+    Object.values(state.examGroups).forEach((group) => {
+      updateObjectAnimations(group, state.elapsed, delta);
+    });
+
+    updateCamera(delta);
+
+    state.renderer.render(state.scene, state.camera);
+  }
+
+  /* ==========================================================
+     POINTER AND TOUCH
      ========================================================== */
 
   function handlePointerMove(event) {
-    const x =
-      (event.clientX / window.innerWidth) * 2 - 1;
+    if (state.reducedMotion) return;
 
-    const y =
-      (event.clientY / window.innerHeight) * 2 - 1;
+    const x = (event.clientX / window.innerWidth) * 2 - 1;
+    const y = (event.clientY / window.innerHeight) * 2 - 1;
 
     state.mouseX = x;
     state.mouseY = y;
 
-    state.targetRotationY =
-      x * CONFIG.mouseInfluence;
-
-    state.targetRotationX =
-      y * CONFIG.mouseInfluence;
+    state.targetX = x * CONFIG.mouseInfluence;
+    state.targetY = -y * CONFIG.mouseInfluence;
   }
 
   function handleTouchMove(event) {
-    if (!event.touches || !event.touches.length) {
+    if (
+      state.reducedMotion ||
+      !event.touches ||
+      !event.touches.length
+    ) {
       return;
     }
 
     const touch = event.touches[0];
 
-    const x =
-      (touch.clientX / window.innerWidth) * 2 - 1;
+    const x = (touch.clientX / window.innerWidth) * 2 - 1;
+    const y = (touch.clientY / window.innerHeight) * 2 - 1;
 
-    const y =
-      (touch.clientY / window.innerHeight) * 2 - 1;
-
-    state.mouseX = x;
-    state.mouseY = y;
-
-    state.targetRotationY = x * 0.16;
-    state.targetRotationX = y * 0.16;
+    state.targetX = x * 0.12;
+    state.targetY = -y * 0.12;
   }
 
   /* ==========================================================
-     EVENT MANAGEMENT
-     ========================================================== */
-
-  function attachEvents() {
-    window.addEventListener(
-      "resize",
-      resize,
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "pointermove",
-      handlePointerMove,
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "touchmove",
-      handleTouchMove,
-      { passive: true }
-    );
-
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibilityChange
-    );
-
-    window.addEventListener(
-      "eduvora:examchange",
-      (event) => {
-        if (event.detail?.examination) {
-          setExamTheme(event.detail.examination);
-        }
-      }
-    );
-
-    window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).addEventListener("change", (event) => {
-      state.isReducedMotion = event.matches;
-    });
-
-    window.addEventListener("pagehide", destroy);
-  }
-
-  function handleVisibilityChange() {
-    state.isVisible = !document.hidden;
-
-    if (state.isVisible && state.renderer) {
-      state.clock.getDelta();
-    }
-  }
-
-  /* ==========================================================
-     RESIZE
+     RESIZE AND VISIBILITY
      ========================================================== */
 
   function resize() {
-    if (!state.renderer || !state.camera) {
-      return;
-    }
+    if (!state.renderer || !state.camera) return;
 
-    const width = window.innerWidth;
-    const height = window.innerHeight;
+    const width = Math.max(1, window.innerWidth);
+    const height = Math.max(1, window.innerHeight);
+
+    state.isMobile = isMobile();
 
     state.camera.aspect = width / height;
-
-    state.camera.fov =
-      width < 600 ? 62 : 55;
+    state.camera.fov = width < 600 ? 62 : 55;
 
     state.camera.updateProjectionMatrix();
 
@@ -907,169 +1465,72 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     state.renderer.setPixelRatio(
       Math.min(
         window.devicePixelRatio || 1,
-        isMobileDevice() ? 1.25 : CONFIG.maxPixelRatio
+        state.isMobile
+          ? CONFIG.mobilePixelRatio
+          : CONFIG.desktopPixelRatio
       )
     );
+  }
 
-    state.isMobile = isMobileDevice();
+  function handleVisibilityChange() {
+    state.isVisible = !document.hidden;
+
+    if (state.isVisible) {
+      state.clock.getDelta();
+    }
+  }
+
+  function handleMotionPreference(event) {
+    state.reducedMotion = event.matches;
   }
 
   /* ==========================================================
-     ANIMATION UPDATES
+     EVENT MANAGEMENT
      ========================================================== */
 
-  function updateCentralCore(time, delta) {
-    if (!state.centralCore) return;
+  const mediaQuery = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
 
-    const movementAllowed =
-      !state.isReducedMotion;
+  function handleExamChange(event) {
+    const exam = event.detail?.examination;
 
-    if (movementAllowed) {
-      state.centralCore.rotation.y += delta * 0.13;
-      state.centralCore.rotation.x += delta * 0.06;
-
-      const pulse =
-        1 + Math.sin(time * 0.8) * 0.035;
-
-      state.centralCore.scale.setScalar(pulse);
-
-      state.centralGlow.material.opacity =
-        0.065 + Math.sin(time * 1.3) * 0.018;
-
-      state.centralCore.children.forEach(
-        (child, index) => {
-          if (child.userData.speed) {
-            child.rotation.z +=
-              delta * child.userData.speed;
-          }
-        }
-      );
+    if (exam) {
+      setExamTheme(exam);
     }
   }
 
-  function updateStarField(time, delta) {
-    if (!state.starField) return;
-
-    if (!state.isReducedMotion) {
-      state.starField.rotation.y +=
-        delta * CONFIG.rotationSpeed * 10;
-
-      state.starField.rotation.x +=
-        delta * CONFIG.rotationSpeed * 3;
-    }
-  }
-
-  function updateParticleField(time, delta) {
-    if (!state.particleField) return;
-
-    if (!state.isReducedMotion) {
-      state.particleField.rotation.y +=
-        delta * 0.018;
-
-      state.particleField.rotation.z +=
-        delta * 0.007;
-    }
-  }
-
-  function updatePlanets(time, delta) {
-    if (!state.planets.length) return;
-
-    state.planets.forEach((planet) => {
-      if (state.isReducedMotion) return;
-
-      planet.angle += delta * planet.speed;
-
-      planet.object.position.x =
-        Math.cos(planet.angle) * planet.distance;
-
-      planet.object.position.y =
-        Math.sin(planet.angle) *
-          planet.distance *
-          0.36 +
-        planet.verticalOffset;
-
-      planet.object.position.z =
-        Math.sin(planet.angle * 0.7) * 2 - 3;
-
-      planet.object.rotation.y += delta * 0.3;
+  function attachEvents() {
+    window.addEventListener("resize", resize, {
+      passive: true
     });
-  }
 
-  function updateCamera(delta) {
-    if (!state.camera) return;
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: true
+    });
 
-    if (state.isReducedMotion) {
-      state.camera.position.set(
-        0,
-        0,
-        CONFIG.cameraZ
-      );
+    window.addEventListener("touchmove", handleTouchMove, {
+      passive: true
+    });
 
-      return;
-    }
-
-    const targetX =
-      state.targetRotationY * 1.4;
-
-    const targetY =
-      -state.targetRotationX * 1.1;
-
-    state.camera.position.x = lerp(
-      state.camera.position.x,
-      targetX,
-      1 - Math.exp(-delta * 2)
+    window.addEventListener(
+      "eduvora:examchange",
+      handleExamChange
     );
 
-    state.camera.position.y = lerp(
-      state.camera.position.y,
-      targetY,
-      1 - Math.exp(-delta * 2)
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
     );
 
-    state.camera.position.z = lerp(
-      state.camera.position.z,
-      CONFIG.cameraZ,
-      1 - Math.exp(-delta * 2)
+    mediaQuery.addEventListener(
+      "change",
+      handleMotionPreference
     );
 
-    state.camera.lookAt(0, 0, 0);
-  }
-
-  /* ==========================================================
-     MAIN ANIMATION LOOP
-     ========================================================== */
-
-  function animate() {
-    if (state.destroyed) return;
-
-    state.animationFrame =
-      requestAnimationFrame(animate);
-
-    if (!state.isVisible || !state.renderer) {
-      return;
-    }
-
-    const delta = Math.min(
-      state.clock.getDelta(),
-      0.05
-    );
-
-    state.elapsed += delta;
-
-    const time = state.elapsed;
-
-    updateThemeTransition();
-
-    updateCentralCore(time, delta);
-    updateStarField(time, delta);
-    updateParticleField(time, delta);
-    updatePlanets(time, delta);
-    updateCamera(delta);
-
-    state.renderer.render(
-      state.scene,
-      state.camera
-    );
+    window.addEventListener("pagehide", destroy, {
+      once: true
+    });
   }
 
   /* ==========================================================
@@ -1081,9 +1542,28 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
     state.destroyed = true;
 
-    if (state.animationFrame) {
+    if (state.animationFrame !== null) {
       cancelAnimationFrame(state.animationFrame);
     }
+
+    window.removeEventListener("resize", resize);
+    window.removeEventListener("pointermove", handlePointerMove);
+    window.removeEventListener("touchmove", handleTouchMove);
+
+    window.removeEventListener(
+      "eduvora:examchange",
+      handleExamChange
+    );
+
+    document.removeEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
+    mediaQuery.removeEventListener(
+      "change",
+      handleMotionPreference
+    );
 
     if (state.scene) {
       state.scene.traverse((object) => {
@@ -1091,21 +1571,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
           object.geometry.dispose();
         }
 
-        if (object.material) {
-          const materials = Array.isArray(object.material)
-            ? object.material
-            : [object.material];
+        if (!object.material) return;
 
-          materials.forEach((material) => {
-            for (const value of Object.values(material)) {
-              if (value && value.isTexture) {
-                value.dispose();
-              }
-            }
+        const materials = Array.isArray(object.material)
+          ? object.material
+          : [object.material];
 
-            material.dispose();
-          });
-        }
+        materials.forEach((material) => {
+          material.dispose();
+        });
       });
     }
 
@@ -1113,9 +1587,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       state.renderer.dispose();
     }
 
-    state.planets = [];
-
-    console.info("EDUVORA 3D engine disposed.");
+    console.info("EDUVORA 3D engine destroyed.");
   }
 
   /* ==========================================================
@@ -1126,15 +1598,23 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     setExamTheme,
 
     getCurrentTheme() {
-      return state.currentTheme;
+      return state.requestedTheme;
     },
 
     getStatus() {
       return {
         initialized: state.initialized,
         mobile: state.isMobile,
-        reducedMotion: state.isReducedMotion,
-        currentTheme: state.currentTheme
+        reducedMotion: state.reducedMotion,
+        currentTheme: state.currentTheme,
+        availableScenes: [
+          "default",
+          "jee-main",
+          "jee-advanced",
+          "neet-ug",
+          "mht-cet-pcm",
+          "mht-cet-pcb"
+        ]
       };
     },
 
@@ -1142,20 +1622,26 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   };
 
   /* ==========================================================
+     RECEIVE EXAM SELECTIONS BEFORE INITIALIZATION
+     ========================================================== */
+
+  window.addEventListener(
+    "eduvora:examchange",
+    handleExamChange
+  );
+
+  /* ==========================================================
      START ENGINE
      ========================================================== */
 
   if ("requestIdleCallback" in window) {
-    requestIdleCallback(
-      initialize,
-      { timeout: 1200 }
-    );
+    window.requestIdleCallback(initialize, {
+      timeout: 1500
+    });
   } else {
-    window.addEventListener(
-      "load",
-      initialize,
-      { once: true }
-    );
+    window.addEventListener("load", initialize, {
+      once: true
+    });
   }
 
 })();
