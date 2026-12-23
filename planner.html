@@ -698,25 +698,29 @@
 
           <article class="planner-stat">
             <span>Total Tasks</span>
-            <strong id="plannerTotalTasks">0</strong>
+            <strong id="plannerTotalTasks"
+              data-planner-stat="total">0</strong>
             <small>Tasks in your current plan</small>
           </article>
 
           <article class="planner-stat">
             <span>Completed Tasks</span>
-            <strong id="plannerCompletedTasks">0</strong>
+            <strong id="plannerCompletedTasks"
+              data-planner-stat="completed">0</strong>
             <small>Tasks marked complete</small>
           </article>
 
           <article class="planner-stat">
             <span>Pending Tasks</span>
-            <strong id="plannerPendingTasks">0</strong>
+            <strong id="plannerPendingTasks"
+              data-planner-stat="pending">0</strong>
             <small>Tasks still to complete</small>
           </article>
 
           <article class="planner-stat">
             <span>Planned Study Time</span>
-            <strong id="plannerTotalMinutes">0m</strong>
+            <strong id="plannerTotalMinutes"
+              data-planner-stat="plannedMinutes">0m</strong>
             <small>Total scheduled duration</small>
           </article>
 
@@ -734,12 +738,14 @@
             <button
               type="button"
               class="planner-button secondary"
-              id="plannerTodayButton">
+              id="plannerTodayButton"
+              data-planner-today>
               Today
             </button>
           </div>
 
-          <div class="planner-week" id="plannerWeek">
+          <div class="planner-week" id="plannerWeek"
+            data-planner-week>
             <div class="planner-empty">Loading weekly calendar...</div>
           </div>
 
@@ -763,7 +769,8 @@
               <form
                 id="plannerTaskForm"
                 class="planner-form"
-                data-planner-form>
+                data-planner-form
+                data-study-plan-form>
 
                 <div class="planner-form-grid">
 
@@ -780,7 +787,7 @@
 
                   <div class="planner-field">
                     <label for="plannerSubject">Subject</label>
-                    <select id="plannerSubject" name="subject" required>
+                    <select id="plannerSubject" name="subject_id" required>
                       <option value="">Select subject</option>
                       <option value="Physics">Physics</option>
                       <option value="Chemistry">Chemistry</option>
@@ -805,7 +812,8 @@
                     <input
                       type="date"
                       id="plannerDate"
-                      name="scheduled_date"
+                      name="planned_date"
+                      data-planner-date-input
                       required>
                   </div>
 
@@ -845,7 +853,7 @@
                     <label for="plannerNotes">Notes (optional)</label>
                     <textarea
                       id="plannerNotes"
-                      name="notes"
+                      name="description"
                       placeholder="Add a short description or learning target..."
                       maxlength="1000"></textarea>
                   </div>
@@ -854,6 +862,7 @@
 
                 <div
                   id="plannerFormMessage"
+                  data-planner-message
                   class="planner-form-message"
                   role="status"
                   aria-live="polite">
@@ -882,7 +891,8 @@
               <div class="planner-panel-heading">
                 <div>
                   <h2 id="task-list-heading">Your study tasks</h2>
-                  <p id="plannerSelectedDateLabel">Tasks for today</p>
+                  <p id="plannerSelectedDateLabel"
+                  data-planner-selected-date>Tasks for today</p>
                 </div>
 
                 <button
@@ -897,6 +907,7 @@
                 class="planner-task-list"
                 id="plannerTaskList"
                 data-planner-tasks
+                data-planner-list
                 aria-live="polite">
 
                 <div class="planner-empty">
@@ -923,7 +934,8 @@
 
                   <div
                     class="planner-progress-fill"
-                    id="plannerCompletionFill">
+                    id="plannerCompletionFill"
+                    data-planner-progress>
                   </div>
 
                 </div>
