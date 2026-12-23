@@ -75,6 +75,24 @@
        INITIALIZATION
     ----------------------------------------------------- */
 
+    bindEvents() {
+      if (this._eventsBound) return;
+      this._eventsBound = true;
+
+      // Allow the results page and other modules to request a safe refresh.
+      document.addEventListener("click", (event) => {
+        const refreshButton = event.target.closest("[data-results-refresh]");
+        if (!refreshButton) return;
+
+        event.preventDefault();
+        this.refresh();
+      });
+
+      document.addEventListener("eduvora:results:refresh", () => {
+        this.refresh();
+      });
+    },
+
     init() {
       if (this.state.initialized) return this;
 
