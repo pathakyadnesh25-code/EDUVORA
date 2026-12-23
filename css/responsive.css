@@ -1105,3 +1105,147 @@ footer {
   }
 
 }
+
+
+/* ============================================================
+   EDUVORA — UNIFIED MOBILE NAVIGATION
+   Keep every desktop navigation destination available on phones.
+   ============================================================ */
+@media (max-width: 760px) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1200;
+  }
+
+  .mobile-menu-toggle,
+  .mobile-menu-button,
+  [data-mobile-menu-toggle] {
+    display: inline-flex !important;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    border: 1px solid rgba(173, 190, 255, .24);
+    border-radius: 13px;
+    color: var(--text-primary, #f6f7ff);
+    background: rgba(28, 28, 52, .92);
+    cursor: pointer;
+    position: relative;
+    z-index: 1202;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-menu-toggle span,
+  .mobile-menu-button span {
+    display: block;
+  }
+
+  .site-header .main-navigation {
+    display: none !important;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px 18px max(22px, env(safe-area-inset-bottom));
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 4px;
+    background: rgba(10, 12, 27, .98);
+    border-top: 1px solid rgba(173, 190, 255, .12);
+    border-bottom: 1px solid rgba(173, 190, 255, .18);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, .38);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    z-index: 1201;
+    transform-origin: top;
+  }
+
+  .site-header .main-navigation.is-open,
+  .site-header .main-navigation.active {
+    display: flex !important;
+    animation: eduvora-mobile-menu-in 180ms ease-out both;
+  }
+
+  .site-header .main-navigation a {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    padding: 11px 13px;
+    border-radius: 11px;
+    color: #e9e7f7;
+    font-size: 15px;
+    line-height: 1.35;
+    text-align: left;
+    text-decoration: none;
+    white-space: normal;
+  }
+
+  .site-header .main-navigation a:hover,
+  .site-header .main-navigation a.active,
+  .site-header .main-navigation a[aria-current="page"] {
+    color: #fff;
+    background: linear-gradient(100deg, rgba(135, 92, 255, .2), rgba(85, 216, 255, .08));
+  }
+
+  .site-header .header-actions,
+  .site-header .nav-actions {
+    gap: 7px;
+  }
+
+  body.menu-open {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-header .brand {
+    font-size: 1.15rem;
+    gap: 8px;
+  }
+
+  .site-header .brand-symbol,
+  .site-header .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .site-header .header-actions .header-login,
+  .site-header .header-actions .login-link {
+    display: none;
+  }
+
+  .site-header .header-actions .header-register,
+  .site-header .header-actions .header-cta {
+    min-height: 38px;
+    padding-inline: 11px;
+    font-size: 11px;
+  }
+
+  .site-header .mobile-menu-toggle,
+  .site-header .mobile-menu-button {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+}
+
+@keyframes eduvora-mobile-menu-in {
+  from { opacity: 0; transform: translateY(-7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .main-navigation.is-open {
+    animation: none;
+  }
+}
