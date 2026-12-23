@@ -1,0 +1,85 @@
+/* EDUVORA — subtle 2D page motion (no 3D canvas or perspective effects). */
+.ev-motion-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 620ms ease, transform 620ms cubic-bezier(.2,.75,.25,1);
+}
+.ev-motion-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.ev-motion-reveal:nth-child(2n) { transition-delay: 70ms; }
+.ev-motion-reveal:nth-child(3n) { transition-delay: 120ms; }
+
+.ev-motion-card {
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+.ev-motion-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 34px rgba(0,0,0,.18);
+}
+.ev-motion-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.ev-motion-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -65%;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.075), transparent);
+  transform: skewX(-18deg);
+  animation: ev-soft-shimmer 5.8s ease-in-out infinite;
+}
+.ev-motion-pulse { animation: ev-soft-pulse 3.8s ease-in-out infinite; }
+
+#eduvora-3d-scene-controls {
+  width: min(850px, calc(100% - 32px));
+  margin: 26px auto 0;
+  padding: 15px 17px;
+  box-sizing: border-box;
+  border: 1px solid rgba(167,139,250,.25);
+  border-radius: 18px;
+  background: rgba(13,11,31,.78);
+  box-shadow: 0 14px 40px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.eduvora-scene-controls-heading {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  margin-bottom:12px; color:#d9d0ff; font-size:10px; font-weight:900;
+  letter-spacing:1.6px; text-transform:uppercase;
+}
+.eduvora-scene-live-dot {
+  width:7px; height:7px; border-radius:50%; background:#69e5bd;
+  box-shadow:0 0 12px #69e5bd; animation:ev-soft-pulse 1.8s ease-in-out infinite;
+}
+.eduvora-scene-controls-list {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px;
+}
+.eduvora-scene-button {
+  min-height:36px; padding:7px 13px; border:1px solid rgba(255,255,255,.13);
+  border-radius:999px; color:#c9c4df; background:rgba(255,255,255,.045);
+  font:700 11px "Inter",sans-serif; cursor:pointer;
+  transition:transform 180ms ease,color 180ms ease,border-color 180ms ease,background 180ms ease;
+}
+.eduvora-scene-button:hover { transform:translateY(-2px); color:white; border-color:rgba(167,139,250,.65); background:rgba(139,92,246,.16); }
+.eduvora-scene-button[aria-pressed="true"] {
+  color:white; border-color:rgba(167,139,250,.8);
+  background:linear-gradient(120deg,rgba(139,92,246,.36),rgba(56,189,248,.18));
+  box-shadow:0 0 18px rgba(139,92,246,.16);
+}
+@keyframes ev-soft-shimmer { 0%,58%,100% { left:-65%; } 78% { left:125%; } }
+@keyframes ev-soft-pulse { 0%,100% { opacity:1; } 50% { opacity:.58; } }
+@media(max-width:600px) {
+  #eduvora-3d-scene-controls { padding:13px 10px; }
+  .eduvora-scene-controls-list { gap:6px; }
+  .eduvora-scene-button { min-height:34px; padding:7px 10px; font-size:10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ev-motion-reveal,.ev-motion-reveal.is-visible,.ev-motion-card,.ev-motion-card:hover {
+    opacity:1; transform:none; transition:none; animation:none;
+  }
+  .ev-motion-shimmer::after,.ev-motion-pulse,.eduvora-scene-live-dot { animation:none; }
+}
