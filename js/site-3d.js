@@ -15,7 +15,9 @@
     initialized: false,
     cards: 0,
     sceneControls: 0,
-    ambient: false
+    ambient: false,
+    currentScene: "default",
+    threeDLoadStarted: false
   };
 
   function createAmbientLayer() {
@@ -143,6 +145,39 @@
     });
   }
 
+  function ensureThreeCanvas() {
+    if (document.getElementById("eduvora-3d-background")) return false;
+
+    var layer = document.createElement("div");
+    layer.id = "eduvora-3d-background";
+    layer.className = "eduvora-page-3d-background";
+    layer.setAttribute("aria-hidden", "true");
+
+    var canvas = document.createElement("canvas");
+    canvas.id = "eduvora-3d-canvas";
+    layer.appendChild(canvas);
+    document.body.insertBefore(layer, document.body.firstChild);
+
+    return true;
+  }
+
+  function loadThreeDEngine() {
+    if (state.threeDLoadStarted || window.EDUVORA3D) return;
+    state.threeDLoadStarted = true;
+
+    ensureThreeCanvas();
+
+    import("./home-3d.js")
+      .then(function () {
+        if (window.EDUVORA3D && typeof window.EDUVORA3D.setExamTheme === "function") {
+          window.EDUVORA3D.setExamTheme(state.currentScene);
+        }
+      })
+      .catch(function (error) {
+        console.error("[EDUVORA 3D] Could not load the shared 3D scene engine:", error);
+      });
+  }
+
   function setScene(examId) {
     var supported = [
       "jee-main",
@@ -152,7 +187,10 @@
       "mht-cet-pcb"
     ];
 
-    var theme = supported.indexOf(examId) !== -1 ? examId : "default";
+    var theme = examId === "default" ? "default" :
+      (supported.indexOf(examId) !== -1 ? examId : "default");
+
+    state.currentScene = theme;
 
     if (window.EDUVORA3D && typeof window.EDUVORA3D.setExamTheme === "function") {
       window.EDUVORA3D.setExamTheme(theme);
@@ -212,6 +250,15 @@
 
     state.initialized = true;
     document.body.classList.add("eduvora-3d-enabled");
+
+    if (!document.getElementById("eduvora-3d-background")) {
+      loadThreeDEngine();
+    } else {
+      // Homepage loads the same engine through its module script.
+      window.addEventListener("load", function () {
+        if (!window.EDUVORA3D) loadThreeDEngine();
+      }, { once: true });
+    }
 
     createAmbientLayer();
     addCardDepth();
