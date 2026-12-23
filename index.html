@@ -5,706 +5,1455 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080713">
-  <meta name="color-scheme" content="dark">
+  <meta name="description" content="EDUVORA - Your complete learning platform for JEE, NEET, MHT-CET and school board examinations.">
+  <meta name="keywords" content="EDUVORA, JEE, NEET, MHT-CET, online learning, mock tests, study notes, PYQ">
+  <meta name="author" content="EDUVORA">
 
-  <title>EDUVORA — Your Future. Your Universe.</title>
+  <title>EDUVORA | Learn Smarter. Achieve More.</title>
 
-  <meta
-    name="description"
-    content="EDUVORA is an intelligent learning platform for JEE Main, JEE Advanced, NEET UG, MHT-CET, Maharashtra Board, CBSE and ICSE examinations."
-  >
-  <meta name="robots" content="index, follow">
-  <meta name="application-name" content="EDUVORA">
-  <meta property="og:title" content="EDUVORA — Your Future. Your Universe.">
-  <meta
-    property="og:description"
-    content="Discover a smarter way to learn, practice and progress with EDUVORA."
-  >
-  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
 
-  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
-
-  <!-- STYLESHEETS -->
-  <link rel="stylesheet" href="./css/style.css">
-  <link rel="stylesheet" href="./css/animations.css">
-  <link rel="stylesheet" href="./css/responsive.css">
-
-  <!-- FONT OPTIMIZATION -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  >
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- SUPABASE CLIENT LIBRARY -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <!-- EDUVORA stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Critical homepage visibility and 3D layering fixes -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --eduvora-bg: #080713;
+      --eduvora-surface: rgba(18, 17, 37, 0.82);
+      --eduvora-border: rgba(255, 255, 255, 0.12);
+      --eduvora-text: #f7f5ff;
+      --eduvora-muted: #aaa6c2;
+      --eduvora-purple: #9875ff;
+      --eduvora-cyan: #55d8ff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--eduvora-bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--eduvora-bg);
+      color: var(--eduvora-text);
+      font-family: "Inter", sans-serif;
+    }
+
+    /* 3D background must never cover the website */
+    #eduvora-3d-background {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 30%, rgba(76, 47, 145, 0.22), transparent 55%),
+        #080713;
+    }
+
+    #eduvora-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .eduvora-site-shell {
+      position: relative;
+      z-index: 1;
+      isolation: isolate;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .site-header,
+    .hero-section,
+    .examination-selector,
+    .platform-section,
+    .learning-section,
+    .final-cta,
+    .site-footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Header */
+    .site-header {
+      width: 100%;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 14px clamp(18px, 5vw, 76px);
+      box-sizing: border-box;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(8,7,19,.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: white;
+      text-decoration: none;
+      font-family: "Outfit", sans-serif;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+    }
+
+    .brand-symbol {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: white;
+      font-size: 20px;
+      background: linear-gradient(135deg, #8b5cf6, #31c8ed);
+      box-shadow: 0 0 25px rgba(139,92,246,.35);
+    }
+
+    .main-navigation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: clamp(14px, 2.2vw, 30px);
+    }
+
+    .main-navigation a {
+      color: #c7c2dc;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: color .2s ease;
+    }
+
+    .main-navigation a:hover {
+      color: white;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-login,
+    .header-register {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .header-login {
+      color: white;
+      border: 1px solid rgba(255,255,255,.17);
+      background: rgba(255,255,255,.05);
+    }
+
+    .header-register {
+      color: white;
+      background: linear-gradient(135deg, #8759f5, #397de9);
+      box-shadow: 0 7px 24px rgba(117,83,245,.25);
+    }
+
+    .header-login:hover,
+    .header-register:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Hero */
+    .hero-section {
+      min-height: 570px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 85px 20px 55px;
+      box-sizing: border-box;
+    }
+
+    .hero-content {
+      width: min(900px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 15px;
+      margin-bottom: 23px;
+      border: 1px solid rgba(164,130,255,.3);
+      border-radius: 30px;
+      color: #d5c6ff;
+      background: rgba(119,83,220,.13);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .hero-eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #69e5bd;
+      box-shadow: 0 0 12px #69e5bd;
+    }
+
+    .hero-content h1 {
+      margin: 0 auto 22px;
+      max-width: 850px;
+      font-family: "Outfit", sans-serif;
+      font-size: clamp(42px, 7vw, 82px);
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: -2.5px;
+    }
+
+    .hero-gradient-text {
+      color: transparent;
+      background: linear-gradient(100deg, #b99aff, #65d8ff 55%, #9df4d0);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+
+    .hero-description {
+      max-width: 680px;
+      margin: 0 auto;
+      color: #c0bad4;
+      font-size: clamp(14px, 1.7vw, 17px);
+      line-height: 1.85;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 32px;
+    }
+
+    .primary-button,
+    .secondary-button {
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 25px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .primary-button {
+      color: white;
+      background: linear-gradient(120deg, #8759f5, #347fe9);
+      box-shadow: 0 10px 35px rgba(111,82,240,.28);
+    }
+
+    .secondary-button {
+      color: white;
+      border: 1px solid rgba(255,255,255,.17);
+      background: rgba(255,255,255,.06);
+    }
+
+    .primary-button:hover,
+    .secondary-button:hover {
+      transform: translateY(-3px);
+    }
+
+    .hero-trust {
+      margin-top: 25px;
+      color: #918ba9;
+      font-size: 12px;
+    }
+
+    /* Examination selector - always visible */
+    .examination-selector {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      width: min(1250px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 35px 0 75px;
+      box-sizing: border-box;
+      scroll-margin-top: 90px;
+    }
+
+    .selector-heading {
+      margin: 0 auto 27px;
+      text-align: center;
+    }
+
+    .selector-kicker {
+      margin-bottom: 10px;
+      color: #a991ff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .selector-heading h2 {
+      margin: 0 0 11px;
+      color: #fff;
+      font-family: "Outfit", sans-serif;
+      font-size: clamp(27px, 4vw, 40px);
+      font-weight: 800;
+    }
+
+    .selector-heading p {
+      margin: 0;
+      color: var(--eduvora-muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .exam-list {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      width: 100%;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+
+    .exam-card {
+      position: relative;
+      display: flex !important;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      min-height: 155px;
+      padding: 21px;
+      overflow: hidden;
+      box-sizing: border-box;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 19px;
+      color: white;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      background: linear-gradient(145deg, rgba(31,27,59,.94), rgba(13,13,31,.92));
+      box-shadow: 0 12px 35px rgba(0,0,0,.16);
+      visibility: visible !important;
+      opacity: 1 !important;
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+
+    .exam-card::before {
+      content: "";
+      position: absolute;
+      top: -55px;
+      right: -55px;
+      width: 125px;
+      height: 125px;
+      border-radius: 50%;
+      background: var(--exam-glow, rgba(142,102,255,.25));
+      filter: blur(30px);
+      pointer-events: none;
+    }
+
+    .exam-card:hover,
+    .exam-card:focus-visible {
+      z-index: 3;
+      transform: translateY(-6px);
+      border-color: var(--exam-accent, #a58aff);
+      box-shadow: 0 18px 42px rgba(0,0,0,.3), 0 0 24px var(--exam-glow, rgba(142,102,255,.15));
+      outline: none;
+    }
+
+    .exam-card.is-active,
+    .exam-card[aria-pressed="true"] {
+      border-color: var(--exam-accent, #a58aff);
+      box-shadow: 0 0 0 1px var(--exam-accent, #a58aff), 0 12px 35px rgba(0,0,0,.2);
+    }
+
+    .exam-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 12px;
+    }
+
+    .exam-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      color: white;
+      background: var(--exam-icon-bg, rgba(145,110,255,.18));
+      font-size: 22px;
+    }
+
+    .exam-label {
+      padding: 6px 9px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 20px;
+      color: #c9c1e2;
+      background: rgba(255,255,255,.05);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .exam-card h3 {
+      margin: 17px 0 5px;
+      font-family: "Outfit", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .exam-card p {
+      margin: 0;
+      color: #aaa5c0;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .exam-card-arrow {
+      position: absolute;
+      right: 20px;
+      bottom: 19px;
+      color: var(--exam-accent, #a58aff);
+      font-size: 19px;
+      transition: transform .2s ease;
+    }
+
+    .exam-card:hover .exam-card-arrow {
+      transform: translateX(5px);
+    }
+
+    .exam-card[data-exam="jee-main"] {
+      --exam-accent: #8e9bff;
+      --exam-glow: rgba(94,115,255,.27);
+      --exam-icon-bg: rgba(94,115,255,.2);
+    }
+
+    .exam-card[data-exam="jee-advanced"] {
+      --exam-accent: #c19aff;
+      --exam-glow: rgba(158,91,255,.27);
+      --exam-icon-bg: rgba(158,91,255,.2);
+    }
+
+    .exam-card[data-exam="neet-ug"] {
+      --exam-accent: #70e4bd;
+      --exam-glow: rgba(48,211,153,.24);
+      --exam-icon-bg: rgba(48,211,153,.18);
+    }
+
+    .exam-card[data-exam="mht-cet-pcm"] {
+      --exam-accent: #61d8ff;
+      --exam-glow: rgba(54,190,255,.25);
+      --exam-icon-bg: rgba(54,190,255,.18);
+    }
+
+    .exam-card[data-exam="mht-cet-pcb"] {
+      --exam-accent: #7ee6c4;
+      --exam-glow: rgba(58,213,167,.22);
+      --exam-icon-bg: rgba(58,213,167,.17);
+    }
+
+    .exam-card[data-exam="maharashtra-board"] {
+      --exam-accent: #ffbd79;
+      --exam-glow: rgba(255,157,77,.23);
+      --exam-icon-bg: rgba(255,157,77,.18);
+    }
+
+    .exam-card[data-exam="cbse"] {
+      --exam-accent: #ff9ac8;
+      --exam-glow: rgba(255,105,174,.22);
+      --exam-icon-bg: rgba(255,105,174,.17);
+    }
+
+    .exam-card[data-exam="icse"] {
+      --exam-accent: #ffe18b;
+      --exam-glow: rgba(255,204,83,.22);
+      --exam-icon-bg: rgba(255,204,83,.17);
+    }
+
+    /* Selected examination information */
+    .selected-exam-panel {
+      display: none;
+      margin-top: 20px;
+      padding: 17px 20px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 15px;
+      background: rgba(24,22,48,.8);
+    }
+
+    .selected-exam-panel.is-visible {
+      display: block;
+    }
+
+    .selected-exam-panel h3 {
+      margin: 0 0 5px;
+      font-size: 16px;
+    }
+
+    .selected-exam-panel p {
+      margin: 0;
+      color: var(--eduvora-muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* General homepage sections */
+    .platform-section,
+    .learning-section {
+      width: min(1160px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 70px 0;
+    }
+
+    .section-heading {
+      max-width: 700px;
+      margin: 0 auto 35px;
+      text-align: center;
+    }
+
+    .section-heading span {
+      color: #a991ff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .section-heading h2 {
+      margin: 12px 0;
+      font-family: "Outfit", sans-serif;
+      font-size: clamp(27px, 4vw, 42px);
+      font-weight: 800;
+    }
+
+    .section-heading p {
+      color: var(--eduvora-muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .platform-card {
+      min-height: 175px;
+      padding: 24px;
+      border: 1px solid var(--eduvora-border);
+      border-radius: 19px;
+      background: rgba(20,18,42,.76);
+      transition: transform .25s ease, border-color .25s ease;
+    }
+
+    .platform-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(157,126,255,.55);
+    }
+
+    .platform-card-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: rgba(142,111,255,.16);
+      font-size: 21px;
+    }
+
+    .platform-card h3 {
+      margin: 17px 0 8px;
+      font-size: 16px;
+    }
+
+    .platform-card p {
+      margin: 0;
+      color: var(--eduvora-muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .learning-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .learning-step {
+      padding: 25px;
+      border: 1px solid var(--eduvora-border);
+      border-radius: 18px;
+      background: rgba(20,18,42,.72);
+    }
+
+    .learning-step-number {
+      color: #a991ff;
+      font-family: "Outfit", sans-serif;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .learning-step h3 {
+      margin: 12px 0 8px;
+      font-size: 16px;
+    }
+
+    .learning-step p {
+      margin: 0;
+      color: var(--eduvora-muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    /* Final CTA */
+    .final-cta {
+      width: min(1100px, calc(100% - 40px));
+      margin: 55px auto 80px;
+      padding: 55px 25px;
+      box-sizing: border-box;
+      border: 1px solid rgba(164,130,255,.22);
+      border-radius: 25px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(125,85,230,.2), transparent 65%),
+        rgba(22,19,47,.85);
+    }
+
+    .final-cta h2 {
+      margin: 0 0 13px;
+      font-family: "Outfit", sans-serif;
+      font-size: clamp(26px, 4vw, 40px);
+    }
+
+    .final-cta p {
+      max-width: 620px;
+      margin: 0 auto;
+      color: var(--eduvora-muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .final-cta .hero-actions {
+      margin-top: 25px;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 35px 25px 25px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      background: rgba(7,6,17,.88);
+    }
+
+    .footer-inner {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      color: white;
+      font-family: "Outfit", sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .footer-copy {
+      color: #918ba9;
+      font-size: 11px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: #aaa5c0;
+      font-size: 11px;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: white;
+    }
+
+    /* Mobile navigation */
+    .mobile-menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 11px;
+      color: white;
+      background: rgba(255,255,255,.06);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 950px) {
+      .main-navigation {
+        gap: 13px;
+      }
+
+      .main-navigation a {
+        font-size: 11px;
+      }
+
+      .exam-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        flex-wrap: wrap;
+        padding: 13px 18px;
+      }
+
+      .main-navigation {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        padding-top: 8px;
+      }
+
+      .header-actions {
+        margin-left: auto;
+      }
+
+      .hero-section {
+        min-height: auto;
+        padding: 75px 18px 45px;
+      }
+
+      .hero-content h1 {
+        letter-spacing: -1.5px;
+      }
+
+      .platform-grid,
+      .learning-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .exam-card {
+        min-height: 145px;
+        padding: 17px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .brand {
+        font-size: 20px;
+      }
+
+      .brand-symbol {
+        width: 33px;
+        height: 33px;
+      }
+
+      .main-navigation {
+        gap: 12px 17px;
+      }
+
+      .header-actions {
+        gap: 6px;
+      }
+
+      .header-login,
+      .header-register {
+        min-height: 36px;
+        padding: 0 11px;
+        font-size: 11px;
+      }
+
+      .hero-section {
+        padding-top: 60px;
+      }
+
+      .hero-content h1 {
+        font-size: clamp(39px, 12vw, 57px);
+      }
+
+      .examination-selector,
+      .platform-section,
+      .learning-section {
+        width: calc(100% - 28px);
+      }
+
+      .exam-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .exam-card {
+        min-height: 150px;
+        padding: 13px;
+        border-radius: 15px;
+      }
+
+      .exam-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 18px;
+      }
+
+      .exam-label {
+        font-size: 8px;
+        padding: 5px 7px;
+      }
+
+      .exam-card h3 {
+        font-size: 14px;
+      }
+
+      .exam-card p {
+        font-size: 10px;
+      }
+
+      .exam-card-arrow {
+        right: 12px;
+        bottom: 12px;
+      }
+
+      .platform-grid,
+      .learning-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .final-cta {
+        padding: 38px 18px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-  <!-- =====================================================
-       FULLSCREEN 3D BACKGROUND
-  ====================================================== -->
-
-  <div
-    id="eduvora-3d-background"
-    aria-hidden="true"
-  >
+  <!-- Full-screen 3D scene: always behind the website -->
+  <div id="eduvora-3d-background" aria-hidden="true">
     <canvas id="eduvora-3d-canvas"></canvas>
   </div>
 
-  <!-- =====================================================
-       ACCESSIBILITY
-  ====================================================== -->
-
-  <a class="skip-link" href="#main-content">
-    Skip to main content
-  </a>
-
-  <!-- =====================================================
-       MAIN WEBSITE SHELL
-  ====================================================== -->
-
   <div class="eduvora-site-shell">
 
-    <!-- ===================================================
-         HEADER / NAVIGATION
-    ==================================================== -->
-
+    <!-- HEADER -->
     <header class="site-header">
-
-      <a
-        href="./index.html"
-        class="brand"
-        aria-label="EDUVORA Home"
-      >
+      <a class="brand" href="index.html" aria-label="EDUVORA Home">
         <span class="brand-symbol">E</span>
-        <span class="brand-name">EDUVORA</span>
+        <span>EDUVORA</span>
       </a>
 
-      <nav
-        class="main-navigation"
-        id="main-navigation"
-        aria-label="Main navigation"
-      >
-        <a
-          href="./index.html"
-          class="nav-link active"
-          aria-current="page"
-        >
-          Home
-        </a>
-
-        <a href="./examinations.html" class="nav-link">
-          Examinations
-        </a>
-
-        <a href="./courses.html" class="nav-link">
-          Courses
-        </a>
-
-        <a href="./pricing.html" class="nav-link">
-          Pricing
-        </a>
-
-        <a href="./about.html" class="nav-link">
-          About
-        </a>
+      <nav class="main-navigation" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="examinations.html">Examinations</a>
+        <a href="courses.html">Courses</a>
+        <a href="#platform">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="pricing.html">Pricing</a>
       </nav>
 
       <div class="header-actions">
-
-        <a href="./login.html" class="login-link">
-          Log in
-        </a>
-
-        <a href="./register.html" class="header-cta">
-          Get Started
-        </a>
-
+        <a class="header-login" href="login.html">Login</a>
+        <a class="header-register" href="login.html?mode=register">Get Started</a>
       </div>
-
-      <button
-        class="mobile-menu-toggle"
-        id="mobile-menu-toggle"
-        data-mobile-menu-toggle
-        type="button"
-        aria-label="Open navigation menu"
-        aria-controls="main-navigation"
-        aria-expanded="false"
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
     </header>
 
-    <!-- ===================================================
-         MAIN CONTENT
-    ==================================================== -->
+    <main>
 
-    <main id="main-content">
-
-      <!-- =================================================
-           HERO SECTION
-      ================================================== -->
-
-      <section class="hero-section" id="home">
-
+      <!-- HERO SECTION -->
+      <section class="hero-section">
         <div class="hero-content">
 
           <div class="hero-eyebrow">
-            <span class="status-dot"></span>
-            THE NEXT GENERATION OF LEARNING
+            <span class="hero-eyebrow-dot"></span>
+            YOUR COMPLETE LEARNING ECOSYSTEM
           </div>
 
           <h1>
-            Your Future.
-            <span class="gradient-text">
-              Your Universe.
-            </span>
+            Learn Smarter.<br>
+            <span class="hero-gradient-text">Achieve More.</span>
           </h1>
 
           <p class="hero-description">
-            Discover a smarter way to learn. Explore personalized
-            education, master every concept and move closer to your
-            dream through intelligent learning technology.
+            Prepare for your dream examination with structured learning,
+            chapter-wise notes, formula sheets, practice questions,
+            previous year questions, mock tests and intelligent progress tracking.
+            Everything you need to move closer to your goals.
           </p>
 
           <div class="hero-actions">
-
-            <a href="#examinations" class="primary-button">
-              Explore Examinations
-              <span aria-hidden="true">↗</span>
+            <a class="primary-button" href="#examinations">
+              Explore Examinations <span aria-hidden="true">&nbsp;→</span>
             </a>
 
-            <a href="./about.html" class="secondary-button">
-              Discover EDUVORA
+            <a class="secondary-button" href="courses.html">
+              Explore Learning Resources
             </a>
-
           </div>
 
-          <div class="hero-trust">
-            <span>Learn intelligently.</span>
-            <span class="trust-separator">•</span>
-            <span>Practice consistently.</span>
-            <span class="trust-separator">•</span>
-            <span>Achieve confidently.</span>
-          </div>
+          <p class="hero-trust">
+            One platform. Multiple examinations. A smarter way to prepare.
+          </p>
+
+        </div>
+      </section>
+
+      <!-- EXAMINATION SELECTOR -->
+      <section
+        class="examination-selector"
+        id="examinations"
+        aria-labelledby="exam-selector-title"
+      >
+
+        <div class="selector-heading">
+          <div class="selector-kicker">CHOOSE YOUR LEARNING PATH</div>
+
+          <h2 id="exam-selector-title">
+            What are you preparing for?
+          </h2>
+
+          <p>
+            Select your examination to explore its subjects, chapters
+            and learning resources.
+          </p>
+        </div>
+
+        <div class="exam-list" id="examList" data-exam-list>
+
+          <!-- JEE MAIN -->
+          <button
+            type="button"
+            class="exam-card"
+            data-exam="jee-main"
+            data-select-exam="jee-main"
+            aria-pressed="false"
+          >
+            <span class="exam-card-top">
+              <span class="exam-icon" aria-hidden="true">⚛</span>
+              <span class="exam-label">Engineering</span>
+            </span>
+            <span>
+              <h3>JEE Main</h3>
+              <p>Physics, Chemistry and Mathematics</p>
+            </span>
+            <span class="exam-card-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <!-- JEE ADVANCED -->
+          <button
+            type="button"
+            class="exam-card"
+            data-exam="jee-advanced"
+            data-select-exam="jee-advanced"
+            aria-pressed="false"
+          >
+            <span class="exam-card-top">
+              <span class="exam-icon" aria-hidden="true">🚀</span>
+              <span class="exam-label">Advanced</span>
+            </span>
+            <span>
+              <h3>JEE Advanced</h3>
+              <p>Advanced concepts and problem solving</p>
+            </span>
+            <span class="exam-card-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <!-- NEET -->
+          <button
+            type="button"
+            class="exam-card"
+            data-exam="neet-ug"
+            data-select-exam="neet-ug"
+            aria-pressed="false"
+          >
+            <span class="exam-card-top">
+              <span class="exam-icon" aria-hidden="true">🧬</span>
+              <span class="exam-label">Medical</span>
+            </span>
+            <span>
+              <h3>NEET UG</h3>
+              <p>Physics, Chemistry and Biology</p>
+            </span>
+            <span class="exam-card-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <!-- MHT CET PCM -->
+          <button
+            type="button"
+            class="exam-card"
+            data-exam="mht-cet-pcm"
+            data-select-exam="mht-cet-pcm"
+            aria-pressed="false"
+          >
+            <span class="exam-card-top">
+              <span class="exam-icon" aria-hidden="true">📐</span>
+              <span class="exam-label">Engineering</span>
+            </span>
+            <span>
+              <h3>MHT-CET PCM</h3>
+              <p>Physics, Chemistry and Mathematics</p>
+            </span>
+            <span class="exam-card-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <!-- MHT CET PCB -->
+          <button
+            type="button"
+            class="exam-card"
+            data-exam="mht-cet-pcb"
+            data-select-exam="mht-cet-pcb"
+            aria-pressed="false"
+          >
+            <span class="exam-card-top">
+              <span class="exam-icon" aria-hidden="true">🔬</span>
+              <span class="exam-label">Medical</span>
+            </span>
+            <span>
+              <h3>MHT-CET PCB</h3>
+              <p>Physics, Chemistry and Biology</p>
+            </span>
+            <span class="exam-card-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <!-- MAHARASHTRA BOARD -->
+          <button
+            type="button"
+            class="exam-card"
+            data-exam="maharashtra-board"
+            data-select-exam="maharashtra-board"
+            aria-pressed="false"
+          >
+            <span class="exam-card-top">
+              <span class="exam-icon" aria-hidden="true">📚</span>
+              <span class="exam-label">State Board</span>
+            </span>
+            <span>
+              <h3>Maharashtra Board</h3>
+              <p>Class 8, 9, 10, 11 and 12 learning</p>
+            </span>
+            <span class="exam-card-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <!-- CBSE -->
+          <button
+            type="button"
+            class="exam-card"
+            data-exam="cbse"
+            data-select-exam="cbse"
+            aria-pressed="false"
+          >
+            <span class="exam-card-top">
+              <span class="exam-icon" aria-hidden="true">🎓</span>
+              <span class="exam-label">National Board</span>
+            </span>
+            <span>
+              <h3>CBSE</h3>
+              <p>School curriculum and board preparation</p>
+            </span>
+            <span class="exam-card-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <!-- ICSE -->
+          <button
+            type="button"
+            class="exam-card"
+            data-exam="icse"
+            data-select-exam="icse"
+            aria-pressed="false"
+          >
+            <span class="exam-card-top">
+              <span class="exam-icon" aria-hidden="true">🏫</span>
+              <span class="exam-label">National Board</span>
+            </span>
+            <span>
+              <h3>ICSE</h3>
+              <p>Structured school learning and preparation</p>
+            </span>
+            <span class="exam-card-arrow" aria-hidden="true">→</span>
+          </button>
 
         </div>
 
-        <!-- ===============================================
-             EXAMINATION SELECTOR
-        ================================================ -->
-
-        <section
-          class="examination-selector"
-          id="examinations"
-          aria-labelledby="exam-heading"
+        <div
+          class="selected-exam-panel"
+          id="selectedExamPanel"
+          aria-live="polite"
         >
-
-          <div class="selector-heading">
-
-            <div>
-              <span class="section-eyebrow">
-                YOUR LEARNING JOURNEY
-              </span>
-
-              <h2 id="exam-heading">
-                Choose your examination
-              </h2>
-            </div>
-
-            <a
-              href="./examinations.html"
-              class="view-all-link"
-            >
-              View all examinations →
-            </a>
-
-          </div>
-
-          <div class="exam-list">
-
-            <!-- JEE MAIN -->
-
-            <a
-              class="exam-card"
-              href="./examinations.html?exam=jee-main"
-              data-exam="jee-main"
-              data-select-exam="jee-main"
-              aria-label="Explore JEE Main"
-            >
-              <span class="exam-number">01</span>
-              <span class="exam-name">JEE Main</span>
-              <span class="exam-description">
-                Engineering entrance
-              </span>
-              <span class="exam-arrow" aria-hidden="true">↗</span>
-            </a>
-
-            <!-- JEE ADVANCED -->
-
-            <a
-              class="exam-card"
-              href="./examinations.html?exam=jee-advanced"
-              data-exam="jee-advanced"
-              data-select-exam="jee-advanced"
-              aria-label="Explore JEE Advanced"
-            >
-              <span class="exam-number">02</span>
-              <span class="exam-name">JEE Advanced</span>
-              <span class="exam-description">
-                Advanced engineering
-              </span>
-              <span class="exam-arrow" aria-hidden="true">↗</span>
-            </a>
-
-            <!-- NEET UG -->
-
-            <a
-              class="exam-card"
-              href="./examinations.html?exam=neet-ug"
-              data-exam="neet-ug"
-              data-select-exam="neet-ug"
-              aria-label="Explore NEET UG"
-            >
-              <span class="exam-number">03</span>
-              <span class="exam-name">NEET UG</span>
-              <span class="exam-description">
-                Medical entrance
-              </span>
-              <span class="exam-arrow" aria-hidden="true">↗</span>
-            </a>
-
-            <!-- MHT CET PCM -->
-
-            <a
-              class="exam-card"
-              href="./examinations.html?exam=mht-cet-pcm"
-              data-exam="mht-cet-pcm"
-              data-select-exam="mht-cet-pcm"
-              aria-label="Explore MHT-CET PCM"
-            >
-              <span class="exam-number">04</span>
-              <span class="exam-name">MHT-CET PCM</span>
-              <span class="exam-description">
-                Engineering entrance
-              </span>
-              <span class="exam-arrow" aria-hidden="true">↗</span>
-            </a>
-
-            <!-- MHT CET PCB -->
-
-            <a
-              class="exam-card"
-              href="./examinations.html?exam=mht-cet-pcb"
-              data-exam="mht-cet-pcb"
-              data-select-exam="mht-cet-pcb"
-              aria-label="Explore MHT-CET PCB"
-            >
-              <span class="exam-number">05</span>
-              <span class="exam-name">MHT-CET PCB</span>
-              <span class="exam-description">
-                Health sciences entrance
-              </span>
-              <span class="exam-arrow" aria-hidden="true">↗</span>
-            </a>
-
-            <!-- MAHARASHTRA BOARD -->
-
-            <a
-              class="exam-card"
-              href="./examinations.html?exam=maharashtra-board"
-              data-exam="maharashtra-board"
-              data-select-exam="maharashtra-board"
-              aria-label="Explore Maharashtra Board"
-            >
-              <span class="exam-number">06</span>
-              <span class="exam-name">Maharashtra Board</span>
-              <span class="exam-description">
-                Classes 8, 9 and 10
-              </span>
-              <span class="exam-arrow" aria-hidden="true">↗</span>
-            </a>
-
-            <!-- CBSE -->
-
-            <a
-              class="exam-card"
-              href="./examinations.html?exam=cbse"
-              data-exam="cbse"
-              data-select-exam="cbse"
-              aria-label="Explore CBSE"
-            >
-              <span class="exam-number">07</span>
-              <span class="exam-name">CBSE</span>
-              <span class="exam-description">
-                Classes 8, 9 and 10
-              </span>
-              <span class="exam-arrow" aria-hidden="true">↗</span>
-            </a>
-
-            <!-- ICSE -->
-
-            <a
-              class="exam-card"
-              href="./examinations.html?exam=icse"
-              data-exam="icse"
-              data-select-exam="icse"
-              aria-label="Explore ICSE"
-            >
-              <span class="exam-number">08</span>
-              <span class="exam-name">ICSE</span>
-              <span class="exam-description">
-                Classes 8, 9 and 10
-              </span>
-              <span class="exam-arrow" aria-hidden="true">↗</span>
-            </a>
-
-          </div>
-
-        </section>
-
-        <!-- SCROLL INDICATOR -->
-
-        <div class="hero-scroll-indicator">
-          <span class="scroll-line"></span>
-          <span>SCROLL TO EXPLORE</span>
+          <h3 id="selectedExamName">JEE Main</h3>
+          <p id="selectedExamDescription">
+            Your selected examination. Explore subjects and chapters to begin learning.
+          </p>
         </div>
 
       </section>
 
-      <!-- =================================================
-           PLATFORM FEATURES
-      ================================================== -->
-
-      <section
-        class="platform-section"
-        id="platform"
-        aria-labelledby="platform-heading"
-      >
+      <!-- PLATFORM FEATURES -->
+      <section class="platform-section" id="platform">
 
         <div class="section-heading">
-
-          <span class="section-eyebrow">
-            BEYOND TRADITIONAL LEARNING
-          </span>
-
-          <h2 id="platform-heading">
-            Everything you need to
-            <span class="gradient-text">move forward.</span>
-          </h2>
-
+          <span>THE EDUVORA EXPERIENCE</span>
+          <h2>Everything you need to prepare better</h2>
           <p>
-            A connected learning environment built around understanding,
-            consistent practice and measurable progress.
+            A connected learning experience that brings your study resources,
+            practice and performance insights together.
           </p>
-
         </div>
 
         <div class="platform-grid">
 
           <article class="platform-card">
-            <div class="feature-icon" aria-hidden="true">✧</div>
-            <h3>Personalized Learning</h3>
+            <div class="platform-card-icon" aria-hidden="true">📖</div>
+            <h3>Structured Study Notes</h3>
             <p>
-              Build a learning journey around your examination,
-              subjects and learning progress.
+              Study chapter-wise concepts through organised learning material
+              designed to support your examination preparation.
             </p>
           </article>
 
           <article class="platform-card">
-            <div class="feature-icon" aria-hidden="true">◈</div>
-            <h3>Chapter-wise Learning</h3>
+            <div class="platform-card-icon" aria-hidden="true">🧮</div>
+            <h3>Formula Sheets</h3>
             <p>
-              Access organized notes, formulas, learning resources
-              and practice questions.
+              Revise important formulas, definitions and key concepts
+              with dedicated chapter-wise formula resources.
             </p>
           </article>
 
           <article class="platform-card">
-            <div class="feature-icon" aria-hidden="true">⌘</div>
-            <h3>Smart Practice</h3>
+            <div class="platform-card-icon" aria-hidden="true">✍️</div>
+            <h3>Practice Questions</h3>
             <p>
-              Practice examination-pattern questions and
-              track your performance.
+              Strengthen your understanding with original practice questions
+              and answer explanations.
             </p>
           </article>
 
           <article class="platform-card">
-            <div class="feature-icon" aria-hidden="true">◎</div>
-            <h3>Performance Analytics</h3>
+            <div class="platform-card-icon" aria-hidden="true">📚</div>
+            <h3>Previous Year Questions</h3>
             <p>
-              Understand your progress, identify weak topics
-              and improve your preparation.
+              Access a dedicated PYQ learning area, separately organised
+              from original practice material.
+            </p>
+          </article>
+
+          <article class="platform-card">
+            <div class="platform-card-icon" aria-hidden="true">⏱️</div>
+            <h3>Mock Tests</h3>
+            <p>
+              Practise examination-style tests and review your performance
+              to identify areas that need more attention.
+            </p>
+          </article>
+
+          <article class="platform-card">
+            <div class="platform-card-icon" aria-hidden="true">📊</div>
+            <h3>Progress Analytics</h3>
+            <p>
+              Track study activity, learning progress, test performance
+              and areas for improvement in your student dashboard.
             </p>
           </article>
 
         </div>
-
       </section>
 
-      <!-- =================================================
-           LEARNING PROCESS
-      ================================================== -->
-
+      <!-- HOW IT WORKS -->
       <section class="learning-section" id="how-it-works">
 
         <div class="section-heading">
-
-          <span class="section-eyebrow">
-            YOUR JOURNEY STARTS HERE
-          </span>
-
-          <h2>
-            Learn. Practice.
-            <span class="gradient-text">Progress.</span>
-          </h2>
-
+          <span>YOUR LEARNING JOURNEY</span>
+          <h2>A smarter way to move forward</h2>
+          <p>
+            Follow a structured process and build consistency in your
+            examination preparation.
+          </p>
         </div>
 
         <div class="learning-steps">
 
           <article class="learning-step">
-            <span>01</span>
-            <h3>Select your examination</h3>
+            <div class="learning-step-number">01</div>
+            <h3>Choose your examination</h3>
             <p>
-              Choose your examination and academic curriculum.
+              Select your target examination and explore the relevant
+              subjects and chapters.
             </p>
           </article>
 
           <article class="learning-step">
-            <span>02</span>
-            <h3>Master your subjects</h3>
+            <div class="learning-step-number">02</div>
+            <h3>Learn and practise</h3>
             <p>
-              Study concepts through organized learning resources.
+              Use notes, formulas, videos and practice questions
+              to develop your understanding.
             </p>
           </article>
 
           <article class="learning-step">
-            <span>03</span>
-            <h3>Practice and evaluate</h3>
-            <p>
-              Test your understanding with questions
-              and mock examinations.
-            </p>
-          </article>
-
-          <article class="learning-step">
-            <span>04</span>
+            <div class="learning-step-number">03</div>
             <h3>Track your progress</h3>
             <p>
-              Use performance insights to guide your next steps.
+              Review your learning activity, practise mock tests
+              and work on your weaker topics.
             </p>
           </article>
 
         </div>
-
       </section>
 
-      <!-- =================================================
-           FINAL CALL TO ACTION
-      ================================================== -->
-
+      <!-- CALL TO ACTION -->
       <section class="final-cta">
 
-        <span class="section-eyebrow">
-          THE FUTURE OF LEARNING
-        </span>
-
-        <h2>
-          Make your next step
-          <span class="gradient-text">count.</span>
-        </h2>
+        <h2>Your goals deserve a smarter plan.</h2>
 
         <p>
-          Start building a stronger learning journey with EDUVORA.
+          Start building your preparation with organised learning resources,
+          focused practice and a structured study journey.
         </p>
 
-        <a href="./register.html" class="primary-button">
-          Create your account ↗
-        </a>
+        <div class="hero-actions">
+          <a class="primary-button" href="examinations.html">
+            Explore EDUVORA →
+          </a>
+
+          <a class="secondary-button" href="login.html?mode=register">
+            Create Your Account
+          </a>
+        </div>
 
       </section>
 
     </main>
 
-    <!-- ===================================================
-         FOOTER
-    ==================================================== -->
-
+    <!-- FOOTER -->
     <footer class="site-footer">
+      <div class="footer-inner">
 
-      <a
-        href="./index.html"
-        class="brand footer-brand"
-        aria-label="EDUVORA Home"
-      >
-        <span class="brand-symbol">E</span>
-        <span class="brand-name">EDUVORA</span>
-      </a>
+        <div>
+          <div class="footer-brand">EDUVORA</div>
+          <p class="footer-copy">
+            Learn Smarter. Achieve More.
+          </p>
+        </div>
 
-      <p>
-        Intelligent learning. Meaningful progress.
-      </p>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="about.html">About</a>
+          <a href="courses.html">Courses</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="support.html">Support</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms</a>
+        </nav>
 
-      <div class="footer-links">
-
-        <a href="./about.html">About</a>
-        <a href="./contact.html">Contact</a>
-        <a href="./privacy-policy.html">Privacy</a>
-        <a href="./terms.html">Terms</a>
+        <div class="footer-copy">
+          © <span id="currentYear">2026</span> EDUVORA. All rights reserved.
+        </div>
 
       </div>
-
-      <p class="copyright">
-        © <span id="current-year">2026</span>
-        EDUVORA. All rights reserved.
-      </p>
-
     </footer>
 
   </div>
 
-  <!-- =====================================================
-       JAVASCRIPT LIBRARIES
-  ====================================================== -->
+  <!-- Supabase library -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <script
-    defer
-    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
-  ></script>
+  <!-- EDUVORA application modules -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/supabase-client.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="js/exam.js"></script>
+  <script defer src="js/learning.js"></script>
+  <script defer src="js/mock-test.js"></script>
+  <script defer src="js/results.js"></script>
+  <script defer src="js/tracker.js"></script>
+  <script defer src="js/planner.js"></script>
+  <script defer src="js/notifications.js"></script>
+  <script defer src="js/profile.js"></script>
+  <script defer src="js/settings.js"></script>
+  <script defer src="js/search.js"></script>
+  <script defer src="js/subscription.js"></script>
+  <script defer src="js/payment.js"></script>
+  <script defer src="js/support.js"></script>
+  <script defer src="js/security.js"></script>
+  <script defer src="js/analytics.js"></script>
+  <script defer src="js/accessibility.js"></script>
+  <script defer src="js/performance.js"></script>
+  <script defer src="js/main.js"></script>
 
-  <!-- =====================================================
-       APPLICATION CONFIGURATION AND DATABASE
-  ====================================================== -->
+  <!-- Homepage 3D engine -->
+  <script type="module" src="js/home-3d.js"></script>
 
-  <script defer src="./js/config.js"></script>
-  <script defer src="./js/supabase-client.js"></script>
-
-  <!-- =====================================================
-       CORE APPLICATION MODULES
-  ====================================================== -->
-
-  <script defer src="./js/security.js"></script>
-  <script defer src="./js/auth.js"></script>
-  <script defer src="./js/app.js"></script>
-  <script defer src="./js/exam.js"></script>
-
-  <!-- =====================================================
-       LEARNING AND TESTING
-  ====================================================== -->
-
-  <script defer src="./js/learning.js"></script>
-  <script defer src="./js/mock-test.js"></script>
-  <script defer src="./js/results.js"></script>
-
-  <!-- =====================================================
-       STUDENT DASHBOARD AND TRACKING
-  ====================================================== -->
-
-  <script defer src="./js/dashboard.js"></script>
-  <script defer src="./js/tracker.js"></script>
-  <script defer src="./js/planner.js"></script>
-  <script defer src="./js/notifications.js"></script>
-  <script defer src="./js/profile.js"></script>
-  <script defer src="./js/settings.js"></script>
-
-  <!-- =====================================================
-       PLATFORM FEATURES
-  ====================================================== -->
-
-  <script defer src="./js/search.js"></script>
-  <script defer src="./js/subscription.js"></script>
-  <script defer src="./js/payment.js"></script>
-  <script defer src="./js/support.js"></script>
-  <script defer src="./js/analytics.js"></script>
-
-  <!-- =====================================================
-       ACCESSIBILITY AND PERFORMANCE
-  ====================================================== -->
-
-  <script defer src="./js/accessibility.js"></script>
-  <script defer src="./js/performance.js"></script>
-
-  <!-- =====================================================
-       MAIN APPLICATION INITIALIZATION
-  ====================================================== -->
-
-  <script defer src="./js/main.js"></script>
-
-  <!-- =====================================================
-       THREE.JS 3D BACKGROUND ENGINE
-  ====================================================== -->
-
-  <script type="module" src="./js/home-3d.js"></script>
-
-  <!-- =====================================================
-       HOMEPAGE INTEGRATION
-  ====================================================== -->
-
+  <!-- Homepage interactions -->
   <script>
-    (function () {
+    (() => {
       "use strict";
 
-      const examCards = document.querySelectorAll(
-        ".exam-card[data-exam]"
-      );
+      const examCards = document.querySelectorAll("[data-select-exam]");
+      const selectedPanel = document.getElementById("selectedExamPanel");
+      const selectedName = document.getElementById("selectedExamName");
+      const selectedDescription = document.getElementById("selectedExamDescription");
 
-      const currentYear = document.getElementById("current-year");
+      const examDetails = {
+        "jee-main": {
+          name: "JEE Main",
+          description: "Explore Physics, Chemistry and Mathematics resources for JEE Main."
+        },
+        "jee-advanced": {
+          name: "JEE Advanced",
+          description: "Explore advanced concepts and problem-solving resources for JEE Advanced."
+        },
+        "neet-ug": {
+          name: "NEET UG",
+          description: "Explore Physics, Chemistry and Biology resources for NEET UG."
+        },
+        "mht-cet-pcm": {
+          name: "MHT-CET PCM",
+          description: "Explore Physics, Chemistry and Mathematics resources for MHT-CET PCM."
+        },
+        "mht-cet-pcb": {
+          name: "MHT-CET PCB",
+          description: "Explore Physics, Chemistry and Biology resources for MHT-CET PCB."
+        },
+        "maharashtra-board": {
+          name: "Maharashtra Board",
+          description: "Explore Maharashtra Board learning resources and school subjects."
+        },
+        "cbse": {
+          name: "CBSE",
+          description: "Explore CBSE school subjects, chapters and learning resources."
+        },
+        "icse": {
+          name: "ICSE",
+          description: "Explore ICSE school subjects, chapters and learning resources."
+        }
+      };
 
-      if (currentYear) {
-        currentYear.textContent = new Date().getFullYear();
-      }
+      function selectExam(examId) {
+        const exam = examDetails[examId];
 
-      function activateExam(card) {
-        const examId = card.getAttribute("data-exam");
+        if (!exam) return;
 
-        if (!examId) return;
+        examCards.forEach((card) => {
+          const active = card.dataset.selectExam === examId;
+          card.classList.toggle("is-active", active);
+          card.setAttribute("aria-pressed", String(active));
+        });
+
+        if (selectedName) selectedName.textContent = exam.name;
+        if (selectedDescription) selectedDescription.textContent = exam.description;
+
+        if (selectedPanel) {
+          selectedPanel.classList.add("is-visible");
+        }
 
         window.dispatchEvent(
           new CustomEvent("eduvora:examchange", {
             detail: {
-              examId: examId
+              examId: examId,
+              exam: exam
             }
           })
         );
       }
 
-      examCards.forEach(function (card) {
-
-        card.addEventListener("pointerenter", function () {
-          activateExam(card);
+      examCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          selectExam(card.dataset.selectExam);
         });
 
-        card.addEventListener("focus", function () {
-          activateExam(card);
+        card.addEventListener("pointerenter", () => {
+          window.dispatchEvent(
+            new CustomEvent("eduvora:exam-preview", {
+              detail: { examId: card.dataset.selectExam }
+            })
+          );
         });
 
-        card.addEventListener("click", function () {
-          activateExam(card);
+        card.addEventListener("focus", () => {
+          window.dispatchEvent(
+            new CustomEvent("eduvora:exam-preview", {
+              detail: { examId: card.dataset.selectExam }
+            })
+          );
         });
-
       });
 
-      // Set a default examination theme when the page opens.
-      window.addEventListener("load", function () {
+      const yearElement = document.getElementById("currentYear");
+      if (yearElement) {
+        yearElement.textContent = new Date().getFullYear();
+      }
 
-        window.dispatchEvent(
-          new CustomEvent("eduvora:examchange", {
-            detail: {
-              examId: "jee-main"
-            }
-          })
-        );
+      // Set the default scene without hiding the examination selector.
+      selectExam("jee-main");
 
-      });
-
+      // Expose a small public API for other EDUVORA modules.
+      window.EDUVORA_HOME = {
+        selectExam,
+        getExams: () => ({ ...examDetails })
+      };
     })();
   </script>
 
