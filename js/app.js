@@ -222,64 +222,68 @@
 
   App.navigation = {
     init() {
-      const menuButton = $(
-        "[data-menu-toggle], #mobileMenuToggle"
-      );
-
-      const menu = $(
-        "[data-mobile-menu], #mobileMenu"
-      );
+      const menuButton = $("[data-mobile-menu-toggle], [data-menu-toggle], #mobileMenuToggle");
+      const controlledId = menuButton?.getAttribute("aria-controls");
+      const menu = controlledId
+        ? document.getElementById(controlledId)
+        : $("[data-mobile-menu], #mobileMenu, .main-navigation");
 
       if (menuButton && menu) {
-        menuButton.addEventListener("click", () => {
-          const open = menu.classList.toggle("is-open");
+        if (!menu.id) menu.id = "eduvora-mobile-navigation";
+        menuButton.setAttribute("aria-controls", menu.id);
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Open navigation menu");
 
-          menuButton.setAttribute(
-            "aria-expanded",
-            String(open)
-          );
+        const closeMenu = () => {
+          menu.classList.remove("is-open", "active");
+          menuButton.classList.remove("is-active");
+          menuButton.setAttribute("aria-expanded", "false");
+          menuButton.setAttribute("aria-label", "Open navigation menu");
+          document.body.classList.remove("menu-open");
+        };
 
-          menuButton.classList.toggle("is-active", open);
-          document.body.classList.toggle("menu-open", open);
-        });
+        const openMenu = () => {
+          menu.classList.add("is-open");
+          menuButton.classList.add("is-active");
+          menuButton.setAttribute("aria-expanded", "true");
+          menuButton.setAttribute("aria-label", "Close navigation menu");
+          document.body.classList.add("menu-open");
+        };
 
-        $$("a", menu).forEach(link => {
-          link.addEventListener("click", () => {
-            menu.classList.remove("is-open");
-            menuButton.classList.remove("is-active");
-            menuButton.setAttribute("aria-expanded", "false");
-            document.body.classList.remove("menu-open");
+        if (!menuButton.dataset.navigationBound) {
+          menuButton.dataset.navigationBound = "true";
+          menuButton.addEventListener("click", () => {
+            menu.classList.contains("is-open") ? closeMenu() : openMenu();
           });
-        });
-
-        document.addEventListener("click", event => {
-          if (
-            !menu.contains(event.target) &&
-            !menuButton.contains(event.target)
-          ) {
-            menu.classList.remove("is-open");
-            menuButton.classList.remove("is-active");
-            menuButton.setAttribute("aria-expanded", "false");
-            document.body.classList.remove("menu-open");
-          }
-        });
+          menu.addEventListener("click", event => {
+            if (event.target.closest("a")) closeMenu();
+          });
+          document.addEventListener("click", event => {
+            if (menu.classList.contains("is-open") &&
+                !menu.contains(event.target) &&
+                !menuButton.contains(event.target)) closeMenu();
+          });
+          document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && menu.classList.contains("is-open")) {
+              closeMenu();
+              menuButton.focus();
+            }
+          });
+          window.addEventListener("resize", () => {
+            if (window.innerWidth > 760) closeMenu();
+          });
+        }
       }
 
       const currentPage = getCurrentPage();
-
-      $$("[data-nav-link], .nav-link").forEach(link => {
+      $$("[data-nav-link], .nav-link, .main-navigation a").forEach(link => {
         const href = link.getAttribute("href");
-
         if (!href) return;
-
-        const target = href.split("?")[0].split("#")[0];
+        const target = href.split("?")[0].split("#")[0].replace(/^\.\//, "");
         const active = target === currentPage;
-
         link.classList.toggle("active", active);
-
-        if (active) {
-          link.setAttribute("aria-current", "page");
-        } else {
+        if (active) link.setAttribute("aria-current", "page");
+        else if (link.getAttribute("aria-current") === "page") {
           link.removeAttribute("aria-current");
         }
       });
