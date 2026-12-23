@@ -1,0 +1,246 @@
+/* =========================================================
+   EDUVORA — SITE-WIDE 3D EXPERIENCE
+   Shared depth effects for all platform pages.
+========================================================= */
+
+:root {
+  --eduvora-3d-purple: rgba(139, 92, 246, .22);
+  --eduvora-3d-cyan: rgba(56, 189, 248, .16);
+}
+
+body.eduvora-3d-enabled {
+  position: relative;
+  isolation: isolate;
+}
+
+.eduvora-ambient-3d {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1100px;
+  background:
+    radial-gradient(ellipse at 14% 16%, var(--eduvora-3d-purple), transparent 36%),
+    radial-gradient(ellipse at 88% 78%, var(--eduvora-3d-cyan), transparent 38%);
+}
+
+.eduvora-ambient-3d::before,
+.eduvora-ambient-3d::after {
+  content: "";
+  position: absolute;
+  width: min(48vw, 620px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(165, 139, 250, .10);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  animation: eduvora-orbit-drift 34s linear infinite;
+}
+
+.eduvora-ambient-3d::before {
+  top: -24%;
+  right: -13%;
+  box-shadow:
+    0 0 70px rgba(139, 92, 246, .08),
+    inset 0 0 70px rgba(139, 92, 246, .06);
+  transform: rotateX(66deg) rotateY(-22deg);
+}
+
+.eduvora-ambient-3d::after {
+  bottom: -32%;
+  left: -18%;
+  width: min(55vw, 720px);
+  border-color: rgba(56, 189, 248, .09);
+  animation-duration: 46s;
+  animation-direction: reverse;
+  transform: rotateX(72deg) rotateY(28deg);
+}
+
+.eduvora-ambient-orb {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: .24;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), rgba(139,92,246,.24) 28%, rgba(139,92,246,0) 72%);
+  transform-style: preserve-3d;
+  animation: eduvora-float-3d 12s ease-in-out infinite;
+}
+
+.eduvora-ambient-orb--one {
+  top: 16%;
+  left: 5%;
+}
+
+.eduvora-ambient-orb--two {
+  right: 7%;
+  bottom: 12%;
+  width: 240px;
+  height: 240px;
+  animation-delay: -5s;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(56,189,248,.2) 28%, rgba(56,189,248,0) 72%);
+}
+
+.eduvora-3d-card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition:
+    transform 360ms cubic-bezier(.2,.8,.2,1),
+    box-shadow 360ms ease,
+    border-color 360ms ease;
+  will-change: transform;
+}
+
+.eduvora-3d-card:hover {
+  transform:
+    perspective(1100px)
+    rotateX(var(--eduvora-tilt-x, 0deg))
+    rotateY(var(--eduvora-tilt-y, 0deg))
+    translateY(-4px);
+  box-shadow:
+    0 22px 55px rgba(0,0,0,.22),
+    0 0 28px rgba(139,92,246,.11);
+}
+
+.eduvora-3d-card:focus-within {
+  transform: perspective(1100px) translateZ(8px);
+}
+
+.eduvora-3d-enter {
+  animation: eduvora-depth-enter 650ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+.eduvora-3d-progress {
+  transform-origin: left center;
+  transition: width 900ms cubic-bezier(.2,.8,.2,1), transform 900ms ease;
+}
+
+#eduvora-3d-scene-controls {
+  width: min(850px, calc(100% - 32px));
+  margin: 26px auto 0;
+  padding: 15px 17px;
+  box-sizing: border-box;
+  border: 1px solid rgba(167,139,250,.25);
+  border-radius: 18px;
+  background: rgba(13,11,31,.78);
+  box-shadow: 0 14px 40px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.eduvora-scene-controls-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  color: #d9d0ff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.eduvora-scene-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #69e5bd;
+  box-shadow: 0 0 12px #69e5bd;
+  animation: eduvora-live-pulse 1.8s ease-in-out infinite;
+}
+
+.eduvora-scene-controls-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.eduvora-scene-button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 999px;
+  color: #c9c4df;
+  background: rgba(255,255,255,.045);
+  font: 700 11px "Inter", sans-serif;
+  cursor: pointer;
+  transition: transform 180ms ease, color 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.eduvora-scene-button:hover {
+  transform: translateY(-2px);
+  color: white;
+  border-color: rgba(167,139,250,.65);
+  background: rgba(139,92,246,.16);
+}
+
+.eduvora-scene-button[aria-pressed="true"] {
+  color: white;
+  border-color: rgba(167,139,250,.8);
+  background: linear-gradient(120deg, rgba(139,92,246,.36), rgba(56,189,248,.18));
+  box-shadow: 0 0 18px rgba(139,92,246,.16);
+}
+
+@keyframes eduvora-orbit-drift {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+
+@keyframes eduvora-float-3d {
+  0%, 100% { transform: translate3d(0,0,0) rotateY(0deg); }
+  50% { transform: translate3d(18px,-22px,35px) rotateY(18deg); }
+}
+
+@keyframes eduvora-depth-enter {
+  from { opacity: .65; transform: perspective(1000px) translateY(14px) rotateX(3deg); }
+  to { opacity: 1; transform: perspective(1000px) translateY(0) rotateX(0); }
+}
+
+@keyframes eduvora-live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .55; transform: scale(.72); }
+}
+
+@media (max-width: 600px) {
+  #eduvora-3d-scene-controls {
+    padding: 13px 10px;
+  }
+
+  .eduvora-scene-controls-list {
+    gap: 6px;
+  }
+
+  .eduvora-scene-button {
+    min-height: 34px;
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .eduvora-ambient-orb {
+    width: 125px;
+    height: 125px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eduvora-ambient-3d::before,
+  .eduvora-ambient-3d::after,
+  .eduvora-ambient-orb,
+  .eduvora-scene-live-dot {
+    animation: none !important;
+  }
+
+  .eduvora-3d-card,
+  .eduvora-3d-card:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .eduvora-3d-enter {
+    animation: none !important;
+  }
+}
