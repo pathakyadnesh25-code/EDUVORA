@@ -18,12 +18,10 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- EDUVORA stylesheets -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/responsive.css">
 
-  <!-- Critical homepage visibility and 3D layering fixes -->
   <style>
     :root {
       color-scheme: dark;
@@ -50,7 +48,6 @@
       font-family: "Inter", sans-serif;
     }
 
-    /* 3D background must never cover the website */
     #eduvora-3d-background {
       position: fixed;
       inset: 0;
@@ -90,7 +87,6 @@
       z-index: 2;
     }
 
-    /* Header */
     .site-header {
       width: 100%;
       min-height: 76px;
@@ -188,7 +184,6 @@
       transform: translateY(-2px);
     }
 
-    /* Hero */
     .hero-section {
       min-height: 570px;
       display: flex;
@@ -299,7 +294,6 @@
       font-size: 12px;
     }
 
-    /* Examination selector - always visible */
     .examination-selector {
       display: block !important;
       visibility: visible !important;
@@ -506,7 +500,6 @@
       --exam-icon-bg: rgba(255,204,83,.17);
     }
 
-    /* Selected examination information */
     .selected-exam-panel {
       display: none;
       margin-top: 20px;
@@ -532,7 +525,6 @@
       line-height: 1.6;
     }
 
-    /* General homepage sections */
     .platform-section,
     .learning-section {
       width: min(1160px, calc(100% - 40px));
@@ -641,7 +633,6 @@
       line-height: 1.8;
     }
 
-    /* Final CTA */
     .final-cta {
       width: min(1100px, calc(100% - 40px));
       margin: 55px auto 80px;
@@ -673,7 +664,6 @@
       margin-top: 25px;
     }
 
-    /* Footer */
     .site-footer {
       padding: 35px 25px 25px;
       border-top: 1px solid rgba(255,255,255,.08);
@@ -719,7 +709,6 @@
       color: white;
     }
 
-    /* Mobile navigation */
     .mobile-menu-toggle {
       display: none;
       width: 42px;
@@ -890,14 +879,12 @@
 
 <body>
 
-  <!-- Full-screen 3D scene: always behind the website -->
   <div id="eduvora-3d-background" aria-hidden="true">
     <canvas id="eduvora-3d-canvas"></canvas>
   </div>
 
   <div class="eduvora-site-shell">
 
-    <!-- HEADER -->
     <header class="site-header">
       <a class="brand" href="index.html" aria-label="EDUVORA Home">
         <span class="brand-symbol">E</span>
@@ -921,7 +908,6 @@
 
     <main>
 
-      <!-- HERO SECTION -->
       <section class="hero-section">
         <div class="hero-content">
 
@@ -959,7 +945,6 @@
         </div>
       </section>
 
-      <!-- EXAMINATION SELECTOR -->
       <section
         class="examination-selector"
         id="examinations"
@@ -981,14 +966,7 @@
 
         <div class="exam-list" id="examList" data-exam-list>
 
-          <!-- JEE MAIN -->
-          <button
-            type="button"
-            class="exam-card"
-            data-exam="jee-main"
-            data-select-exam="jee-main"
-            aria-pressed="false"
-          >
+          <button type="button" class="exam-card" data-exam="jee-main" data-select-exam="jee-main" aria-pressed="false">
             <span class="exam-card-top">
               <span class="exam-icon" aria-hidden="true">⚛</span>
               <span class="exam-label">Engineering</span>
@@ -1000,14 +978,7 @@
             <span class="exam-card-arrow" aria-hidden="true">→</span>
           </button>
 
-          <!-- JEE ADVANCED -->
-          <button
-            type="button"
-            class="exam-card"
-            data-exam="jee-advanced"
-            data-select-exam="jee-advanced"
-            aria-pressed="false"
-          >
+          <button type="button" class="exam-card" data-exam="jee-advanced" data-select-exam="jee-advanced" aria-pressed="false">
             <span class="exam-card-top">
               <span class="exam-icon" aria-hidden="true">🚀</span>
               <span class="exam-label">Advanced</span>
@@ -1019,14 +990,7 @@
             <span class="exam-card-arrow" aria-hidden="true">→</span>
           </button>
 
-          <!-- NEET -->
-          <button
-            type="button"
-            class="exam-card"
-            data-exam="neet-ug"
-            data-select-exam="neet-ug"
-            aria-pressed="false"
-          >
+          <button type="button" class="exam-card" data-exam="neet-ug" data-select-exam="neet-ug" aria-pressed="false">
             <span class="exam-card-top">
               <span class="exam-icon" aria-hidden="true">🧬</span>
               <span class="exam-label">Medical</span>
@@ -1038,14 +1002,7 @@
             <span class="exam-card-arrow" aria-hidden="true">→</span>
           </button>
 
-          <!-- MHT CET PCM -->
-          <button
-            type="button"
-            class="exam-card"
-            data-exam="mht-cet-pcm"
-            data-select-exam="mht-cet-pcm"
-            aria-pressed="false"
-          >
+          <button type="button" class="exam-card" data-exam="mht-cet-pcm" data-select-exam="mht-cet-pcm" aria-pressed="false">
             <span class="exam-card-top">
               <span class="exam-icon" aria-hidden="true">📐</span>
               <span class="exam-label">Engineering</span>
@@ -1057,14 +1014,7 @@
             <span class="exam-card-arrow" aria-hidden="true">→</span>
           </button>
 
-          <!-- MHT CET PCB -->
-          <button
-            type="button"
-            class="exam-card"
-            data-exam="mht-cet-pcb"
-            data-select-exam="mht-cet-pcb"
-            aria-pressed="false"
-          >
+          <button type="button" class="exam-card" data-exam="mht-cet-pcb" data-select-exam="mht-cet-pcb" aria-pressed="false">
             <span class="exam-card-top">
               <span class="exam-icon" aria-hidden="true">🔬</span>
               <span class="exam-label">Medical</span>
@@ -1076,14 +1026,7 @@
             <span class="exam-card-arrow" aria-hidden="true">→</span>
           </button>
 
-          <!-- MAHARASHTRA BOARD -->
-          <button
-            type="button"
-            class="exam-card"
-            data-exam="maharashtra-board"
-            data-select-exam="maharashtra-board"
-            aria-pressed="false"
-          >
+          <button type="button" class="exam-card" data-exam="maharashtra-board" data-select-exam="maharashtra-board" aria-pressed="false">
             <span class="exam-card-top">
               <span class="exam-icon" aria-hidden="true">📚</span>
               <span class="exam-label">State Board</span>
@@ -1095,14 +1038,7 @@
             <span class="exam-card-arrow" aria-hidden="true">→</span>
           </button>
 
-          <!-- CBSE -->
-          <button
-            type="button"
-            class="exam-card"
-            data-exam="cbse"
-            data-select-exam="cbse"
-            aria-pressed="false"
-          >
+          <button type="button" class="exam-card" data-exam="cbse" data-select-exam="cbse" aria-pressed="false">
             <span class="exam-card-top">
               <span class="exam-icon" aria-hidden="true">🎓</span>
               <span class="exam-label">National Board</span>
@@ -1114,14 +1050,7 @@
             <span class="exam-card-arrow" aria-hidden="true">→</span>
           </button>
 
-          <!-- ICSE -->
-          <button
-            type="button"
-            class="exam-card"
-            data-exam="icse"
-            data-select-exam="icse"
-            aria-pressed="false"
-          >
+          <button type="button" class="exam-card" data-exam="icse" data-select-exam="icse" aria-pressed="false">
             <span class="exam-card-top">
               <span class="exam-icon" aria-hidden="true">🏫</span>
               <span class="exam-label">National Board</span>
@@ -1135,11 +1064,7 @@
 
         </div>
 
-        <div
-          class="selected-exam-panel"
-          id="selectedExamPanel"
-          aria-live="polite"
-        >
+        <div class="selected-exam-panel" id="selectedExamPanel" aria-live="polite">
           <h3 id="selectedExamName">JEE Main</h3>
           <p id="selectedExamDescription">
             Your selected examination. Explore subjects and chapters to begin learning.
@@ -1148,7 +1073,6 @@
 
       </section>
 
-      <!-- PLATFORM FEATURES -->
       <section class="platform-section" id="platform">
 
         <div class="section-heading">
@@ -1219,7 +1143,6 @@
         </div>
       </section>
 
-      <!-- HOW IT WORKS -->
       <section class="learning-section" id="how-it-works">
 
         <div class="section-heading">
@@ -1263,7 +1186,6 @@
         </div>
       </section>
 
-      <!-- CALL TO ACTION -->
       <section class="final-cta">
 
         <h2>Your goals deserve a smarter plan.</h2>
@@ -1287,7 +1209,6 @@
 
     </main>
 
-    <!-- FOOTER -->
     <footer class="site-footer">
       <div class="footer-inner">
 
@@ -1316,10 +1237,8 @@
 
   </div>
 
-  <!-- Supabase library -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- EDUVORA application modules -->
   <script defer src="js/config.js"></script>
   <script defer src="js/supabase-client.js"></script>
   <script defer src="js/auth.js"></script>
@@ -1391,6 +1310,33 @@
         }
       };
 
+      /*
+       * Send a consistent event payload to the 3D engine.
+       * The examination property is the primary scene identifier.
+       */
+      function announceExamChange(examId, exam) {
+        window.dispatchEvent(
+          new CustomEvent("eduvora:examchange", {
+            detail: {
+              examination: examId,
+              examId: examId,
+              exam: exam
+            }
+          })
+        );
+      }
+
+      function announceExamPreview(examId) {
+        window.dispatchEvent(
+          new CustomEvent("eduvora:exam-preview", {
+            detail: {
+              examination: examId,
+              examId: examId
+            }
+          })
+        );
+      }
+
       function selectExam(examId) {
         const exam = examDetails[examId];
 
@@ -1398,25 +1344,24 @@
 
         examCards.forEach((card) => {
           const active = card.dataset.selectExam === examId;
+
           card.classList.toggle("is-active", active);
           card.setAttribute("aria-pressed", String(active));
         });
 
-        if (selectedName) selectedName.textContent = exam.name;
-        if (selectedDescription) selectedDescription.textContent = exam.description;
+        if (selectedName) {
+          selectedName.textContent = exam.name;
+        }
+
+        if (selectedDescription) {
+          selectedDescription.textContent = exam.description;
+        }
 
         if (selectedPanel) {
           selectedPanel.classList.add("is-visible");
         }
 
-        window.dispatchEvent(
-          new CustomEvent("eduvora:examchange", {
-            detail: {
-              examId: examId,
-              exam: exam
-            }
-          })
-        );
+        announceExamChange(examId, exam);
       }
 
       examCards.forEach((card) => {
@@ -1425,35 +1370,42 @@
         });
 
         card.addEventListener("pointerenter", () => {
-          window.dispatchEvent(
-            new CustomEvent("eduvora:exam-preview", {
-              detail: { examId: card.dataset.selectExam }
-            })
-          );
+          announceExamPreview(card.dataset.selectExam);
         });
 
         card.addEventListener("focus", () => {
-          window.dispatchEvent(
-            new CustomEvent("eduvora:exam-preview", {
-              detail: { examId: card.dataset.selectExam }
-            })
-          );
+          announceExamPreview(card.dataset.selectExam);
         });
       });
 
       const yearElement = document.getElementById("currentYear");
+
       if (yearElement) {
         yearElement.textContent = new Date().getFullYear();
       }
 
-      // Set the default scene without hiding the examination selector.
+      // Default selection when the homepage opens.
       selectExam("jee-main");
 
-      // Expose a small public API for other EDUVORA modules.
+      // Re-announce after all page modules have loaded.
+      // This ensures the 3D engine receives the initial selection.
+      window.addEventListener("load", () => {
+        selectExam("jee-main");
+      }, { once: true });
+
+      // Public homepage API for other EDUVORA modules.
       window.EDUVORA_HOME = {
         selectExam,
-        getExams: () => ({ ...examDetails })
+        getExams: () => ({ ...examDetails }),
+        getSelectedExam: () => {
+          const activeCard = document.querySelector(
+            "[data-select-exam].is-active"
+          );
+
+          return activeCard ? activeCard.dataset.selectExam : null;
+        }
       };
+
     })();
   </script>
 
