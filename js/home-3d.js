@@ -776,7 +776,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     // The visual language follows the supplied teal/cyan reference.
     const dna = new THREE.Group();
     dna.position.set(0.15, 0.05, -0.35);
-    dna.rotation.z = -0.24;
+    dna.rotation.z = -0.55;
     group.add(dna);
 
     const turns = 3.15;
@@ -872,6 +872,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       particle.userData.animation = "float";
       particle.userData.phase = i * 0.37;
       particle.userData.baseY = particle.position.y;
+      particle.userData.baseX = particle.position.x;
     }
 
     dna.userData.animation = "rotation";
@@ -1368,8 +1369,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if (type === "rotation") {
         const speed = object.userData.speed || 0.18;
 
-        object.rotation.x += delta * speed;
-        object.rotation.y += delta * speed * 0.8;
+        if (object.userData.axis === "y") {
+          object.rotation.y += delta * speed;
+        } else {
+          object.rotation.x += delta * speed;
+          object.rotation.y += delta * speed * 0.8;
+        }
       }
 
       if (type === "core") {
@@ -1435,7 +1440,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if (type === "float") {
         object.position.y = object.userData.baseY +
           Math.sin(time * 0.55 + phase) * 0.16;
-        object.position.x += Math.sin(time * 0.22 + phase) * delta * 0.025;
+        object.position.x = object.userData.baseX +
+          Math.sin(time * 0.22 + phase) * 0.12;
       }
 
       if (type === "pulse") {
