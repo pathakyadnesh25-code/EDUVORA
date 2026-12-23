@@ -246,3 +246,35 @@ body.eduvora-3d-enabled {
 }
 
 body > :not(.eduvora-ambient-3d) { position: relative; z-index: 1; }
+
+
+/* Shared 3D canvas is always behind interactive page content. */
+#eduvora-3d-background.eduvora-page-3d-background,
+#eduvora-3d-background:not(.home-hero-3d-background) {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(76,47,145,.17), transparent 58%),
+    #080713;
+}
+
+#eduvora-3d-background #eduvora-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.eduvora-ambient-3d {
+  z-index: 0;
+}
+
+.eduvora-ambient-3d + * {
+  position: relative;
+  z-index: 1;
+}
