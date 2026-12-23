@@ -219,6 +219,15 @@
     enhanceProgressBars();
     bindSceneControls();
 
+    // Apply the homepage's initial JEE Main selection after all engines load.
+    window.addEventListener("load", function () {
+      var selected = window.EDUVORA_HOME &&
+        typeof window.EDUVORA_HOME.getSelectedExam === "function"
+          ? window.EDUVORA_HOME.getSelectedExam()
+          : "jee-main";
+      setScene(selected || "jee-main");
+    }, { once: true });
+
     // Cards may be inserted later by application modules.
     if ("MutationObserver" in window) {
       var observer = new MutationObserver(function () {
