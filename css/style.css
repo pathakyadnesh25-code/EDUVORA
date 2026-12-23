@@ -2,7 +2,7 @@
 /* ============================================================
    EDUVORA — PREMIUM WEBSITE DESIGN SYSTEM
    File: css/style.css
-   Version: 1.0
+   Version: 2.0
    Theme: Premium Dark / 3D Learning Platform
    ============================================================ */
 
@@ -14,20 +14,20 @@
 :root {
   color-scheme: dark;
 
-  /* Backgrounds */
-  --bg-primary: #080b16;
-  --bg-secondary: #0d1221;
+  --bg-primary: #080713;
+  --bg-secondary: #0d1020;
   --bg-tertiary: #121a2d;
-  --bg-elevated: #151e33;
-  --bg-card: rgba(18, 27, 47, 0.76);
-  --bg-card-hover: rgba(26, 38, 65, 0.92);
+  --bg-elevated: #181c32;
 
-  /* Brand colors */
-  --primary: #785cff;
-  --primary-light: #a18cff;
-  --primary-dark: #5537d5;
-  --secondary: #16d9f5;
-  --cyan: #16d9f5;
+  --bg-card: rgba(18, 22, 43, 0.82);
+  --bg-card-hover: rgba(28, 34, 63, 0.96);
+
+  --primary: #875cff;
+  --primary-light: #b29aff;
+  --primary-dark: #5737d5;
+
+  --secondary: #55d8ff;
+  --cyan: #55d8ff;
   --blue: #4c8dff;
   --violet: #a36bff;
   --pink: #f36ad8;
@@ -35,12 +35,11 @@
   --yellow: #ffc85c;
   --red: #ff6b7d;
 
-  /* Gradients */
   --gradient-primary: linear-gradient(
     120deg,
-    #785cff 0%,
-    #4c8dff 50%,
-    #16d9f5 100%
+    #875cff 0%,
+    #4c8dff 52%,
+    #55d8ff 100%
   );
 
   --gradient-text: linear-gradient(
@@ -52,38 +51,33 @@
 
   --gradient-card: linear-gradient(
     145deg,
-    rgba(120, 92, 255, 0.14),
-    rgba(22, 217, 245, 0.05)
+    rgba(120, 92, 255, 0.16),
+    rgba(22, 217, 245, 0.055)
   );
 
   --gradient-glow: radial-gradient(
     circle,
-    rgba(120, 92, 255, 0.24),
+    rgba(120, 92, 255, 0.25),
     transparent 70%
   );
 
-  /* Text */
   --text-primary: #f6f7ff;
   --text-secondary: #b5bfd4;
-  --text-muted: #7f8ba5;
+  --text-muted: #8992aa;
   --text-disabled: #58647b;
   --text-inverse: #080b16;
 
-  /* Borders */
-  --border: rgba(173, 190, 255, 0.12);
-  --border-hover: rgba(133, 112, 255, 0.48);
-  --border-active: rgba(22, 217, 245, 0.65);
+  --border: rgba(173, 190, 255, 0.13);
+  --border-hover: rgba(145, 119, 255, 0.55);
+  --border-active: rgba(85, 216, 255, 0.7);
 
-  /* Typography */
-  --font-heading: "Inter", "Segoe UI", sans-serif;
+  --font-heading: "Outfit", "Inter", "Segoe UI", sans-serif;
   --font-body: "Inter", "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
-  /* Layout */
   --container-width: 1280px;
   --header-height: 78px;
 
-  /* Radius */
   --radius-xs: 6px;
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -91,48 +85,44 @@
   --radius-xl: 30px;
   --radius-pill: 999px;
 
-  /* Shadows */
   --shadow-sm: 0 5px 18px rgba(0, 0, 0, 0.18);
   --shadow-md: 0 12px 35px rgba(0, 0, 0, 0.28);
   --shadow-lg: 0 25px 70px rgba(0, 0, 0, 0.38);
 
   --shadow-primary: 0 0 35px rgba(120, 92, 255, 0.22);
-  --shadow-cyan: 0 0 35px rgba(22, 217, 245, 0.16);
+  --shadow-cyan: 0 0 35px rgba(85, 216, 255, 0.16);
 
-  /* Motion */
   --transition-fast: 0.18s ease;
   --transition-normal: 0.3s ease;
   --transition-slow: 0.55s ease;
 
-  /* Focus */
-  --focus-ring: 0 0 0 3px rgba(22, 217, 245, 0.35);
+  --focus-ring: 0 0 0 3px rgba(85, 216, 255, 0.35);
 }
 
 
 /* ============================================================
-   02. RESET
+   02. RESET AND BASE
    ============================================================ */
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
+*,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
 html {
+  min-height: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height) + 20px);
   background: var(--bg-primary);
 }
 
 body {
+  min-width: 320px;
   min-height: 100vh;
   min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -141,7 +131,6 @@ body {
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
 }
 
 body,
@@ -161,7 +150,14 @@ textarea {
 
 button {
   cursor: pointer;
-  border: 0;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 a {
@@ -176,6 +172,10 @@ canvas,
 svg {
   display: block;
   max-width: 100%;
+}
+
+img {
+  height: auto;
 }
 
 ul,
@@ -193,6 +193,10 @@ ol {
   outline-offset: 4px;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 
 /* ============================================================
    03. TYPOGRAPHY
@@ -204,6 +208,7 @@ h3,
 h4,
 h5,
 h6 {
+  margin-top: 0;
   color: var(--text-primary);
   font-family: var(--font-heading);
   font-weight: 750;
@@ -228,6 +233,7 @@ h4 {
 }
 
 p {
+  margin-top: 0;
   color: var(--text-secondary);
 }
 
@@ -273,8 +279,7 @@ small {
   text-align: right;
 }
 
-.eyebrow,
-.hero-eyebrow {
+.eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -285,8 +290,7 @@ small {
   text-transform: uppercase;
 }
 
-.eyebrow::before,
-.hero-eyebrow::before {
+.eyebrow::before {
   content: "";
   width: 23px;
   height: 2px;
@@ -347,8 +351,48 @@ small {
 
 
 /* ============================================================
-   05. BACKGROUND EFFECTS
+   05. 3D BACKGROUND AND VISUAL LAYERS
    ============================================================ */
+
+/*
+  The 3D canvas must remain behind all page content.
+  It must never capture clicks or keyboard interaction.
+*/
+
+#eduvora-3d-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 50% 25%,
+      rgba(87, 55, 213, 0.18),
+      transparent 55%
+    ),
+    var(--bg-primary);
+}
+
+#eduvora-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.eduvora-site-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+.eduvora-site-shell > * {
+  position: relative;
+}
 
 .bg-glow {
   position: absolute;
@@ -401,8 +445,8 @@ small {
   top: 0;
   z-index: 1000;
   width: 100%;
-  height: var(--header-height);
-  background: rgba(8, 11, 22, 0.78);
+  min-height: var(--header-height);
+  background: rgba(8, 11, 22, 0.82);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
@@ -413,7 +457,7 @@ small {
   align-items: center;
   justify-content: space-between;
   width: min(calc(100% - 64px), var(--container-width));
-  height: 100%;
+  min-height: var(--header-height);
   margin-inline: auto;
 }
 
@@ -424,16 +468,19 @@ small {
   gap: 11px;
   flex-shrink: 0;
   color: var(--text-primary);
+  font-family: var(--font-heading);
   font-size: 1.45rem;
   font-weight: 850;
   letter-spacing: -0.055em;
 }
 
-.brand-mark {
+.brand-mark,
+.brand-symbol {
   display: grid;
   place-items: center;
   width: 37px;
   height: 37px;
+  flex-shrink: 0;
   border-radius: 12px;
   background: var(--gradient-primary);
   color: #ffffff;
@@ -450,6 +497,7 @@ small {
   color: var(--secondary);
 }
 
+/* Original navigation */
 .nav-menu {
   display: flex;
   align-items: center;
@@ -486,20 +534,73 @@ small {
   width: 100%;
 }
 
-.nav-actions {
+/* Homepage navigation */
+.main-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(14px, 2.2vw, 30px);
+}
+
+.main-navigation a {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: color var(--transition-fast);
+}
+
+.main-navigation a:hover,
+.main-navigation a.active {
+  color: #ffffff;
+}
+
+.nav-actions,
+.header-actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.mobile-menu-button {
+.header-login,
+.header-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: transform var(--transition-fast);
+}
+
+.header-login {
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.header-register {
+  color: #ffffff;
+  background: var(--gradient-primary);
+  box-shadow: var(--shadow-primary);
+}
+
+.header-login:hover,
+.header-register:hover {
+  transform: translateY(-2px);
+}
+
+.mobile-menu-button,
+.mobile-menu-toggle {
   display: none;
   width: 43px;
   height: 43px;
-  border-radius: 12px;
-  background: var(--bg-elevated);
   border: 1px solid var(--border);
+  border-radius: 12px;
   color: var(--text-primary);
+  background: var(--bg-elevated);
   font-size: 1.25rem;
 }
 
@@ -588,11 +689,11 @@ small {
 .btn-outline {
   color: var(--secondary);
   background: transparent;
-  border-color: rgba(22, 217, 245, 0.4);
+  border-color: rgba(85, 216, 255, 0.4);
 }
 
 .btn-outline:hover {
-  background: rgba(22, 217, 245, 0.1);
+  background: rgba(85, 216, 255, 0.1);
   box-shadow: var(--shadow-cyan);
 }
 
@@ -622,12 +723,23 @@ small {
   width: 100%;
 }
 
-.btn:disabled,
-.button:disabled,
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-  transform: none;
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 25px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform var(--transition-normal);
+}
+
+.primary-button:hover,
+.secondary-button:hover {
+  transform: translateY(-3px);
 }
 
 
@@ -636,15 +748,16 @@ button:disabled {
    ============================================================ */
 
 .hero,
-.home-hero {
+.home-hero,
+.hero-section {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: min(900px, 100vh);
-  min-height: min(900px, 100dvh);
-  padding-block: 110px 100px;
+  justify-content: center;
+  min-height: min(780px, 90vh);
+  min-height: min(780px, 90dvh);
+  padding: 100px 20px 80px;
   isolation: isolate;
-  overflow: hidden;
 }
 
 .hero-content {
@@ -654,8 +767,9 @@ button:disabled {
   margin-inline: auto;
 }
 
-.hero-eyebrow {
-  margin-bottom: 26px;
+.hero-section .hero-content {
+  width: min(900px, 100%);
+  text-align: center;
 }
 
 .hero-content h1 {
@@ -667,12 +781,20 @@ button:disabled {
   letter-spacing: -0.065em;
 }
 
+.hero-section .hero-content h1 {
+  margin-inline: auto;
+}
+
 .hero-description {
   max-width: 720px;
   margin-bottom: 34px;
   color: var(--text-secondary);
   font-size: clamp(1rem, 1.6vw, 1.16rem);
   line-height: 1.85;
+}
+
+.hero-section .hero-description {
+  margin-inline: auto;
 }
 
 .hero-actions {
@@ -683,6 +805,10 @@ button:disabled {
   margin-bottom: 35px;
 }
 
+.hero-section .hero-actions {
+  justify-content: center;
+}
+
 .hero-trust {
   display: flex;
   flex-wrap: wrap;
@@ -690,6 +816,10 @@ button:disabled {
   gap: 22px;
   color: var(--text-muted);
   font-size: 0.82rem;
+}
+
+.hero-section .hero-trust {
+  justify-content: center;
 }
 
 .hero-trust span {
@@ -702,6 +832,44 @@ button:disabled {
   color: var(--green);
 }
 
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-bottom: 26px;
+  padding: 9px 15px;
+  border: 1px solid rgba(164, 130, 255, 0.3);
+  border-radius: 30px;
+  color: #d5c6ff;
+  background: rgba(119, 83, 220, 0.13);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-eyebrow::before {
+  content: none;
+}
+
+.hero-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #69e5bd;
+  box-shadow: 0 0 12px #69e5bd;
+}
+
+.hero-gradient-text {
+  color: transparent;
+  background: var(--gradient-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 
 /* ============================================================
    09. EXAMINATION SELECTOR
@@ -710,39 +878,73 @@ button:disabled {
 .examination-selector {
   position: relative;
   z-index: 2;
-  padding-block: 90px 110px;
+  display: block;
+  width: 100%;
+  padding-block: 85px 105px;
   background: linear-gradient(
     180deg,
-    rgba(8, 11, 22, 0.12),
-    rgba(8, 11, 22, 0.92)
+    rgba(8, 11, 22, 0.1),
+    rgba(8, 11, 22, 0.78)
   );
 }
 
-.exam-grid,
-.examination-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
+.selector-heading {
+  max-width: 760px;
+  margin: 0 auto 35px;
+  text-align: center;
 }
 
+.selector-kicker {
+  margin-bottom: 12px;
+  color: var(--primary-light);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.selector-heading h2 {
+  margin-bottom: 12px;
+}
+
+.selector-heading p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+/* Supports original and new homepage grid names */
+.exam-grid,
+.examination-grid,
+.exam-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+/* Card base */
 .exam-card {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 15px;
-  min-height: 210px;
-  padding: 25px;
+  min-width: 0;
+  min-height: 190px;
+  padding: 23px;
   overflow: hidden;
   isolation: isolate;
+  color: var(--text-primary);
+  text-align: left;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  cursor: pointer;
   transition:
     transform var(--transition-normal),
     background var(--transition-normal),
     border-color var(--transition-normal),
     box-shadow var(--transition-normal);
-  cursor: pointer;
 }
 
 .exam-card::before {
@@ -753,9 +955,11 @@ button:disabled {
   background: var(--gradient-card);
   opacity: 0;
   transition: opacity var(--transition-normal);
+  pointer-events: none;
 }
 
-.exam-card:hover {
+.exam-card:hover,
+.exam-card:focus-visible {
   transform: translateY(-7px);
   border-color: var(--border-hover);
   background: var(--bg-card-hover);
@@ -764,14 +968,28 @@ button:disabled {
 
 .exam-card:hover::before,
 .exam-card.active::before,
+.exam-card.is-active::before,
 .exam-card[aria-pressed="true"]::before {
   opacity: 1;
 }
 
 .exam-card.active,
+.exam-card.is-active,
 .exam-card[aria-pressed="true"] {
   border-color: var(--border-active);
   box-shadow: var(--shadow-cyan);
+}
+
+.exam-card h3 {
+  margin-bottom: 5px;
+  font-size: 1.12rem;
+}
+
+.exam-card p {
+  margin-bottom: 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.65;
 }
 
 .exam-icon {
@@ -779,24 +997,99 @@ button:disabled {
   place-items: center;
   width: 49px;
   height: 49px;
+  flex: 0 0 49px;
   border-radius: 15px;
   background: rgba(120, 92, 255, 0.16);
   color: var(--primary-light);
   font-size: 1.4rem;
 }
 
-.exam-card h3 {
-  font-size: 1.12rem;
+.exam-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
 }
 
-.exam-card p {
-  font-size: 0.85rem;
-  line-height: 1.65;
+.exam-label {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 
-.exam-card .exam-arrow {
+.exam-arrow,
+.exam-card-arrow {
+  align-self: flex-end;
   margin-top: auto;
   color: var(--secondary);
+  transition: transform var(--transition-fast);
+}
+
+.exam-card:hover .exam-card-arrow {
+  transform: translateX(5px);
+}
+
+.exam-card[data-exam="jee-main"] {
+  --exam-accent: #8e9bff;
+}
+
+.exam-card[data-exam="jee-advanced"] {
+  --exam-accent: #c19aff;
+}
+
+.exam-card[data-exam="neet-ug"] {
+  --exam-accent: #70e4bd;
+}
+
+.exam-card[data-exam="mht-cet-pcm"] {
+  --exam-accent: #61d8ff;
+}
+
+.exam-card[data-exam="mht-cet-pcb"] {
+  --exam-accent: #7ee6c4;
+}
+
+.exam-card[data-exam="maharashtra-board"] {
+  --exam-accent: #ffbd79;
+}
+
+.exam-card[data-exam="cbse"] {
+  --exam-accent: #ff9ac8;
+}
+
+.exam-card[data-exam="icse"] {
+  --exam-accent: #ffe18b;
+}
+
+.selected-exam-panel {
+  display: none;
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: rgba(24, 22, 48, 0.8);
+}
+
+.selected-exam-panel.is-visible {
+  display: block;
+}
+
+.selected-exam-panel h3 {
+  margin-bottom: 6px;
+  font-size: 1.05rem;
+}
+
+.selected-exam-panel p {
+  margin-bottom: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
 }
 
 
@@ -843,7 +1136,7 @@ button:disabled {
 .platform-card:hover,
 .learning-step:hover,
 .benefit-card:hover {
-  transform: translateY(-6px);
+  transform: translateY(-5px);
   background: var(--bg-card-hover);
   border-color: var(--border-hover);
   box-shadow: var(--shadow-primary);
@@ -851,6 +1144,7 @@ button:disabled {
 
 .feature-icon,
 .platform-icon,
+.platform-card-icon,
 .benefit-icon {
   display: grid;
   place-items: center;
@@ -878,7 +1172,7 @@ button:disabled {
 
 
 /* ============================================================
-   11. FEATURE GRIDS
+   11. FEATURE GRIDS AND HOMEPAGE SECTIONS
    ============================================================ */
 
 .features-grid,
@@ -901,6 +1195,32 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+}
+
+.platform-section,
+.learning-section {
+  width: min(1160px, calc(100% - 40px));
+  margin-inline: auto;
+  padding-block: 75px;
+}
+
+.platform-section .section-heading,
+.learning-section .section-heading {
+  max-width: 700px;
+  margin-bottom: 38px;
+}
+
+.learning-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.learning-step-number {
+  color: var(--primary-light);
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 900;
 }
 
 
@@ -930,6 +1250,7 @@ button:disabled {
 }
 
 .learning-step p {
+  margin-bottom: 0;
   font-size: 0.9rem;
 }
 
@@ -940,6 +1261,8 @@ button:disabled {
 
 .final-cta {
   position: relative;
+  width: min(1100px, calc(100% - 40px));
+  margin: 55px auto 80px;
   padding: 75px 35px;
   overflow: hidden;
   text-align: center;
@@ -964,6 +1287,10 @@ button:disabled {
   margin: 0 auto 28px;
 }
 
+.final-cta .hero-actions {
+  justify-content: center;
+}
+
 
 /* ============================================================
    14. FORMS AND INPUTS
@@ -977,14 +1304,15 @@ button:disabled {
 }
 
 .form-label,
-label {
+.form-group label {
   color: var(--text-secondary);
   font-size: 0.86rem;
   font-weight: 650;
 }
 
+/* Avoid forcing checkbox and radio controls to full width. */
 .form-control,
-input,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]),
 select,
 textarea {
   width: 100%;
@@ -1001,6 +1329,24 @@ textarea {
     background var(--transition-fast);
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  min-height: auto;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+input[type="file"] {
+  max-width: 100%;
+  color: var(--text-secondary);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
 .form-control::placeholder,
 input::placeholder,
 textarea::placeholder {
@@ -1013,7 +1359,7 @@ select:focus,
 textarea:focus {
   border-color: var(--secondary);
   box-shadow: var(--focus-ring);
-  background: rgba(22, 217, 245, 0.035);
+  background: rgba(85, 216, 255, 0.035);
 }
 
 textarea {
@@ -1109,6 +1455,7 @@ select option {
   top: 0;
   height: 100vh;
   padding: 25px 17px;
+  overflow-y: auto;
   background: var(--bg-secondary);
   border-right: 1px solid var(--border);
 }
@@ -1177,6 +1524,7 @@ select option {
 }
 
 .dashboard-card {
+  min-width: 0;
   padding: 23px;
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -1216,19 +1564,19 @@ select option {
 }
 
 .progress-bar {
-  height: 100%;
   width: var(--progress, 0%);
+  height: 100%;
   background: var(--gradient-primary);
   border-radius: inherit;
   transition: width 0.7s ease;
 }
 
 .progress-bar-cyan {
-  background: linear-gradient(90deg, #16d9f5, #4c8dff);
+  background: linear-gradient(90deg, #55d8ff, #4c8dff);
 }
 
 .progress-bar-green {
-  background: linear-gradient(90deg, #38d99a, #16d9f5);
+  background: linear-gradient(90deg, #38d99a, #55d8ff);
 }
 
 
@@ -1569,8 +1917,8 @@ tr:last-child td {
   gap: 6px;
   padding: 6px 11px;
   color: var(--secondary);
-  background: rgba(22, 217, 245, 0.1);
-  border: 1px solid rgba(22, 217, 245, 0.2);
+  background: rgba(85, 216, 255, 0.1);
+  border: 1px solid rgba(85, 216, 255, 0.2);
   border-radius: var(--radius-pill);
   font-size: 0.7rem;
   font-weight: 750;
@@ -1710,6 +2058,35 @@ tr:last-child td {
   font-size: 0.78rem;
 }
 
+.footer-inner {
+  width: min(1160px, calc(100% - 40px));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer-inner .footer-links {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.footer-brand {
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.footer-copy {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
 
 /* ============================================================
    26. LOADING STATES
@@ -1772,8 +2149,8 @@ tr:last-child td {
 
 .alert-info {
   color: var(--secondary);
-  background: rgba(22, 217, 245, 0.08);
-  border-color: rgba(22, 217, 245, 0.22);
+  background: rgba(85, 216, 255, 0.08);
+  border-color: rgba(85, 216, 255, 0.22);
 }
 
 .alert-success {
@@ -1904,8 +2281,20 @@ tr:last-child td {
 
 /* ============================================================
    30. RESPONSIVE BASE OVERRIDES
-   Detailed breakpoints are in responsive.css.
+   Detailed breakpoints are also in responsive.css.
    ============================================================ */
+
+@media (max-width: 1100px) {
+  .exam-grid,
+  .examination-grid,
+  .exam-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .nav-menu {
+    gap: 18px;
+  }
+}
 
 @media (max-width: 900px) {
   .features-grid,
@@ -1915,28 +2304,160 @@ tr:last-child td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .exam-grid,
+  .examination-grid,
+  .exam-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .dashboard-layout {
     grid-template-columns: 210px minmax(0, 1fr);
+  }
+
+  .dashboard-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pricing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .nav-menu {
+    gap: 14px;
+  }
+
+  .main-navigation {
+    gap: 12px 17px;
+  }
+
+  .header-actions {
+    gap: 7px;
+  }
+
+  .learning-layout,
+  .question-layout,
+  .test-layout,
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-sidebar {
+    position: relative;
+    height: auto;
+  }
+
+  .dashboard-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-main {
+    padding: 24px;
+  }
+
+  .auth-layout {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 600px) {
+  .container,
+  .site-container,
+  .section-container {
+    width: min(calc(100% - 32px), var(--container-width));
+  }
+
   .section,
   .page-section {
     padding-block: 60px;
+  }
+
+  .hero,
+  .home-hero,
+  .hero-section {
+    min-height: auto;
+    padding: 65px 16px 55px;
+  }
+
+  .hero-content {
+    width: 100%;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(2.7rem, 12vw, 4rem);
+    letter-spacing: -0.055em;
+  }
+
+  .hero-description {
+    font-size: 0.95rem;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-trust {
+    justify-content: center;
+  }
+
+  .examination-selector {
+    padding-block: 55px 65px;
+  }
+
+  .exam-grid,
+  .examination-grid,
+  .exam-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .exam-card {
+    min-height: 155px;
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .exam-card h3 {
+    font-size: 0.95rem;
+  }
+
+  .exam-card p {
+    font-size: 0.74rem;
+  }
+
+  .exam-icon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    font-size: 1.1rem;
+  }
+
+  .exam-label {
+    padding: 5px 7px;
+    font-size: 0.57rem;
   }
 
   .features-grid,
   .platform-grid,
   .steps-grid,
   .benefits-grid,
-  .exam-grid,
-  .examination-grid,
   .exam-page-grid,
   .subject-grid,
   .chapter-grid,
   .pricing-grid,
-  .formula-grid {
+  .formula-grid,
+  .learning-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-grid,
+  .dashboard-stat-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1951,9 +2472,65 @@ tr:last-child td {
   .footer-grid {
     grid-template-columns: 1fr;
   }
+
+  .footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .footer-inner .footer-links {
+    justify-content: flex-start;
+  }
+
+  .final-cta {
+    padding: 40px 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .exam-grid,
+  .examination-grid,
+  .exam-list {
+    grid-template-columns: 1fr;
+  }
+
+  .header-login,
+  .header-register {
+    min-height: 35px;
+    padding-inline: 10px;
+    font-size: 0.7rem;
+  }
+
+  .hero-content h1 {
+    font-size: 2.5rem;
+  }
+
+  .exam-card {
+    min-height: 135px;
+  }
 }
 
 
 /* ============================================================
-   END OF EDUVORA DESIGN SYSTEM
+   31. REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ============================================================
+   END OF EDUVORA DESIGN SYSTEM — VERSION 2.0
    ============================================================ */
