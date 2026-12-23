@@ -229,6 +229,21 @@
         $("[data-mobile-menu], #mobileMenu, .main-navigation");
 
       if (menuButton && menu) {
+        const headerActions = menu.parentElement?.querySelector(".header-actions, .nav-actions");
+        if (headerActions) {
+          headerActions.querySelectorAll("a[href]").forEach(action => {
+            const href = action.getAttribute("href");
+            const alreadyListed = Array.from(menu.querySelectorAll("a[href]"))
+              .some(link => link.getAttribute("href") === href);
+            if (!alreadyListed && href && !href.startsWith("javascript:")) {
+              const mobileAction = action.cloneNode(true);
+              mobileAction.classList.add("mobile-nav-action");
+              mobileAction.removeAttribute("id");
+              menu.appendChild(mobileAction);
+            }
+          });
+        }
+
         if (!menu.id) menu.id = "eduvora-mobile-navigation";
         menuButton.setAttribute("aria-controls", menu.id);
         menuButton.setAttribute("aria-expanded", "false");
