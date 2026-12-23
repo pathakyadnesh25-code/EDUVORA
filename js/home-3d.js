@@ -776,6 +776,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     // The visual language follows the supplied teal/cyan reference.
     const dna = new THREE.Group();
     dna.position.set(0.15, 0.05, -0.35);
+    dna.scale.setScalar(1.28); // Larger hero-scale DNA, filling more of the homepage.
     dna.rotation.z = -0.55;
     group.add(dna);
 
@@ -1023,6 +1024,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
     const neuron = new THREE.Group();
     neuron.position.set(0.15, 0.0, -0.35);
+    neuron.scale.setScalar(1.45); // Enlarge the full neuron without changing its details.
     group.add(neuron);
 
     const somaPosition = new THREE.Vector3(-2.35, 0.15, 0.0);
