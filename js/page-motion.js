@@ -81,7 +81,7 @@
     var style = document.createElement("style");
     style.id = "ev3d-page-scene-styles";
     style.textContent = `
-      .ev3d-scene-host{position:relative!important;isolation:isolate}
+      .ev3d-scene-host{position:relative!important;isolation:isolate;padding-right:190px!important}
       .ev3d-page-stage{position:absolute;z-index:0;right:clamp(12px,3vw,42px);top:50%;width:178px;height:178px;transform:translateY(-50%);pointer-events:none;perspective:850px;opacity:.94}
       .ev3d-scene-art{position:absolute;inset:8px;transform-style:preserve-3d;animation:ev3d-float 7s ease-in-out infinite}
       .ev3d-scene-caption{position:absolute;bottom:-5px;left:0;right:0;text-align:center;color:rgba(207,218,255,.55);font:700 9px/1.2 Inter, sans-serif;letter-spacing:1.3px;text-transform:uppercase}
