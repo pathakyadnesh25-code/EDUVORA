@@ -1249,3 +1249,42 @@ footer {
     animation: none;
   }
 }
+
+
+@media (max-width: 760px) {
+  .site-header .mobile-menu-toggle,
+  .site-header .mobile-menu-button,
+  .site-header [data-mobile-menu-toggle] {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .site-header .mobile-menu-toggle span,
+  .site-header .mobile-menu-button span,
+  .site-header [data-mobile-menu-toggle] span {
+    width: 19px;
+    height: 2px;
+    margin: 0;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 180ms ease, opacity 180ms ease;
+  }
+
+  .site-header .mobile-menu-toggle.is-active span:nth-child(1),
+  .site-header .mobile-menu-button.is-active span:nth-child(1),
+  .site-header [data-mobile-menu-toggle].is-active span:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .site-header .mobile-menu-toggle.is-active span:nth-child(2),
+  .site-header .mobile-menu-button.is-active span:nth-child(2),
+  .site-header [data-mobile-menu-toggle].is-active span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .site-header .mobile-menu-toggle.is-active span:nth-child(3),
+  .site-header .mobile-menu-button.is-active span:nth-child(3),
+  .site-header [data-mobile-menu-toggle].is-active span:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+}
