@@ -223,15 +223,18 @@
 
     if (!supabase?.auth) return null;
 
-    const { data, error } = await supabase.auth.getUser();
+    const { data, error } = await supabase.auth.getSession();
 
     if (error) throw error;
 
-    if (!data?.user) return null;
+    const user = data?.session?.user || null;
+    if (!user) {
+      state.userId = null;
+      return null;
+    }
 
-    state.userId = data.user.id;
-
-    return data.user;
+    state.userId = user.id;
+    return user;
   }
 
   /* =======================================================
