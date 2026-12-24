@@ -158,6 +158,17 @@ create table if not exists public.mock_test_questions (
   unique (test_id, question_order)
 );
 
+-- Safe browser-facing mock question view: answer keys never leave the database.
+create or replace view public.mock_test_questions_public
+with (security_barrier = true) as
+select
+  q.id, q.test_id, q.question_text, q.question_type, q.options,
+  null::jsonb as correct_answer, q.explanation, q.subject_id, q.chapter_id,
+  q.question_order, q.marks, q.negative_marks, q.created_at
+from public.mock_test_questions q
+join public.mock_tests t on t.id = q.test_id
+where t.is_published = true;
+
 -- 4. Student-owned data
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -483,10 +494,8 @@ create policy "Published mock tests are readable" on public.mock_tests
 for select to anon, authenticated using (is_published);
 
 drop policy if exists "Questions of published mock tests are readable" on public.mock_test_questions;
-create policy "Questions of published mock tests are readable" on public.mock_test_questions
-for select to anon, authenticated using (
-  exists (select 1 from public.mock_tests t where t.id = test_id and t.is_published)
-);
+revoke all on public.mock_test_questions from anon, authenticated;
+grant select on public.mock_test_questions_public to anon, authenticated;
 
 -- Profiles: each student sees and edits only their own profile.
 drop policy if exists "Students read own profile" on public.profiles;
@@ -569,7 +578,7 @@ grant usage on schema public to anon, authenticated;
 grant select on public.examinations, public.subjects, public.chapters,
   public.chapter_learning_notes, public.chapter_learning_formulas,
   public.chapter_learning_videos, public.practice_questions,
-  public.pyq_questions, public.mock_tests, public.mock_test_questions to anon, authenticated;
+  public.pyq_questions, public.mock_tests to anon, authenticated;
 grant select, insert, update, delete on public.profiles,
   public.student_study_sessions, public.student_topic_performance,
   public.student_study_plans, public.test_attempts,
