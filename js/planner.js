@@ -16,13 +16,13 @@
    - Supabase persistence
    - Dashboard event integration
 
-   Expected Supabase table: student_study_plans
+   Expected Supabase tables: study_plans and study_plan_tasks
 
    Expected columns:
-   id, student_id, title, description, exam_id,
-   subject_id, chapter_id, planned_date, start_time,
-   duration_minutes, priority, status, completed_at,
-   created_at, updated_at
+   study_plans: id, student_id, title, description,
+   target_date, daily_target_minutes, status
+   study_plan_tasks: id, plan_id, chapter_id, title,
+   scheduled_date, estimated_minutes, is_completed, completed_at
 
    These columns and their RLS policies will be
    configured in the database setup stage.
@@ -34,7 +34,8 @@
   const EDUVORA = window.EDUVORA = window.EDUVORA || {};
 
   const CONFIG = {
-    table: "student_study_plans",
+    plansTable: "study_plans",
+    tasksTable: "study_plan_tasks",
     defaultDuration: 60,
     maximumTitleLength: 150,
     maximumDescriptionLength: 2000,
@@ -291,25 +292,33 @@
 
     try {
       let query = supabase
-        .from(CONFIG.table)
-        .select("*")
-        .eq("student_id", state.userId)
-        .order("planned_date", { ascending: true })
-        .order("start_time", { ascending: true });
+        .from(CONFIG.tasksTable)
+        .select("id,plan_id,chapter_id,title,scheduled_date,estimated_minutes,is_completed,completed_at,created_at,updated_at,study_plans!inner(id,student_id,title,description,target_date,daily_target_minutes,status)")
+        .eq("study_plans.student_id", state.userId)
+        .order("scheduled_date", { ascending: true });
 
-      if (options.from) {
-        query = query.gte("planned_date", options.from);
-      }
-
-      if (options.to) {
-        query = query.lte("planned_date", options.to);
-      }
+      if (options.from) query = query.gte("scheduled_date", options.from);
+      if (options.to) query = query.lte("scheduled_date", options.to);
 
       const { data, error } = await query;
-
       if (error) throw error;
 
-      state.tasks = Array.isArray(data) ? data : [];
+      state.tasks = (Array.isArray(data) ? data : []).map((row) => ({
+        id: row.id,
+        plan_id: row.plan_id,
+        student_id: row.study_plans?.student_id || state.userId,
+        title: row.title,
+        description: row.study_plans?.description || "",
+        chapter_id: row.chapter_id,
+        planned_date: row.scheduled_date || row.study_plans?.target_date,
+        start_time: null,
+        duration_minutes: Number(row.estimated_minutes || row.study_plans?.daily_target_minutes || CONFIG.defaultDuration),
+        priority: "medium",
+        status: row.is_completed ? "completed" : "pending",
+        completed_at: row.completed_at,
+        created_at: row.created_at,
+        updated_at: row.updated_at
+      }));
 
       render();
 
@@ -371,29 +380,31 @@
     return null;
   }
 
-  function buildTaskPayload(data) {
-    const payload = {
+  function buildPlanPayload(data) {
+    return {
       student_id: state.userId,
       title: data.title,
       description: data.description || null,
-      exam_id: data.exam_id || null,
-      subject_id: data.subject_id || null,
-      chapter_id: data.chapter_id || null,
-      planned_date: data.planned_date,
-      start_time: data.start_time || null,
-      duration_minutes: data.duration_minutes,
-      priority: data.priority,
-      status: data.status || "pending",
+      target_date: data.planned_date,
+      daily_target_minutes: data.duration_minutes,
+      status: data.status === "completed" ? "completed" : "active",
       updated_at: new Date().toISOString()
     };
+  }
 
-    Object.keys(payload).forEach((key) => {
-      if (payload[key] === undefined) {
-        delete payload[key];
-      }
-    });
-
-    return payload;
+  function buildTaskPayload(data, planId) {
+    return {
+      plan_id: planId,
+      chapter_id: data.chapter_id || null,
+      title: data.title,
+      scheduled_date: data.planned_date,
+      estimated_minutes: data.duration_minutes,
+      is_completed: data.status === "completed",
+      completed_at: data.status === "completed"
+        ? (data.completed_at || new Date().toISOString())
+        : null,
+      updated_at: new Date().toISOString()
+    };
   }
 
   async function createTask(data) {
@@ -428,34 +439,60 @@
     state.saving = true;
 
     try {
-      const payload = buildTaskPayload(data);
-
-      const { data: inserted, error } = await supabase
-        .from(CONFIG.table)
-        .insert(payload)
-        .select()
+      const { data: plan, error: planError } = await supabase
+        .from(CONFIG.plansTable)
+        .insert(buildPlanPayload(data))
+        .select("id,student_id,title,description,target_date,daily_target_minutes,status")
         .single();
 
-      if (error) throw error;
+      if (planError) throw planError;
 
-      state.tasks.push(inserted);
+      const { data: inserted, error: taskError } = await supabase
+        .from(CONFIG.tasksTable)
+        .insert(buildTaskPayload(data, plan.id))
+        .select("id,plan_id,chapter_id,title,scheduled_date,estimated_minutes,is_completed,completed_at,created_at,updated_at")
+        .single();
+
+      if (taskError) {
+        await supabase.from(CONFIG.plansTable).delete().eq("id", plan.id).eq("student_id", state.userId);
+        throw taskError;
+      }
+
+      const normalized = {
+        id: inserted.id,
+        plan_id: plan.id,
+        student_id: state.userId,
+        title: inserted.title,
+        description: plan.description || "",
+        chapter_id: inserted.chapter_id,
+        planned_date: inserted.scheduled_date || plan.target_date,
+        start_time: null,
+        duration_minutes: Number(inserted.estimated_minutes || plan.daily_target_minutes || CONFIG.defaultDuration),
+        priority: data.priority || "medium",
+        status: inserted.is_completed ? "completed" : "pending",
+        completed_at: inserted.completed_at,
+        created_at: inserted.created_at,
+        updated_at: inserted.updated_at
+      };
+
+      state.tasks.push(normalized);
 
       render();
 
       dispatch(EVENTS.created, {
-        task: inserted
+        task: normalized
       });
 
       dispatch(EVENTS.changed, {
         action: "created",
-        task: inserted
+        task: normalized
       });
 
       showMessage("Study task added successfully.", "success");
 
       return {
         success: true,
-        data: inserted
+        data: normalized
       };
     } catch (error) {
       console.error("[EDUVORA Planner] Create failed:", error);
@@ -523,17 +560,35 @@
     }
 
     try {
-      const payload = buildTaskPayload(merged);
-
-      const { data, error } = await supabase
-        .from(CONFIG.table)
-        .update(payload)
+      const { data: updatedTask, error: taskError } = await supabase
+        .from(CONFIG.tasksTable)
+        .update(buildTaskPayload(merged, existing.plan_id))
         .eq("id", taskId)
-        .eq("student_id", state.userId)
-        .select()
+        .eq("plan_id", existing.plan_id)
+        .select("id,plan_id,chapter_id,title,scheduled_date,estimated_minutes,is_completed,completed_at,created_at,updated_at")
         .single();
 
-      if (error) throw error;
+      if (taskError) throw taskError;
+
+      const { error: planError } = await supabase
+        .from(CONFIG.plansTable)
+        .update(buildPlanPayload(merged))
+        .eq("id", existing.plan_id)
+        .eq("student_id", state.userId);
+
+      if (planError) throw planError;
+
+      const data = {
+        ...merged,
+        id: updatedTask.id,
+        plan_id: updatedTask.plan_id,
+        chapter_id: updatedTask.chapter_id,
+        title: updatedTask.title,
+        planned_date: updatedTask.scheduled_date,
+        duration_minutes: Number(updatedTask.estimated_minutes || 0),
+        status: updatedTask.is_completed ? "completed" : "pending",
+        completed_at: updatedTask.completed_at
+      };
 
       state.tasks = state.tasks.map((task) =>
         String(task.id) === String(taskId) ? data : task
@@ -636,13 +691,21 @@
     }
 
     try {
-      const { error } = await supabase
-        .from(CONFIG.table)
+      const { error: taskError } = await supabase
+        .from(CONFIG.tasksTable)
         .delete()
         .eq("id", taskId)
+        .eq("plan_id", task.plan_id);
+
+      if (taskError) throw taskError;
+
+      const { error: planError } = await supabase
+        .from(CONFIG.plansTable)
+        .delete()
+        .eq("id", task.plan_id)
         .eq("student_id", state.userId);
 
-      if (error) throw error;
+      if (planError) throw planError;
 
       state.tasks = state.tasks.filter(
         (item) => String(item.id) !== String(taskId)
