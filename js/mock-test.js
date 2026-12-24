@@ -40,7 +40,7 @@
 
     tables: {
       tests: "mock_tests",
-      questions: "mock_test_questions",
+      questions: "mock_test_questions_public",
       attempts: "test_attempts",
       answers: "test_attempt_answers"
     },
