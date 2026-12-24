@@ -104,6 +104,69 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     else if(type==="mastery"){for(let i=0;i<8;i++){const m=box(.42,.5,.42,[0x65ddff,0xffc56c,0x9c8aff,0x65e5b8][i%4],(i-3.5)*.7,-.8,0);movers.push(t=>{m.position.y=-.8+Math.sin(t*1.2+i)*.25;});}label("CONCEPT → MODEL → PYQ",0,1.55);}
     else {const p=ball(.25,0xffc56c,-2,-.5);movers.push(t=>p.position.x=Math.sin(t)*2);label("Motion in one dimension",0,1.5);}
   }
+
+  // Live Motion Lab: every lesson gets adjustable physical values and a model
+  // whose position/trajectory is recalculated from those values.
+  const values={u:8,a:2,t:4,g:9.8,v2:5,d:30};
+  const labFormula=document.createElement("div");
+  labFormula.className="ev3d-live-equation";
+  labFormula.setAttribute("aria-live","polite");
+  labFormula.innerHTML='<span class="ev3d-equation-label">LIVE FORMULA</span><strong class="ev3d-equation-main"></strong><span class="ev3d-equation-work"></span><span class="ev3d-equation-result"></span>';
+  canvasHost.appendChild(labFormula);
+  const lab=document.createElement("section");
+  lab.className="ev3d-motion-lab";
+  lab.innerHTML='<div class="ev3d-lab-head"><strong>Interactive Motion Lab</strong><span>Change a value · watch the model</span></div><div class="ev3d-lab-grid">'+
+    [['u','Initial velocity u','m/s',-20,30,1],['a','Acceleration a','m/s²',-10,10,.5],['t','Time t','s',0,10,.5],['g','Gravity g','m/s²',1,15,.1],['v2','Second velocity v₂','m/s',1,40,1],['d','Initial gap d','m',1,100,1]].map(([k,n,unit,min,max,step])=>'<label class="ev3d-slider-row"><span>'+n+' <output data-value="'+k+'"></output></span><input type="range" data-param="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+values[k]+'"><small>'+unit+'</small></label>').join('')+
+    '</div><p class="ev3d-lab-note">The displayed calculation and animated particle update when you move a slider.</p>';
+  $(".ev3d-side").appendChild(lab);
+  let simulationBall=null;
+  function resultFor(type){
+    const {u,a,t,g,v2,d}=values;
+    const v=u+a*t, s=u*t+.5*a*t*t, fallV=g*t, fallH=.5*g*t*t;
+    if(type==="gravity")return {formula:"v = gt  ·  h = ½gt²",work:"v = "+g+" × "+t+"  |  h = ½ × "+g+" × "+t+"²",result:"v = "+fallV.toFixed(2)+" m/s downward  ·  h = "+fallH.toFixed(2)+" m"};
+    if(type==="throw")return {formula:"v = u − gt  ·  h = ut − ½gt²",work:"v = "+u+" − "+g+" × "+t+"  |  h = "+u+" × "+t+" − ½ × "+g+" × "+t+"²",result:"v = "+(u-g*t).toFixed(2)+" m/s  ·  h = "+(u*t-.5*g*t*t).toFixed(2)+" m"};
+    if(type==="relative")return {formula:"v₍A/B₎ = vA − vB",work:"v₍A/B₎ = "+u+" − "+v2,result:"Relative velocity = "+(u-v2).toFixed(2)+" m/s"};
+    if(type==="average")return {formula:"v̄ = 2v₁v₂ / (v₁ + v₂)",work:"v̄ = 2 × "+u+" × "+v2+" / ("+u+" + "+v2+")",result:"Average speed = "+(u+v2!==0?2*u*v2/(u+v2):0).toFixed(2)+" m/s"};
+    if(type==="stopping")return {formula:"tstop = u/r  ·  sstop = u²/(2r)",work:"Using |a| = "+Math.abs(a)+" m/s² and u = "+u+" m/s",result:"Stopping time = "+(Math.abs(a)?Math.abs(u/a).toFixed(2):"—")+" s  ·  distance = "+(Math.abs(a)?(u*u/(2*Math.abs(a))).toFixed(2):"—")+" m"};
+    if(type==="distance"||type==="displacement"||type==="path")return {formula:"Δx = ut + ½at²",work:"Δx = "+u+" × "+t+" + ½ × "+a+" × "+t+"²",result:"Displacement = "+s.toFixed(2)+" m  ·  final velocity = "+v.toFixed(2)+" m/s"};
+    if(type==="speed"||type==="velocity")return {formula:type==="speed"?"speed = distance / time":"v̄ = Δx / Δt",work:"distance/gap = "+d+" m  ·  time = "+t+" s",result:(d/Math.max(t,.001)).toFixed(2)+" m/s"};
+    if(type==="graphxt")return {formula:"slope of x–t graph = v",work:"v = u + at = "+u+" + "+a+" × "+t,result:"Instantaneous model velocity = "+v.toFixed(2)+" m/s"};
+    if(type==="graphvt"||type==="equations"||type==="acceleration"||type==="stages")return {formula:"v = u + at  ·  s = ut + ½at²",work:"v = "+u+" + "+a+" × "+t+"  |  s = "+u+" × "+t+" + ½ × "+a+" × "+t+"²",result:"v = "+v.toFixed(2)+" m/s  ·  s = "+s.toFixed(2)+" m"};
+    if(type==="graphat")return {formula:"Δv = a × t",work:"Δv = "+a+" × "+t,result:"Change in velocity = "+(a*t).toFixed(2)+" m/s"};
+    if(type==="nth")return {formula:"sₙ = u + ½a(2n − 1)",work:"n = "+Math.max(1,Math.round(t))+"  |  sₙ = "+u+" + ½ × "+a+" × ("+(2*Math.max(1,Math.round(t))-1)+")",result:"Nth-second displacement = "+(u+.5*a*(2*Math.max(1,Math.round(t))-1)).toFixed(2)+" m"};
+    if(type==="calculus"||type==="turning")return {formula:"v = dx/dt  ·  a = dv/dt",work:"For this constant-a interactive model: v = u + at",result:"v("+t+" s) = "+v.toFixed(2)+" m/s  ·  Δx = "+s.toFixed(2)+" m"};
+    if(type==="relative")return {formula:"vAB = vA − vB",work:"vAB = "+u+" − "+v2,result:"vAB = "+(u-v2).toFixed(2)+" m/s"};
+    return {formula:"v = u + at  ·  Δx = ut + ½at²",work:"v = "+u+" + "+a+" × "+t+"  |  Δx = "+u+" × "+t+" + ½ × "+a+" × "+t+"²",result:"v = "+v.toFixed(2)+" m/s  ·  Δx = "+s.toFixed(2)+" m"};
+  }
+  function updateLab(type){
+    const r=resultFor(type);
+    labFormula.querySelector(".ev3d-equation-main").textContent=r.formula;
+    labFormula.querySelector(".ev3d-equation-work").textContent=r.work;
+    labFormula.querySelector(".ev3d-equation-result").textContent=r.result;
+    Object.keys(values).forEach(k=>{const out=lab.querySelector('[data-value="'+k+'"]');const input=lab.querySelector('[data-param="'+k+'"]');if(out)out.textContent=values[k];if(input)input.value=values[k];});
+  }
+  lab.querySelectorAll("[data-param]").forEach(input=>input.addEventListener("input",()=>{
+    values[input.dataset.param]=Number(input.value);
+    updateLab(lessons[index][5]);
+    if(simulationBall){const s=values.u*values.t+.5*values.a*values.t*values.t;simulationBall.userData.targetX=Math.max(-2.8,Math.min(2.8,s/Math.max(1,Math.abs(s))*Math.min(2.8,Math.abs(s)/12*2.8)));}
+  }));
+  function addLiveParticle(){
+    const track=line([[-3,-.78,.3],[3,-.78,.3]],0x42dff4,.45);
+    simulationBall=ball(.17,0xffc16d,-2.8,-.78,.35);
+    simulationBall.userData.targetX=0;
+    movers.push(time=>{
+      const duration=Math.max(.8,values.t);
+      const phase=(time%duration)/duration;
+      const displacement=values.u*values.t*phase+.5*values.a*Math.pow(values.t*phase,2);
+      const target=Math.max(-2.8,Math.min(2.8,displacement/Math.max(1,Math.abs(values.u*values.t+.5*values.a*values.t*values.t))*2.8));
+      simulationBall.position.x+= (target-simulationBall.position.x)*.12;
+      simulationBall.position.y=-.78+.08*Math.sin(time*3);
+    });
+  }
+  const themeStyle=document.createElement("style");
+  themeStyle.textContent='.ev3d-studio.ev3d-motion-theme{--motion-cyan:#42dff4;--motion-amber:#ffbf69}.ev3d-studio.ev3d-motion-theme .ev3d-head{background:linear-gradient(115deg,rgba(10,40,58,.96),rgba(24,20,52,.96));border-color:rgba(66,223,244,.2)}.ev3d-studio.ev3d-motion-theme .ev3d-kicker{color:#64e9f4}.ev3d-studio.ev3d-motion-theme .ev3d-step-count{color:#ffca7c}.ev3d-studio.ev3d-motion-theme .ev3d-btn.primary{background:linear-gradient(110deg,#0e9cae,#e39a43)}.ev3d-studio.ev3d-motion-theme .ev3d-keypoint{background:rgba(15,157,174,.12);border-color:rgba(66,223,244,.24)}';
+  host.appendChild(themeStyle);host.classList.add("ev3d-motion-theme");
+
   const starGeo=new THREE.BufferGeometry(), starPos=[];for(let i=0;i<260;i++)starPos.push((Math.random()-.5)*18,(Math.random()-.5)*11,(Math.random()-.5)*7-2);starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x9daaff,size:.018,transparent:true,opacity:.7}));scene.add(stars);
   renderer.domElement.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
   renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;rotY+=(e.clientX-lastX)*.006;rotX+=(e.clientY-lastY)*.006;lastX=e.clientX;lastY=e.clientY;});
@@ -111,12 +174,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function resize(){const w=canvasHost.clientWidth||640,h=canvasHost.clientHeight||380;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
   const ro=new ResizeObserver(resize);
   const title=$("[data-ev3d-title]"), explanation=$("[data-ev3d-explanation]"), keypoint=$("[data-ev3d-keypoint]"), count=$("[data-ev3d-count]"), progress=$("[data-ev3d-progress]");
-  function update(){const s=lessons[index];$("[data-ev3d-main-title]").textContent="Motion in a Straight Line · 3D Masterclass";title.textContent=s[1];explanation.textContent=language==="en"?s[2]:s[3];keypoint.textContent=s[4];count.textContent=s[0]+" · LESSON "+(index+1)+" / "+lessons.length;progress.style.width=((index+1)/lessons.length*100)+"%";$("[data-ev3d-prev]").disabled=index===0;$("[data-ev3d-next]").disabled=index===lessons.length-1;build(s[5]);}
+  function update(){const s=lessons[index];$("[data-ev3d-main-title]").textContent="Motion in a Straight Line · 3D Masterclass";title.textContent=s[1];explanation.textContent=language==="en"?s[2]:s[3];keypoint.textContent=s[4];count.textContent=s[0]+" · LESSON "+(index+1)+" / "+lessons.length;progress.style.width=((index+1)/lessons.length*100)+"%";$("[data-ev3d-prev]").disabled=index===0;$("[data-ev3d-next]").disabled=index===lessons.length-1;build(s[5]);addLiveParticle();updateLab(s[5]);}
   function speak(){if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const s=lessons[index];const u=new SpeechSynthesisUtterance(language==="en"?s[2]:s[3]);u.lang=language==="en"?"en-IN":"hi-IN";window.speechSynthesis.speak(u);}
   const controls=[["[data-ev3d-prev]",()=>{index=Math.max(0,index-1);update();}],["[data-ev3d-next]",()=>{index=Math.min(lessons.length-1,index+1);update();}],["[data-ev3d-play]",e=>{playing=!playing;e.currentTarget.textContent=playing?"Pause animation":"Play animation";}],["[data-ev3d-reset]",()=>{rotX=0;rotY=0;root.rotation.set(0,0,0);frame=0;}],["[data-ev3d-lang]",e=>{language=language==="en"?"hi":"en";e.currentTarget.textContent=language==="en"?"हिन्दी":"English";update();}]];
   controls.forEach(([sel,fn])=>$(sel)?.addEventListener("click",e=>fn(e)));
   const speakBtn=document.createElement("button");speakBtn.type="button";speakBtn.className="ev3d-btn";speakBtn.textContent="▶ Narrate lesson";speakBtn.addEventListener("click",speak);$(".ev3d-controls")?.appendChild(speakBtn);
   function render(){if(!document.hidden){if(playing&&!reduced)frame+=.016;root.rotation.x+=(rotX-root.rotation.x)*.06;root.rotation.y+=(rotY-root.rotation.y)*.06;movers.forEach(fn=>fn(frame));stars.rotation.y=frame*.006;renderer.render(scene,camera);}requestAnimationFrame(render);}
   update();ro.observe(canvasHost);resize();render();
-  window.addEventListener("pagehide",()=>{window.speechSynthesis?.cancel();ro.disconnect();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.map?.dispose();m.dispose();});});});
+  window.addEventListener("pagehide",()=>{lab.remove();labFormula.remove();themeStyle.remove();window.speechSynthesis?.cancel();ro.disconnect();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.map?.dispose();m.dispose();});});});
 })();
