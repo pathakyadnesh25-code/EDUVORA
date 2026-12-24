@@ -365,7 +365,9 @@
 
     const now = Date.now();
 
-    if (!isPageVisible() || isIdle()) {
+    // Forced heartbeats are used while pausing; bypass this guard
+    // to avoid pauseTracking() recursively calling heartbeat().
+    if (!force && (!isPageVisible() || isIdle())) {
       pauseTracking();
       return;
     }
