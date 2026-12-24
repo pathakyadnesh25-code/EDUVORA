@@ -665,6 +665,15 @@
     });
   }
 
+  function ensureSiteClock() {
+    if (window.EDUVORA_SITE_CLOCK || document.querySelector("script[data-eduvora-site-clock]")) return;
+    const script = document.createElement("script");
+    script.src = new URL("js/site-clock.js", document.baseURI).href;
+    script.dataset.eduvoraSiteClock = "true";
+    script.async = true;
+    document.head.appendChild(script);
+  }
+
   /* ---------------------------------------------------------
      INITIALIZATION
   --------------------------------------------------------- */
@@ -673,6 +682,7 @@
     if (initialized) return;
 
     initialized = true;
+    ensureSiteClock();
 
     App.theme.init();
     App.navigation.init();
