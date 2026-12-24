@@ -11,7 +11,7 @@
 .csd-heading h2{margin:8px 0}.csd-heading p,.csd-body p,.csd-topic-placeholder span{color:var(--text-secondary,#aaa6bd);font-size:.82rem;line-height:1.65}
 .csd-ring{--csd-progress:0%;width:92px;height:92px;flex:0 0 92px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--surface-card,#151326) 78%,transparent 80%),conic-gradient(#8d72ff var(--csd-progress),rgba(255,255,255,.1) 0);box-shadow:0 0 28px rgba(130,100,255,.12)}
 .csd-ring strong{font-size:1.25rem}.csd-ring small{font-size:.65rem;color:var(--text-secondary,#aaa6bd)}
-.csd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.csd-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0}
 .csd-stats article{padding:15px;border:1px solid var(--border-color,rgba(255,255,255,.1));border-radius:13px;background:rgba(255,255,255,.025)}
 .csd-stats strong,.csd-stats span{display:block}.csd-stats strong{font-size:1.25rem;margin-bottom:5px}.csd-stats span{font-size:.75rem;color:var(--text-secondary,#aaa6bd)}
 .csd-body{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:20px}
@@ -25,4 +25,5 @@
 .csd-practice>small{display:block;color:var(--text-secondary,#aaa6bd);font-size:.7rem;margin-bottom:15px}
 .csd-topic-placeholder,.csd-content-notice{display:flex;flex-direction:column;gap:5px;margin-top:16px;padding:14px;border-radius:12px;background:rgba(75,190,220,.06);border:1px solid rgba(75,190,220,.16)}
 .csd-topic-placeholder b,.csd-content-notice b{font-size:.82rem}.csd-content-notice{margin:18px 0}.csd-content-notice span{font-size:.78rem;line-height:1.6;color:var(--text-secondary,#aaa6bd)}
-@media(max-width:760px){.chapter-list{grid-template-columns:1fr}.csd-body{grid-template-columns:1fr}.csd-stats{grid-template-columns:1fr}.csd-heading{align-items:flex-start}}
+@media(max-width:980px){.csd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.chapter-list{grid-template-columns:1fr}.csd-body{grid-template-columns:1fr}.csd-stats{grid-template-columns:1fr 1fr}.csd-heading{align-items:flex-start}}
