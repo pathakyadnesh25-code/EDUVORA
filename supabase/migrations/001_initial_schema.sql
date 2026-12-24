@@ -13,7 +13,7 @@ declare
   p record;
 begin
   foreach t in array array[
-    'examinations','subjects','chapters','chapter_learning_notes',
+    'examinations','subjects','chapters','chapter_notes','chapter_learning_notes',
     'chapter_learning_formulas','chapter_learning_videos',
     'practice_questions','pyq_questions','mock_tests','mock_test_questions',
     'profiles','student_study_sessions','student_topic_performance',
