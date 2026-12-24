@@ -34,8 +34,8 @@
 
   const CONFIG = {
     profileTable: "profiles",
-    sessionsTable: "student_study_sessions",
-    performanceTable: "student_topic_performance",
+    sessionsTable: "study_sessions",
+    progressTable: "student_chapter_progress",
     storageBucket: "avatars",
     maximumAvatarSize: 5 * 1024 * 1024,
     allowedAvatarTypes: [
@@ -779,45 +779,32 @@
     try {
       const user = state.user || await resolveCurrentUser();
 
-      const [
-        sessionsResult,
-        performanceResult
-      ] = await Promise.all([
+      const [sessionsResult, progressResult] = await Promise.all([
         supabase
           .from(CONFIG.sessionsTable)
           .select("duration_seconds")
           .eq("student_id", user.id),
 
         supabase
-          .from(CONFIG.performanceTable)
-          .select("is_completed")
+          .from(CONFIG.progressTable)
+          .select("status")
           .eq("student_id", user.id)
       ]);
 
-      if (sessionsResult.error) {
-        throw sessionsResult.error;
-      }
-
-      if (performanceResult.error) {
-        throw performanceResult.error;
-      }
+      if (sessionsResult.error) throw sessionsResult.error;
+      if (progressResult.error) throw progressResult.error;
 
       const sessions = sessionsResult.data || [];
-      const topics = performanceResult.data || [];
+      const progress = progressResult.data || [];
 
       state.statistics = {
         totalStudySeconds: sessions.reduce(
-          (sum, row) => sum + Math.max(
-            0,
-            Number(row.duration_seconds) || 0
-          ),
+          (sum, row) => sum + Math.max(0, Number(row.duration_seconds) || 0),
           0
         ),
-
-        completedTopics: topics.filter(
-          (topic) => topic.is_completed === true
+        completedTopics: progress.filter(
+          (item) => String(item.status || "").toLowerCase() === "completed"
         ).length,
-
         studySessions: sessions.length
       };
 
