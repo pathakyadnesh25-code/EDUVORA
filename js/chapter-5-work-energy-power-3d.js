@@ -343,6 +343,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
 
   function rebuild() {
+    if(activeTopic==="kinetic"||activeTopic==="power"||activeTopic==="collision") {
+      $("[data-wep-distance]").min="0"; $("[data-wep-distance]").max="20";
+      $("[data-wep-distance]").step=".1";
+    } else {
+      $("[data-wep-distance]").min="0"; $("[data-wep-distance]").max="10";
+      $("[data-wep-distance]").step=".1";
+    }
     clearWorld();
     const v={
       force:+$("[data-wep-force]").value,
@@ -370,13 +377,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     host.querySelector("[data-ev3d-keypoint]").textContent="Observe the 3D experiment first, then compare the formula, substitution and final value displayed over the model.";
     host.querySelector("[data-ev3d-count]").textContent="EXPERIMENT "+(topics.findIndex(t=>t[0]===activeTopic)+1)+" / "+topics.length;
     host.querySelector("[data-ev3d-progress]").style.width=((topics.findIndex(t=>t[0]===activeTopic)+1)/topics.length*100)+"%";
-    if(activeTopic==="kinetic"||activeTopic==="power"||activeTopic==="collision") {
-      $("[data-wep-distance]").min="0"; $("[data-wep-distance]").max="20";
-      $("[data-wep-distance]").step=".1";
-    } else {
-      $("[data-wep-distance]").min="0"; $("[data-wep-distance]").max="10";
-      $("[data-wep-distance]").step=".1";
-    }
     return output;
   }
 
