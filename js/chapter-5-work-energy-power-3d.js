@@ -271,7 +271,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     setCalculation("E = K + U = constant",
       "E = "+KE.toFixed(1)+" J + "+PE.toFixed(1)+" J",
       "Total mechanical energy = "+total.toFixed(2)+" J","Conservation of mechanical energy");
-    return {formula:"K + U = constant",result:total,ball,peBar,keBar,total,height:h,mass:v.mass};
+    return {formula:"K + U = constant",result:total,ball,peBar,keBar,total,height:h,mass:v.mass,basePeH:peH,baseKeH:keH};
   }
 
   function buildSpring(v) {
@@ -456,9 +456,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       model.ball.position.set(-4+7*fraction,-.4+(model.height*.42)*fraction+.28,0);
       const peScale=Math.max(.04,Math.min(3.8,potential/150));
       const keScale=Math.max(.04,Math.min(3.8,kinetic/150));
-      model.peBar.scale.y=peScale/Math.max(.04,Math.min(3.8,model.total/150));
+      model.peBar.scale.y=peScale/model.basePeH;
       model.peBar.position.y=-.42+peScale/2;
-      model.keBar.scale.y=keScale/Math.max(.04,Math.min(3.8,model.total/150));
+      model.keBar.scale.y=keScale/model.baseKeH;
       model.keBar.position.y=-.42+keScale/2;
       setCalculation("E = K + U = constant",
         "E = "+kinetic.toFixed(1)+" J + "+potential.toFixed(1)+" J",
