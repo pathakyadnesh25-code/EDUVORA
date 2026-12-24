@@ -73,7 +73,7 @@
       formulas: "[data-learning-formulas], #learningFormulas",
       practice: "[data-learning-practice], [data-practice-questions], #practiceQuestions",
       pyqs: "[data-learning-pyqs], [data-pyq-questions], #pyqQuestions",
-      videos: "[data-learning-videos], #learningVideos",
+      videos: "[data-learning-videos]",
       tabs: "[data-learning-tab]",
       panels: "[data-learning-panel]",
       loading: "[data-learning-loading]",
