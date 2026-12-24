@@ -1,11 +1,11 @@
 -- EDUVORA entrance-exam chapter catalogue seed
--- Run this ONLY after supabase/migrations/001_initial_schema.sql has completed successfully.
+-- Run this after the UUID-based EDUVORA catalogue schema is in place.
 -- Idempotent: safe to run again; updates matching chapter metadata without duplicating rows.
 -- Chapters are published for navigation. Notes, formulas, videos and questions remain unpublished until reviewed content is added.
 
 begin;
 
-insert into public.chapters (subject_id, name, slug, chapter_number, display_order, is_published)
+insert into public.chapters (subject_id, name, slug, chapter_number, display_order, is_active)
 select s.id, v.chapter_name, v.chapter_slug, v.chapter_number, v.chapter_number, true
 from (values
   ('jee-main', 'physics', 'Units and Measurements', 'units-and-measurements', 1),
@@ -370,23 +370,25 @@ from (values
   ('mht-cet-pcb', 'biology', 'Ecosystem', 'ecosystem', 34),
   ('mht-cet-pcb', 'biology', 'Biodiversity and Conservation', 'biodiversity-and-conservation', 35)
 ) as v(exam_id, subject_slug, chapter_name, chapter_slug, chapter_number)
+join public.exams e
+  on e.slug = v.exam_id
 join public.subjects s
-  on s.exam_id = v.exam_id
+  on s.exam_id = e.id
  and s.slug = v.subject_slug
 on conflict (subject_id, slug) do update set
   name = excluded.name,
   chapter_number = excluded.chapter_number,
   display_order = excluded.display_order,
-  is_published = true,
+  is_active = true,
   updated_at = now();
 
 commit;
 
 -- Verification: expected row count is 361 across the five entrance-exam tracks.
-select e.id as exam_id, s.name as subject, count(c.id) as chapters
-from public.examinations e
+select e.slug as exam_slug, s.name as subject, count(c.id) as chapters
+from public.exams e
 join public.subjects s on s.exam_id = e.id
 left join public.chapters c on c.subject_id = s.id
-where e.id in ('jee-main','jee-advanced','neet-ug','mht-cet-pcm','mht-cet-pcb')
-group by e.id, s.name, s.display_order
-order by e.id, s.display_order;
+where e.slug in ('jee-main','jee-advanced','neet-ug','mht-cet-pcm','mht-cet-pcb')
+group by e.slug, s.name, s.display_order
+order by e.slug, s.display_order;
