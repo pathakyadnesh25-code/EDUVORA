@@ -36,7 +36,7 @@ alter table public.subjects add column if not exists is_published boolean not nu
 -- Existing installations may have RLS policies bound to the legacy UUID exam_id.
 -- Remove subject policies before changing that column type; this migration
 -- recreates the intended published-subject policy in the RLS section below.
-do $
+do $$
 declare p record;
 begin
   for p in
@@ -46,7 +46,7 @@ begin
   loop
     execute format('drop policy if exists %I on public.subjects', p.policyname);
   end loop;
-end $;
+end $$;
 
 -- Older EDUVORA setups may have used UUID exam identifiers in subjects.
 -- The current examination catalogue uses stable text slugs, so safely
