@@ -184,7 +184,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function buildWork(v) {
     const theta=v.angle*Math.PI/180;
     const W=v.force*v.distance*Math.cos(theta);
-    makeBlock(-2,.02,0,cyan,1.15);
+    const workBlock=makeBlock(-2,.02,0,cyan,1.15);
     line([[-5,-.46,.48],[5,-.46,.48]],0x6ce6ed,.7);
     arrow([-1.25,.7,0],[Math.cos(theta),Math.sin(theta),0],Math.max(.15,v.force/17),0xffc16e);
     arrow([-2,.03,-.72],[1,0,0],Math.max(.1,v.distance/2),0x66e5d2);
@@ -194,7 +194,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     setCalculation("W = F s cosθ",
       "W = "+v.force.toFixed(1)+" × "+v.distance.toFixed(1)+" × cos("+v.angle+"°)",
       "W = "+W.toFixed(2)+" J","Work by a constant force");
-    return {formula:"W = Fs cosθ",result:W,object:world.children[world.children.length-1]};
+    return {formula:"W = Fs cosθ",result:W,workBlock};
   }
 
   function buildVariable(v) {
@@ -290,7 +290,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),coils*12,.035,8,false);
     const spring=new THREE.Mesh(geometry,gold);
     spring.castShadow=true;world.add(spring);modelObjects.push(spring);
-    makeBlock(-1.8+x*.48,.1,0,cyan,.82);
+    const springMass=makeBlock(-1.8+x*.48,.1,0,cyan,.82);
     line([[-3,-.44,0],[2.7,-.44,0]],0x6bdfe4,.55);
     arrow([-2.7,.95,0],[1,0,0],x*.48,0xffc16e);
     const barH=Math.max(.05,Math.min(3.8,E/100));
@@ -298,7 +298,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     setCalculation("Uₛ = ½kx²",
       "Uₛ = ½ × "+k.toFixed(1)+" × "+x.toFixed(1)+"²",
       "Uₛ = "+E.toFixed(2)+" J","Elastic potential energy · spring");
-    return {formula:"Uₛ = ½kx²",result:E};
+    return {formula:"Uₛ = ½kx²",result:E,springMass};
   }
 
   function buildPower(v) {
@@ -319,7 +319,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     setCalculation("P = W/t = Fv",
       "P = "+v.force.toFixed(1)+" N × "+speed.toFixed(1)+" m/s",
       "P = "+P.toFixed(2)+" W","Power · rate of doing work");
-    return {formula:"P = Fv",result:P};
+    return {formula:"P = Fv",result:P,wheel1,wheel2};
   }
 
   function buildCollision(v) {
@@ -339,7 +339,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     setCalculation("Kᵢ = Kf (elastic collision)",
       "m₁ = "+m1.toFixed(1)+" kg; m₂ = "+m2.toFixed(1)+" kg; u₁ = "+u1.toFixed(1)+" m/s",
       "Kᵢ = "+e1.toFixed(2)+" J · Kf = "+e2.toFixed(2)+" J","Elastic collision · kinetic energy");
-    return {formula:"Kᵢ = Kf",result:e2,ballA,ballB};
+    return {formula:"Kᵢ = Kf",result:e2,ballA,ballB,initialEnergy:e1,finalEnergy:e2,firstMass:m1,secondMass:m2,speed:u1};
   }
 
   function rebuild() {
@@ -449,6 +449,28 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function animate(now) {
     const dt=Math.min(.04,(now-lastTime)/1000||0);lastTime=now;
     if(running&&!document.hidden)elapsed+=dt;
+    if(running&&activeTopic==="work"&&activeModelData?.workBlock) {
+      const travel=Math.min(3.8,current.distance*.45);
+      activeModelData.workBlock.position.x=-2+travel*(.5+.5*Math.sin(elapsed*1.15));
+    }
+    if(running&&activeTopic==="kinetic"&&activeModelData?.cart) {
+      const travel=Math.min(3.8,current.distance*.22);
+      activeModelData.cart.position.x=-2+travel*(.5+.5*Math.sin(elapsed*1.25));
+    }
+    if(running&&activeTopic==="spring"&&activeModelData?.springMass) {
+      activeModelData.springMass.position.x=-1.8+current.distance*.48+.06*Math.sin(elapsed*3);
+    }
+    if(running&&activeTopic==="power"&&activeModelData?.wheel1) {
+      activeModelData.wheel1.rotation.y+=dt*current.distance*1.8;
+      activeModelData.wheel2.rotation.y+=dt*current.distance*1.8;
+    }
+    if(running&&activeTopic==="collision"&&activeModelData?.ballA) {
+      const phase=(elapsed*.55)%2;
+      const split=phase<1?phase:2-phase;
+      const travel=3.4*split;
+      activeModelData.ballA.position.x=-2+travel;
+      activeModelData.ballB.position.x=1.8+travel*.18;
+    }
     if(running&&activeTopic==="conservation"&&activeModelData?.ball) {
       const model=activeModelData;
       const fraction=.5+.5*Math.sin(elapsed*.7);
