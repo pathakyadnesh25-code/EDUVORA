@@ -481,8 +481,7 @@
 
           <a
             class="btn btn-secondary"
-            href="chapter.html?exam=${encodeURIComponent(currentExam?.id || "")}&subject=${encodeURIComponent(subject.id || "")}"
-            ${subject.id ? "" : 'aria-disabled="true"'}
+            href="chapters.html?exam=${encodeURIComponent(currentExam?.id || "")}&subject=${encodeURIComponent(subject.id || "")}&subjectName=${encodeURIComponent(name)}"
           >
             View chapters
           </a>
