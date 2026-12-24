@@ -130,6 +130,7 @@
     async resolveCatalogChapter() {
       const params = new URLSearchParams(window.location.search);
       const chapterSlug = params.get("catalogChapter");
+      const chapterName = params.get("chapterName") || "";
       const examSlugOrId = params.get("exam");
       const subjectName = params.get("subjectName") || params.get("subject");
 
@@ -182,19 +183,44 @@
 
         if (subjectError) throw subjectError;
 
-        if (!subject?.id) {
+        let matchedSubject = subject;
+        if (!matchedSubject?.id) {
+          const { data: subjectByName, error: subjectNameError } = await client
+            .from("subjects")
+            .select("id")
+            .eq("exam_id", examUuid)
+            .ilike("name", subjectName)
+            .maybeSingle();
+          if (subjectNameError) throw subjectNameError;
+          matchedSubject = subjectByName;
+        }
+
+        if (!matchedSubject?.id) {
           this.showCatalogPendingState("This subject is not yet published for the selected examination. Its catalogue remains available while learning content is prepared.");
           return null;
         }
 
-        const { data: chapter, error: chapterError } = await client
+        let chapter = null;
+        const { data: chapterBySlug, error: chapterError } = await client
           .from("chapters")
           .select("id")
-          .eq("subject_id", subject.id)
+          .eq("subject_id", matchedSubject.id)
           .eq("slug", chapterSlug)
           .maybeSingle();
 
         if (chapterError) throw chapterError;
+        chapter = chapterBySlug;
+
+        if (!chapter?.id && chapterName) {
+          const { data: chapterByName, error: chapterNameError } = await client
+            .from("chapters")
+            .select("id")
+            .eq("subject_id", matchedSubject.id)
+            .ilike("name", chapterName)
+            .maybeSingle();
+          if (chapterNameError) throw chapterNameError;
+          chapter = chapterByName;
+        }
 
         if (!chapter?.id) {
           this.showCatalogPendingState("This chapter is listed in the catalogue but does not yet have a matching published database record.");
@@ -202,10 +228,10 @@
         }
 
         this.state.examId = examUuid;
-        this.state.subjectId = subject.id;
+        this.state.subjectId = matchedSubject.id;
         this.state.chapterId = chapter.id;
         document.documentElement.dataset.examId = examUuid;
-        document.documentElement.dataset.subjectId = subject.id;
+        document.documentElement.dataset.subjectId = matchedSubject.id;
         document.documentElement.dataset.chapterId = chapter.id;
 
         return this.loadChapter(chapter.id);
