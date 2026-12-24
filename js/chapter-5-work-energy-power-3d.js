@@ -28,7 +28,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     ["conservation", "Conservation of mechanical energy"],
     ["spring", "Elastic potential energy (spring)"],
     ["power", "Power and rate of doing work"],
-    ["collision", "Energy in elastic and inelastic collisions"]
+    ["collision", "Elastic collision"],\n    ["inelastic", "Inelastic collision"]
   ];
 
   const controls = document.createElement("section");
@@ -342,6 +342,29 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     return {formula:"Kᵢ = Kf",result:e2,ballA,ballB,initialEnergy:e1,finalEnergy:e2,firstMass:m1,secondMass:m2,speed:u1};
   }
 
+
+  function buildInelastic(v) {
+    const m1=v.mass, m2=Math.max(1,21-v.mass);
+    const u1=v.distance, u2=0;
+    const e=THREE.MathUtils.clamp(v.force/100,0,1);
+    const v1=(m1*u1+m2*u2-m2*e*(u1-u2))/(m1+m2);
+    const v2=(m1*u1+m2*u2+m1*e*(u1-u2))/(m1+m2);
+    const initial=.5*m1*u1*u1;
+    const final=.5*m1*v1*v1+.5*m2*v2*v2;
+    const ballA=sphere(.42,cyan,[-2,.02,0]);
+    const ballB=sphere(.42,gold,[1.8,.02,0]);
+    arrow([-2,.65,0],[1,0,0],Math.max(.1,u1/2),0x70e7c1);
+    arrow([1.8,.65,0],[v2>=0?1:-1,0,0],Math.max(.1,Math.abs(v2)/2),0xffc16e);
+    const bar1=Math.max(.05,Math.min(3.5,initial/100));
+    const bar2=Math.max(.05,Math.min(3.5,final/100));
+    box(.48,bar1,.48,blue,[2.2,-.42+bar1/2,-1]);
+    box(.48,bar2,.48,gold,[3.1,-.42+bar2/2,-1]);
+    setCalculation("e = (v₂ − v₁)/(u₁ − u₂)",
+      "e = "+e.toFixed(2)+"; momentum: m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂",
+      "Kᵢ = "+initial.toFixed(2)+" J · Kf = "+final.toFixed(2)+" J","Inelastic collision · energy loss");
+    return {formula:"Momentum conserved; kinetic energy decreases",result:final,ballA,ballB,firstVelocity:v1,secondVelocity:v2};
+  }
+
   function rebuild() {
     if(activeTopic==="kinetic"||activeTopic==="power"||activeTopic==="collision") {
       $("[data-wep-distance]").min="0"; $("[data-wep-distance]").max="20";
@@ -358,7 +381,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       angle:+$("[data-wep-angle]").value
     };
     current=v;
-    $("[data-wep-force-out]").textContent=v.force.toFixed(1)+(activeTopic==="spring"?" N/m":" N");
+    $("[data-wep-force-out]").textContent=v.force.toFixed(1)+(activeTopic==="spring"?" N/m":activeTopic==="inelastic"? " e": " N");
     $("[data-wep-mass-out]").textContent=v.mass.toFixed(1)+" kg";
     $("[data-wep-distance-out]").textContent=v.distance.toFixed(1)+" "+(activeTopic==="kinetic"||activeTopic==="power"||activeTopic==="collision"?"m/s":activeTopic==="potential"||activeTopic==="conservation"?"m":"m");
     $("[data-wep-angle-out]").textContent=v.angle+"°";
@@ -366,7 +389,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const builders={
       work:buildWork, variable:buildVariable, kinetic:buildKinetic,
       potential:buildPotential, conservation:buildConservation,
-      spring:buildSpring, power:buildPower, collision:buildCollision
+      spring:buildSpring, power:buildPower, collision:buildCollision, inelastic:buildInelastic
     };
     const selected=topics.find(t=>t[0]===activeTopic);
     const output=builders[activeTopic](v);
@@ -389,7 +412,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       conservation:["Reference force","Object mass","Initial height","Angle"],
       spring:["Spring constant control","Attached mass","Extension","Angle"],
       power:["Driving force","System mass","Velocity","Angle"],
-      collision:["Impact reference","First mass","Initial speed","Angle"]
+      collision:["Initial speed reference","First mass","Initial speed","Angle"],\n      inelastic:["Coefficient of restitution","First mass","Initial speed","Angle"]
     }[activeTopic];
     const inputs=controls.querySelectorAll(".ev3d-wep-slider label");
     inputs.forEach((label,i)=>{label.childNodes[0].textContent=labels[i]+" ";});
