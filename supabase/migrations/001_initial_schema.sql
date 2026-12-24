@@ -44,6 +44,38 @@ create table if not exists public.chapters (
   unique (subject_id, slug)
 );
 
+-- Seed the eight examination routes currently defined in js/config.js.
+insert into public.examinations (id, name, category, description, is_active, display_order)
+values
+  ('jee-main','JEE Main','engineering','Prepare for NTA JEE Main.',true,1),
+  ('jee-advanced','JEE Advanced','engineering','Prepare for the JEE Advanced examination.',true,2),
+  ('neet-ug','NEET UG','medical','Prepare for NEET undergraduate medical entrance.',true,3),
+  ('mht-cet-pcm','MHT-CET PCM','engineering','Maharashtra engineering entrance preparation.',true,4),
+  ('mht-cet-pcb','MHT-CET PCB','medical','Maharashtra PCB entrance preparation.',true,5),
+  ('maharashtra-board','Maharashtra State Board','school','Maharashtra State Board learning resources.',true,6),
+  ('cbse','CBSE','school','CBSE curriculum learning resources.',true,7),
+  ('icse','ICSE','school','ICSE curriculum learning resources.',true,8)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category,
+  description = excluded.description, is_active = excluded.is_active,
+  display_order = excluded.display_order;
+
+-- Seed the entrance-exam subject catalogue. Board-specific subject/class
+-- structures should be added as separately reviewed curriculum data.
+insert into public.subjects (exam_id, name, slug, display_order, is_published)
+select e.id, s.name, lower(replace(s.name, ' ', '-')), s.position, true
+from (values
+  ('jee-main','Physics',1),('jee-main','Chemistry',2),('jee-main','Mathematics',3),
+  ('jee-advanced','Physics',1),('jee-advanced','Chemistry',2),('jee-advanced','Mathematics',3),
+  ('neet-ug','Physics',1),('neet-ug','Chemistry',2),('neet-ug','Biology',3),
+  ('mht-cet-pcm','Physics',1),('mht-cet-pcm','Chemistry',2),('mht-cet-pcm','Mathematics',3),
+  ('mht-cet-pcb','Physics',1),('mht-cet-pcb','Chemistry',2),('mht-cet-pcb','Biology',3)
+) as s(exam_id,name,position)
+join public.examinations e on e.id = s.exam_id
+on conflict (exam_id, slug) do update set
+  name = excluded.name, display_order = excluded.display_order,
+  is_published = excluded.is_published;
+
 -- 2. Learning resources. Practice and authentic PYQs are deliberately separate.
 create table if not exists public.chapter_learning_notes (
   id uuid primary key default gen_random_uuid(),
