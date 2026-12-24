@@ -51,6 +51,7 @@
       answers: {},
       revealedAnswers: {},
       completedResources: new Set(),
+      savedProgress: 0,
       initialized: false
     },
 
@@ -259,6 +260,8 @@
       this.state.loading = true;
       this.state.error = null;
       this.state.chapterId = chapterId;
+      this.state.completedResources.clear();
+      this.state.savedProgress = 0;
 
       this.showLoading(true);
       this.clearError();
@@ -304,6 +307,7 @@
         this.state.practiceQuestions = practice;
         this.state.pyqs = pyqs;
         this.state.videos = videos;
+        await this.loadCompletedResources(chapterId);
 
         this.renderAll();
         this.emit("chapter:loaded", {
@@ -331,6 +335,17 @@
       }
     },
 
+    async loadCompletedResources(chapterId) {
+      const client = this.getClient();
+      if (!client || !client.auth) return;
+      try {
+        const { data: authData, error: authError } = await client.auth.getUser();
+        if (authError || !authData?.user?.id) return;
+        const { data, error } = await client.from('student_resource_progress').select('resource_type,resource_id').eq('student_id', authData.user.id).eq('chapter_id', chapterId);
+        if (error) throw error;
+        (data || []).forEach(row => this.state.completedResources.add(row.resource_type + ':' + row.resource_id));
+      } catch (error) { console.warn('[EDUVORA Learning] Saved resource progress could not be loaded:', error.message); }
+    },
     /* -----------------------------------------------------
        RESOURCE LOADERS
     ----------------------------------------------------- */
@@ -483,8 +498,9 @@
                 type="button"
                 class="btn btn-secondary btn-small"
                 data-complete-resource="note"
-                data-resource-id="${id}">
-                Mark as completed
+                data-resource-id="${id}"
+                ${this.state.completedResources.has("note:" + note.id) ? "disabled" : ""}>
+                ${this.state.completedResources.has("note:" + note.id) ? "Completed" : "Mark as completed"}
               </button>
             </article>
           `;
@@ -549,8 +565,9 @@
                 type="button"
                 class="btn btn-secondary btn-small"
                 data-complete-resource="formula"
-                data-resource-id="${id}">
-                Mark as learned
+                data-resource-id="${id}"
+                ${this.state.completedResources.has("formula:" + formula.id) ? "disabled" : ""}>
+                ${this.state.completedResources.has("formula:" + formula.id) ? "Completed" : "Mark as learned"}
               </button>
             </article>
           `;
@@ -776,7 +793,7 @@
                       </a>`
                     : `<span class="text-muted">Video link unavailable</span>`
                 }
-                <button type="button" class="btn btn-secondary btn-small" data-complete-resource="video" data-resource-id="${id}">Mark video completed</button>
+                <button type="button" class="btn btn-secondary btn-small" data-complete-resource="video" data-resource-id="${id}" ${this.state.completedResources.has("video:" + video.id) ? "disabled" : ""}>${this.state.completedResources.has("video:" + video.id) ? "Completed" : "Mark video completed"}</button>
               </div>
             </article>
           `;
@@ -898,9 +915,25 @@
        RESOURCE COMPLETION
     ----------------------------------------------------- */
 
-    markResourceComplete(type, resourceId) {
-      const key = `${type}:${resourceId}`;
-
+    async markResourceComplete(type, resourceId) {
+      if (!["note", "formula", "video"].includes(type) || !resourceId || !this.state.chapterId) return false;
+      const client = this.getClient();
+      if (!client || !client.auth) { this.notify("Sign in to save your learning progress.", "warning"); return false; }
+      const { data: authData, error: authError } = await client.auth.getUser();
+      if (authError || !authData?.user?.id) { this.notify("Sign in to save your learning progress.", "warning"); return false; }
+      const key = type + ":" + resourceId;
+      const { error } = await client.from("student_resource_progress").upsert({
+        student_id: authData.user.id,
+        chapter_id: this.state.chapterId,
+        resource_type: type,
+        resource_id: resourceId,
+        completed_at: new Date().toISOString()
+      }, { onConflict: "student_id,chapter_id,resource_type,resource_id" });
+      if (error) {
+        console.error("[EDUVORA Learning] Resource completion save failed:", error);
+        this.notify("Could not save completion. Please try again.", "error");
+        return false;
+      }
       this.state.completedResources.add(key);
 
       const button = document.querySelector(
@@ -921,6 +954,8 @@
         resourceType: type,
         resourceId
       });
+      this.updateProgress();
+      return true;
     },
 
     getResourceCounts() {
@@ -938,7 +973,8 @@
 
       const total =
         counts.notes +
-        counts.formulas;
+        counts.formulas +
+        counts.videos;
 
       const completed = this.state.completedResources.size;
 
