@@ -52,6 +52,7 @@
       revealedAnswers: {},
       completedResources: new Set(),
       savedProgress: 0,
+      chapterCompleted: false,
       initialized: false
     },
 
@@ -262,6 +263,7 @@
       this.state.chapterId = chapterId;
       this.state.completedResources.clear();
       this.state.savedProgress = 0;
+      this.state.chapterCompleted = false;
 
       this.showLoading(true);
       this.clearError();
@@ -308,6 +310,7 @@
         this.state.pyqs = pyqs;
         this.state.videos = videos;
         await this.loadCompletedResources(chapterId);
+        await this.loadChapterCompletion(chapterId);
 
         this.renderAll();
         this.emit("chapter:loaded", {
@@ -345,6 +348,26 @@
         if (error) throw error;
         (data || []).forEach(row => this.state.completedResources.add(row.resource_type + ':' + row.resource_id));
       } catch (error) { console.warn('[EDUVORA Learning] Saved resource progress could not be loaded:', error.message); }
+    },
+
+    async loadChapterCompletion(chapterId) {
+      const client = this.getClient();
+      if (!client || !client.auth) return false;
+      try {
+        const { data: authData, error: authError } = await client.auth.getUser();
+        if (authError || !authData?.user?.id) return false;
+        const { data, error } = await client.from("student_chapter_progress")
+          .select("status,completion_percent")
+          .eq("student_id", authData.user.id)
+          .eq("chapter_id", chapterId)
+          .maybeSingle();
+        if (error) throw error;
+        this.state.chapterCompleted = Boolean(data && (data.status === "completed" || Number(data.completion_percent) >= 100));
+        return this.state.chapterCompleted;
+      } catch (error) {
+        console.warn("[EDUVORA Learning] Chapter completion could not be restored:", error.message);
+        return false;
+      }
     },
     /* -----------------------------------------------------
        RESOURCE LOADERS
@@ -432,6 +455,12 @@
       this.renderVideos();
       this.renderCounts();
       this.updateProgress();
+      const completionButton = document.querySelector("[data-learning-mark-complete]");
+      if (completionButton) {
+        completionButton.disabled = this.state.chapterCompleted;
+        completionButton.textContent = this.state.chapterCompleted ? "Chapter Completed" : "Mark Chapter Complete";
+        completionButton.classList.toggle("is-completed", this.state.chapterCompleted);
+      }
       this.activateTab(this.state.activeTab);
     },
 
@@ -938,11 +967,8 @@
         return false;
       }
 
-      this.setText("[data-learning-progress-percentage], [data-chapter-progress-percentage]", "100%");
-      document.querySelectorAll("[data-learning-progress-bar], [data-chapter-progress]").forEach(element => {
-        element.style.width = "100%";
-        element.setAttribute("aria-valuenow", "100");
-      });
+      this.state.chapterCompleted = true;
+      this.updateProgress();
 
       const button = document.querySelector("[data-learning-mark-complete]");
       if (button) {
@@ -1017,9 +1043,11 @@
 
       const completed = this.state.completedResources.size;
 
-      const percentage = total
-        ? Math.min(100, Math.round((completed / total) * 100))
-        : 0;
+      const percentage = this.state.chapterCompleted
+        ? 100
+        : total
+          ? Math.min(100, Math.round((completed / total) * 100))
+          : 0;
 
       document.querySelectorAll("[data-learning-progress-bar], [data-chapter-progress]")
         .forEach(element => { element.style.width = `${percentage}%`; });
