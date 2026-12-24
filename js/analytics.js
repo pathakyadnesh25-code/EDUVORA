@@ -319,6 +319,28 @@
     );
   }
 
+  async function fetchQuestionPerformance(userId) {
+    const supabase = getSupabase();
+    const { data: rows, error } = await supabase.from('student_question_performance')
+      .select('question_id,attempts_count,correct_count,incorrect_count')
+      .eq('student_id', userId).limit(3000);
+    if (error) throw error;
+    const ids = (rows || []).map(row => row.question_id).filter(Boolean);
+    if (!ids.length) return [];
+    const { data: questions, error: questionError } = await supabase.from('questions')
+      .select('id,question_type').in('id', ids);
+    if (questionError) throw questionError;
+    const types = new Map((questions || []).map(q => [q.id, q.question_type]));
+    return (rows || []).map(row => ({ ...row, question_type: types.get(row.question_id) || 'unknown' }));
+  }
+
+  function calculateQuestionTypeAnalytics(rows, type) {
+    const selected = rows.filter(row => row.question_type === type);
+    const attempts = selected.reduce((sum, row) => sum + number(row.attempts_count), 0);
+    const correct = selected.reduce((sum, row) => sum + number(row.correct_count), 0);
+    const incorrect = selected.reduce((sum, row) => sum + number(row.incorrect_count), 0);
+    return { attempts, correct, incorrect, accuracy: percentage(correct, correct + incorrect) };
+  }
   /* =======================================================
      STUDY TIME ANALYTICS
   ======================================================= */
@@ -633,20 +655,18 @@
      BUILD ANALYTICS DATA
   ======================================================= */
 
-  function buildAnalytics(sessions, topics, attempts) {
+  function buildAnalytics(sessions, topics, attempts, questionRows = []) {
     const studyTime = calculateStudyTime(sessions);
     const topicAnalytics = calculateTopicAnalytics(topics);
     const testAnalytics = calculateTestAnalytics(attempts);
 
     return {
       studyTime,
-
       topics: topicAnalytics,
-
+      practice: calculateQuestionTypeAnalytics(questionRows, "practice"),
+      pyq: calculateQuestionTypeAnalytics(questionRows, "pyq"),
       tests: testAnalytics,
-
       streak: calculateStudyStreak(sessions),
-
       generatedAt: new Date().toISOString()
     };
   }
@@ -670,17 +690,20 @@
       const [
         sessions,
         topics,
-        attempts
+        attempts,
+        questionRows
       ] = await Promise.all([
         fetchSessions(user.id),
         fetchTopics(user.id),
-        fetchAttempts(user.id)
+        fetchAttempts(user.id),
+        fetchQuestionPerformance(user.id)
       ]);
 
       state.data = buildAnalytics(
         sessions,
         topics,
-        attempts
+        attempts,
+        questionRows
       );
 
       state.lastUpdated = new Date().toISOString();
@@ -838,6 +861,12 @@
     });
   }
 
+  function renderQuestionTypeAnalytics() {
+    if (!state.data) return;
+    const format = value => value.attempts + ' attempts · ' + value.correct + ' correct · ' + value.incorrect + ' incorrect · ' + value.accuracy + '% accuracy';
+    document.querySelectorAll('[data-progress-practice]').forEach(el => { el.textContent = format(state.data.practice); });
+    document.querySelectorAll('[data-progress-pyq]').forEach(el => { el.textContent = format(state.data.pyq); });
+  }
   /* =======================================================
      RENDER MOCK TESTS
   ======================================================= */
@@ -912,6 +941,7 @@
 
     renderStudyTime();
     renderTopicAnalytics();
+    renderQuestionTypeAnalytics();
     renderTestAnalytics();
     renderStreak();
 
