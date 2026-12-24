@@ -367,10 +367,9 @@
           0,
           Number(
             plan.duration_minutes ??
-            (Number(plan.duration_seconds) / 60) ??
-            plan.study_time_minutes ??
-            plan.total_minutes ??
-            0
+            (Number.isFinite(Number(plan.duration_seconds))
+              ? Number(plan.duration_seconds) / 60
+              : plan.study_time_minutes ?? plan.total_minutes ?? 0)
           )
         );
 
