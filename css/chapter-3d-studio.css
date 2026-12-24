@@ -28,3 +28,28 @@
 .ev3d-lang{margin-left:auto}
 @media(max-width:760px){.ev3d-layout{grid-template-columns:1fr}.ev3d-viewport,.ev3d-canvas{min-height:300px}.ev3d-side{padding:18px}.ev3d-explain{min-height:0}.ev3d-head{align-items:flex-start}.ev3d-tag{white-space:normal;text-align:center}}
 @media(prefers-reduced-motion:reduce){.ev3d-progress>span{transition:none}}
+
+
+/* Chapter 02 — interactive Motion Lab theme */
+.ev3d-studio.ev3d-motion-theme{border-color:rgba(66,223,244,.28);background:linear-gradient(145deg,#071522,#10162b 58%,#17132c);box-shadow:0 18px 55px rgba(0,0,0,.28),0 0 32px rgba(25,190,210,.06)}
+.ev3d-studio.ev3d-motion-theme .ev3d-viewport{background:radial-gradient(ellipse at 48% 42%,#163d50 0%,#0c2034 46%,#071321 100%)}
+.ev3d-studio.ev3d-motion-theme .ev3d-side{background:linear-gradient(160deg,rgba(11,40,55,.92),rgba(21,20,47,.96))}
+.ev3d-studio.ev3d-motion-theme .ev3d-tag{color:#70f0f2;border-color:rgba(66,223,244,.35);background:rgba(17,177,190,.1)}
+.ev3d-studio.ev3d-motion-theme .ev3d-progress>span{background:linear-gradient(90deg,#20c7d5,#ffbd69)}
+.ev3d-live-equation{position:absolute;right:14px;bottom:48px;z-index:3;display:flex;flex-direction:column;gap:5px;max-width:min(390px,calc(100% - 28px));padding:11px 13px;border:1px solid rgba(85,226,237,.32);border-radius:13px;background:rgba(4,18,31,.88);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none}
+.ev3d-equation-label{font-size:.62rem;letter-spacing:.15em;font-weight:900;color:#65e8ed}
+.ev3d-equation-main{font-size:.93rem;color:#fff;line-height:1.4}
+.ev3d-equation-work{font-size:.72rem;color:#c4d9e7;line-height:1.45}
+.ev3d-equation-result{font-size:.78rem;color:#ffcb82;font-weight:800;line-height:1.45}
+.ev3d-motion-lab{padding:14px;border:1px solid rgba(66,223,244,.2);border-radius:14px;background:linear-gradient(145deg,rgba(7,36,49,.72),rgba(26,23,52,.72));}
+.ev3d-lab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px}
+.ev3d-lab-head strong{color:#eafcff;font-size:.88rem}
+.ev3d-lab-head span,.ev3d-lab-note{color:#9fbacb;font-size:.67rem;line-height:1.5}
+.ev3d-lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 13px}
+.ev3d-slider-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;color:#dcebf4;font-size:.7rem}
+.ev3d-slider-row output{color:#ffca7c;font-weight:800;font-variant-numeric:tabular-nums}
+.ev3d-slider-row input{grid-column:1/-1;width:100%;accent-color:#35d4df;cursor:pointer}
+.ev3d-slider-row small{grid-column:1/-1;color:#86a8ba;font-size:.62rem;margin-top:-5px}
+.ev3d-lab-note{margin:10px 0 0}
+.ev3d-motion-theme .ev3d-btn.primary{color:#061820}
+@media(max-width:760px){.ev3d-live-equation{left:10px;right:10px;bottom:42px;max-width:none}.ev3d-lab-grid{grid-template-columns:1fr}.ev3d-lab-head{flex-direction:column}}
