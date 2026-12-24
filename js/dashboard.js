@@ -192,7 +192,7 @@
       .select(options.select || "*");
 
     if (options.userId) {
-      query = query.eq("user_id", options.userId);
+      query = query.eq("student_id", options.userId);
     }
 
     if (options.order) {
@@ -330,7 +330,7 @@
 
     try {
       const plans = await fetchRows(
-        "student_study_plans",
+        "student_study_sessions",
         {
           userId,
           select: "*"
@@ -366,8 +366,9 @@
         const minutes = Math.max(
           0,
           Number(
-            plan.study_time_minutes ??
             plan.duration_minutes ??
+            (Number(plan.duration_seconds) / 60) ??
+            plan.study_time_minutes ??
             plan.total_minutes ??
             0
           )
@@ -376,6 +377,7 @@
         totalMinutes += minutes;
 
         const dateValue =
+          plan.started_at ||
           plan.study_date ||
           plan.session_date ||
           plan.created_at;
@@ -431,6 +433,7 @@
 
     plans.forEach(plan => {
       const value =
+        plan.started_at ||
         plan.study_date ||
         plan.session_date ||
         plan.created_at;
