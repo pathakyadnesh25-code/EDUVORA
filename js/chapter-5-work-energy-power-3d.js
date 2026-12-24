@@ -350,7 +350,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       angle:+$("[data-wep-angle]").value
     };
     current=v;
-    $("[data-wep-force-out]").textContent=v.force.toFixed(1)+" N";
+    $("[data-wep-force-out]").textContent=v.force.toFixed(1)+(activeTopic==="spring"?" N/m":" N");
     $("[data-wep-mass-out]").textContent=v.mass.toFixed(1)+" kg";
     $("[data-wep-distance-out]").textContent=v.distance.toFixed(1)+" "+(activeTopic==="kinetic"||activeTopic==="power"||activeTopic==="collision"?"m/s":activeTopic==="potential"||activeTopic==="conservation"?"m":"m");
     $("[data-wep-angle-out]").textContent=v.angle+"°";
