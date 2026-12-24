@@ -385,10 +385,10 @@
 
       // Replace these placeholders in the Supabase setup file.
       // Only the public anon/publishable key belongs in frontend.
-      supabaseUrl: "",
-      supabaseAnonKey: "",
+      supabaseUrl: "https://vwarytaosjswftkyyhss.supabase.co",
+      supabaseAnonKey: "sb_publishable_viVCFOeDVRckzXZ7Hfyb9A_d8Mehgon",
 
-      connectionConfigured: false
+      connectionConfigured: true
     },
 
 
