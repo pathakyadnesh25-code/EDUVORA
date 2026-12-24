@@ -154,6 +154,7 @@
   function getCurrentExamId() {
     return (
       state.currentExamId ||
+      document.documentElement.dataset.examId ||
       document.querySelector("[data-current-exam]")?.dataset.currentExam ||
       document.querySelector("[data-selected-exam]")?.dataset.selectedExam ||
       null
@@ -163,6 +164,7 @@
   function getCurrentSubjectId() {
     return (
       state.currentSubjectId ||
+      document.documentElement.dataset.subjectId ||
       document.querySelector("[data-current-subject]")?.dataset.currentSubject ||
       null
     );
@@ -171,6 +173,7 @@
   function getCurrentChapterId() {
     return (
       state.currentChapterId ||
+      document.documentElement.dataset.chapterId ||
       document.querySelector("[data-current-chapter]")?.dataset.currentChapter ||
       null
     );
