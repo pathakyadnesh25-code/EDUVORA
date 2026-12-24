@@ -57,7 +57,19 @@ CREATE INDEX IF NOT EXISTS idx_student_chapter_progress_student
 CREATE INDEX IF NOT EXISTS idx_student_question_performance_student
   ON public.student_question_performance(student_id, updated_at DESC);
 
-SELECT
-  to_regclass('public.student_resource_progress') IS NOT NULL AS resource_progress_table_ready,
-  (SELECT relrowsecurity FROM pg_class WHERE oid='public.student_resource_progress'::regclass) AS resource_progress_rls_enabled,
-  (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename IN ('student_resource_progress','student_chapter_progress','student_question_performance','study_sessions')) AS student_data_policy_count;
+SELECT jsonb_build_object(
+  'resource_progress_table_ready', to_regclass('public.student_resource_progress') IS NOT NULL,
+  'resource_progress_rls_enabled', (SELECT relrowsecurity FROM pg_class WHERE oid='public.student_resource_progress'::regclass),
+  'policies', COALESCE((
+    SELECT jsonb_agg(jsonb_build_object(
+      'table', tablename,
+      'policy', policyname,
+      'command', cmd,
+      'using', qual,
+      'with_check', with_check
+    ) ORDER BY tablename, policyname)
+    FROM pg_policies
+    WHERE schemaname='public'
+      AND tablename IN ('student_resource_progress','student_chapter_progress','student_question_performance','study_sessions')
+  ), '[]'::jsonb)
+) AS copy_this_verification_result;
