@@ -198,34 +198,37 @@
     );
   }
 
-  function getCurrentUserId() {
-    const auth = window.EDUVORA_AUTH || EDUVORA.auth;
-
-    if (auth && typeof auth.getUser === "function") {
-      return Promise.resolve(auth.getUser()).then((result) => {
-        if (!result) return null;
-
-        if (result.id) return result.id;
-        if (result.user?.id) return result.user.id;
-        if (result.data?.user?.id) return result.data.user.id;
-
-        return null;
-      });
-    }
-
+  async function getCurrentUserId() {
     const supabase = getSupabase();
 
-    if (!supabase?.auth) return Promise.resolve(null);
-
-    // getSession reads the locally persisted session and returns null
-    // for signed-out visitors without raising AuthSessionMissingError.
-    return supabase.auth.getSession().then(({ data, error }) => {
+    // Check the persisted session first. A signed-out visitor should
+    // never trigger getUser() or an AuthSessionMissingError.
+    if (supabase?.auth?.getSession) {
+      const { data, error } = await supabase.auth.getSession();
       if (error) {
         console.warn("[EDUVORA Subscription] Session check failed:", error.message);
         return null;
       }
-      return data?.session?.user?.id || null;
-    });
+
+      const sessionUser = data?.session?.user || null;
+      if (!sessionUser) return null;
+      return sessionUser.id;
+    }
+
+    const auth = window.EDUVORA_AUTH || EDUVORA.auth;
+    if (auth && typeof auth.getUser === "function") {
+      try {
+        const result = await auth.getUser();
+        if (!result) return null;
+        if (result.id) return result.id;
+        if (result.user?.id) return result.user.id;
+        if (result.data?.user?.id) return result.data.user.id;
+      } catch (error) {
+        console.warn("[EDUVORA Subscription] User lookup unavailable:", error.message);
+      }
+    }
+
+    return null;
   }
 
   function formatPrice(amount) {
