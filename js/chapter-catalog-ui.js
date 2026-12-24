@@ -58,6 +58,10 @@
     const number=params.get("chapterNumber")||"—";
     const key=storageKey(examId,subject,slug);
     const state=read(key);
+    state.manualPracticeSolved = Number.isFinite(Number(state.manualPracticeSolved)) ? Math.max(0, Number(state.manualPracticeSolved)) : Math.max(0, Number(state.practiceSolved) || 0);
+    state.practiceQuestionIds = Array.isArray(state.practiceQuestionIds) ? state.practiceQuestionIds : [];
+    state.correctPracticeQuestionIds = Array.isArray(state.correctPracticeQuestionIds) ? state.correctPracticeQuestionIds : [];
+    state.pyqQuestionIds = Array.isArray(state.pyqQuestionIds) ? state.pyqQuestionIds : [];
     const title=document.querySelector("[data-learning-chapter-title]");
     if(title)title.textContent=name;
     document.querySelector("[data-learning-chapter-description]")?.replaceChildren(document.createTextNode("Your chapter workspace: track what you study, explore learning resources and monitor practice progress. Actual notes, videos and question banks will be added in the content phase."));
@@ -67,7 +71,7 @@
     const progress=document.querySelector(".learning-progress");
     const resourceTabs=document.querySelector(".learning-tabs");
     if(progress){
-      progress.insertAdjacentHTML("afterend",'<section class="chapter-student-dashboard" data-chapter-student-dashboard><div class="csd-heading"><div><span class="hero-eyebrow">YOUR LEARNING JOURNEY</span><h2>Chapter Activity & Completion</h2><p>Progress is saved in this browser until student-account syncing is connected.</p></div><div class="csd-ring" data-csd-ring><strong data-csd-percent>0%</strong><small>complete</small></div></div><div class="csd-stats"><article><strong data-csd-studied>0/4</strong><span>Learning milestones</span></article><article><strong data-csd-practice>0</strong><span>Practice questions solved</span></article><article><strong data-csd-status>Not started</strong><span>Chapter status</span></article></div><div class="csd-body"><div><h3>What have you studied?</h3><p>Tick a milestone after completing it. The completion percentage updates automatically.</p><div class="csd-checks"><label><input type="checkbox" data-csd-check="notes"> <span><b>Study notes</b><small>Read and understand chapter concepts</small></span></label><label><input type="checkbox" data-csd-check="formulas"> <span><b>Formula revision</b><small>Review important formulas and definitions</small></span></label><label><input type="checkbox" data-csd-check="videos"> <span><b>Video / 3D lessons</b><small>Complete the chapter visual lesson</small></span></label><label><input type="checkbox" data-csd-check="pyq"> <span><b>PYQ revision</b><small>Attempt and review previous-year questions</small></span></label></div></div><div class="csd-practice"><h3>Practice question tracker</h3><p>Record questions you have genuinely solved for this chapter.</p><div class="csd-counter"><button type="button" data-csd-minus aria-label="Decrease solved count">−</button><strong data-csd-practice-value>0</strong><button type="button" data-csd-plus aria-label="Add solved question">+</button></div><small>Counts are manually recorded on this device for now.</small><button type="button" class="btn btn-outline btn-sm" data-csd-reset>Reset chapter progress</button></div></div><div class="csd-topic-placeholder"><b>Topics studied</b><span>Topic-wise content and automatic tracking will be connected when chapter notes and lessons are added.</span></div></section>');
+      progress.insertAdjacentHTML("afterend",'<section class="chapter-student-dashboard" data-chapter-student-dashboard><div class="csd-heading"><div><span class="hero-eyebrow">YOUR LEARNING JOURNEY</span><h2>Chapter Activity & Completion</h2><p>Progress is saved in this browser until student-account syncing is connected.</p></div><div class="csd-ring" data-csd-ring><strong data-csd-percent>0%</strong><small>complete</small></div></div><div class="csd-stats"><article><strong data-csd-studied>0/4</strong><span>Learning milestones</span></article><article><strong data-csd-practice>0</strong><span>Practice questions attempted</span></article><article><strong data-csd-correct>0</strong><span>Correct practice answers</span></article><article><strong data-csd-pyq>0</strong><span>Authentic PYQs attempted</span></article><article><strong data-csd-status>Not started</strong><span>Chapter status</span></article></div><div class="csd-body"><div><h3>What have you studied?</h3><p>Tick a milestone after completing it. The completion percentage updates automatically.</p><div class="csd-checks"><label><input type="checkbox" data-csd-check="notes"> <span><b>Study notes</b><small>Read and understand chapter concepts</small></span></label><label><input type="checkbox" data-csd-check="formulas"> <span><b>Formula revision</b><small>Review important formulas and definitions</small></span></label><label><input type="checkbox" data-csd-check="videos"> <span><b>Video / 3D lessons</b><small>Complete the chapter visual lesson</small></span></label><label><input type="checkbox" data-csd-check="pyq"> <span><b>PYQ revision</b><small>Attempt and review previous-year questions</small></span></label></div></div><div class="csd-practice"><h3>Practice question tracker</h3><p>Record questions you have genuinely solved for this chapter.</p><div class="csd-counter"><button type="button" data-csd-minus aria-label="Decrease solved count">−</button><strong data-csd-practice-value>0</strong><button type="button" data-csd-plus aria-label="Add solved question">+</button></div><small>Counts are manually recorded on this device for now.</small><button type="button" class="btn btn-outline btn-sm" data-csd-reset>Reset chapter progress</button></div></div><div class="csd-topic-placeholder"><b>Topics studied</b><span>Topic-wise content and automatic tracking will be connected when chapter notes and lessons are added.</span></div></section>');
     }
     if(resourceTabs)resourceTabs.insertAdjacentHTML("beforebegin",'<div class="csd-content-notice"><b>Learning content setup phase</b><span>Chapter names and progress tracking are available now. Verified notes, formulas, chapter-specific 3D videos and practice sets will be added in the next content phase.</span></div>');
     const update=()=>{
@@ -80,8 +84,11 @@
       if(track)track.setAttribute("aria-valuenow",String(pct));
       document.querySelector("[data-csd-percent]")?.replaceChildren(document.createTextNode(pct+"%"));
       document.querySelector("[data-csd-studied]")?.replaceChildren(document.createTextNode(done+"/4"));
-      document.querySelector("[data-csd-practice]")?.replaceChildren(document.createTextNode(String(state.practiceSolved||0)));
-      document.querySelector("[data-csd-practice-value]")?.replaceChildren(document.createTextNode(String(state.practiceSolved||0)));
+      state.practiceSolved = state.manualPracticeSolved + state.practiceQuestionIds.length;
+      document.querySelector("[data-csd-practice]")?.replaceChildren(document.createTextNode(String(state.practiceSolved)));
+      document.querySelector("[data-csd-practice-value]")?.replaceChildren(document.createTextNode(String(state.practiceSolved)));
+      document.querySelector("[data-csd-correct]")?.replaceChildren(document.createTextNode(String(state.correctPracticeQuestionIds.length)));
+      document.querySelector("[data-csd-pyq]")?.replaceChildren(document.createTextNode(String(state.pyqQuestionIds.length)));
       document.querySelector("[data-csd-status]")?.replaceChildren(document.createTextNode(state.chapterComplete?"Completed":done?"In progress":"Not started"));
       const ring=document.querySelector("[data-csd-ring]");if(ring)ring.style.setProperty("--csd-progress",pct+"%");
       document.querySelectorAll("[data-csd-check]").forEach(input=>input.checked=!!state[input.dataset.csdCheck]);
@@ -90,9 +97,27 @@
       write(key,state);
     };
     document.addEventListener("change",e=>{if(e.target.matches("[data-csd-check]")){state[e.target.dataset.csdCheck]=e.target.checked;update();}});
+    document.addEventListener("eduvora:learning:resourcecompleted", e => {
+      const type = e.detail?.resourceType;
+      const milestone = type === "note" ? "notes" : type === "formula" ? "formulas" : type === "video" ? "videos" : null;
+      if (milestone) { state[milestone] = true; update(); }
+    });
+    document.addEventListener("eduvora:learning:questionanswered", e => {
+      const detail = e.detail || {};
+      const id = String(detail.questionId || "");
+      if (!id) return;
+      if (detail.questionType === "pyq") {
+        if (!state.pyqQuestionIds.includes(id)) state.pyqQuestionIds.push(id);
+        state.pyq = true;
+      } else if (detail.questionType === "practice") {
+        if (!state.practiceQuestionIds.includes(id)) state.practiceQuestionIds.push(id);
+        if (detail.isCorrect && !state.correctPracticeQuestionIds.includes(id)) state.correctPracticeQuestionIds.push(id);
+      }
+      update();
+    });
     document.addEventListener("click",e=>{
-      if(e.target.closest("[data-csd-plus]")){state.practiceSolved=Math.max(0,(state.practiceSolved||0)+1);update();}
-      if(e.target.closest("[data-csd-minus]")){state.practiceSolved=Math.max(0,(state.practiceSolved||0)-1);update();}
+      if(e.target.closest("[data-csd-plus]")){state.manualPracticeSolved=Math.max(0,(state.manualPracticeSolved||0)+1);update();}
+      if(e.target.closest("[data-csd-minus]")){state.manualPracticeSolved=Math.max(0,(state.manualPracticeSolved||0)-1);update();}
       if(e.target.closest("[data-csd-reset]")&&confirm("Reset this chapter's progress on this device?")){Object.keys(state).forEach(k=>delete state[k]);update();}
       if(e.target.closest("[data-learning-mark-complete]")){state.chapterComplete=!state.chapterComplete;update();}
     });
