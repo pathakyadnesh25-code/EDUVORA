@@ -85,7 +85,18 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   else if (/atom|atomic|electron|periodic|chemical bonding/.test(context)) kind = "atom";
   else if (/work.*energy|energy.*power|kinetic|potential energy/.test(context)) kind = "energy";
   else if (/motion|kinematic|projectile|straight line|plane/.test(context)) kind = "motion";
-  if (!kind) kind = "generic";
+  if (!kind) {
+    // Do not let the shared fallback claim the viewer while chapter metadata
+    // is still loading. Dedicated chapter modules (including Chapter 05)
+    // must get a chance to initialize after Supabase fills the chapter title.
+    const hasResolvedChapter = Boolean(
+      params.get("chapterName") ||
+      params.get("catalogChapter") ||
+      (chapterTitle && !/^chapter learning$/i.test(chapterTitle))
+    );
+    if (!hasResolvedChapter) return;
+    kind = "generic";
+  }
 
   const lesson = lessons[kind] || {
     title: "Your chapter-specific 3D lesson is being prepared",
