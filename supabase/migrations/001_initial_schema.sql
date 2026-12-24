@@ -7,7 +7,7 @@ begin;
 -- being upgraded below (including chapters.exam_id). Remove policies from the
 -- tables managed by this migration first; the intended policies are recreated
 -- in section 8. This also prevents stale permissive policies surviving upgrades.
-do $
+do $$
 declare
   t text;
   p record;
@@ -28,7 +28,7 @@ begin
       execute format('drop policy if exists %I on public.%I', p.policyname, t);
     end loop;
   end loop;
-end $;
+end $$;
 
 
 create extension if not exists pgcrypto;
