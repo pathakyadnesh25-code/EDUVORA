@@ -250,7 +250,27 @@
     setMessage("");
 
     try {
-      const user = await resolveCurrentUser();
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const sessionUser = sessionData?.session?.user || null;
+
+      if (!sessionUser) {
+        state.user = null;
+        state.profile = null;
+        state.statistics = {
+          totalStudySeconds: 0,
+          completedTopics: 0,
+          studySessions: 0
+        };
+        setMessage("Sign in to view and manage your profile.", "info");
+        return null;
+      }
+
+      state.user = sessionUser;
+      const user = sessionUser;
 
       const { data, error } = await supabase
         .from(CONFIG.profileTable)
@@ -924,8 +944,12 @@
 
   async function refresh() {
     const profile = await loadProfile();
-    await loadStatistics();
 
+    // A logged-out visitor has no cloud profile or private statistics.
+    // Keep the public site usable without generating auth errors.
+    if (!profile || !state.user) return null;
+
+    await loadStatistics();
     return profile;
   }
 
