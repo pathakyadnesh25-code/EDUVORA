@@ -155,12 +155,24 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     simulationBall=ball(.17,0xffc16d,-2.8,-.78,.35);
     simulationBall.userData.targetX=0;
     movers.push(time=>{
+      const type=lessons[index][5];
       const duration=Math.max(.8,values.t);
       const phase=(time%duration)/duration;
-      const displacement=values.u*values.t*phase+.5*values.a*Math.pow(values.t*phase,2);
-      const target=Math.max(-2.8,Math.min(2.8,displacement/Math.max(1,Math.abs(values.u*values.t+.5*values.a*values.t*values.t))*2.8));
-      simulationBall.position.x+= (target-simulationBall.position.x)*.12;
-      simulationBall.position.y=-.78+.08*Math.sin(time*3);
+      const elapsed=values.t*phase;
+      if(type==="gravity"||type==="throw"){
+        const initial=type==="gravity"?0:values.u;
+        const height=initial*elapsed-.5*values.g*elapsed*elapsed;
+        const maxHeight=Math.max(1,Math.abs(initial*values.t)+.5*values.g*values.t*values.t);
+        const targetY=type==="gravity"?1.55-2.65*phase*phase:-1.15+Math.max(-.2,Math.min(3, height/maxHeight*2.7));
+        simulationBall.position.y+=(targetY-simulationBall.position.y)*.12;
+        simulationBall.position.x=-2.45;
+      }else{
+        const displacement=values.u*elapsed+.5*values.a*elapsed*elapsed;
+        const total=values.u*values.t+.5*values.a*values.t*values.t;
+        const target=Math.max(-2.8,Math.min(2.8,displacement/Math.max(1,Math.abs(total))*2.8));
+        simulationBall.position.x+=(target-simulationBall.position.x)*.12;
+        simulationBall.position.y=-.78+.08*Math.sin(time*3);
+      }
     });
   }
   const themeStyle=document.createElement("style");
