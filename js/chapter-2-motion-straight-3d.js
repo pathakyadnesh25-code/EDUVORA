@@ -120,6 +120,69 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     '</div><p class="ev3d-lab-note">The displayed calculation and animated particle update when you move a slider.</p>';
   $(".ev3d-side").appendChild(lab);
   let simulationBall=null;
+  function buildLive(type){
+    clear();axis();
+    const {u,a,t,g,v2,d}=values;
+    const T=Math.max(.25,t), v=u+a*T, s=u*T+.5*a*T*T;
+    const sx=n=>Math.max(-3,Math.min(3,n/Math.max(1,Math.abs(n))*2.7));
+    if(type==="reference"){
+      const train=box(1.8,.58,.65,0x278ca8,-1,-.48,.1), rider=ball(.16,0xffc36d,-1,.05,.35), observer=ball(.2,0x6de8ef,2.2,-1.05,.1);
+      movers.push(time=>{train.position.x=-1+Math.sin(time*.5)*.8;rider.position.x=train.position.x;});
+      line([[-3,-1.35,0],[3,-1.35,0]],0x55ddeb,.6);label("TRAIN FRAME  ≠  PLATFORM FRAME",0,1.55);
+    }else if(type==="position"||type==="vector"){
+      line([[0,-1.35,0],[0,1.35,0]],0xffc36d,.8);const p=ball(.2,0xffc36d,sx(u),-.9,.2);
+      line([[0,-.55,0],[sx(u),-.55,0]],0x55e2ee,.95);label("x = "+u+" m  ·  signed coordinate",0,1.55);
+      movers.push(time=>{p.position.y=-.9+.12*Math.sin(time*2);});
+    }else if(type==="path"||type==="distance"||type==="displacement"){
+      const turn=sx(u*T*.55), end=sx(s);
+      tube([[-2.8,-1.05,0],[turn,-.1,0],[end,-1.05,0]],.045,type==="distance"?0xffc36d:0x55e2ee);
+      const p=ball(.19,0xffc36d,-2.8,-1.05,.2);movers.push(time=>{const q=(time%4)/4;p.position.x=q<.5?-2.8+(turn+2.8)*q*2:turn+(end-turn)*(q-.5)*2;p.position.y=q<.5?-1.05+1.9*q*2:-.1-1.9*(q-.5)*2;});
+      label(type==="distance"?"TOTAL PATH LENGTH":"NET DISPLACEMENT",0,1.55);
+    }else if(type==="speed"||type==="average"||type==="velocity"){
+      const p=ball(.22,0xffc36d,-2.8,-.8,.2);line([[-2.8,-.8,0],[2.8,-.8,0]],0x55e2ee,.7);
+      movers.push(time=>{p.position.x=-2.8+((time*(Math.abs(u)/8+.15))%1)*5.6;});
+      label(type==="average"?"EQUAL DISTANCE / EQUAL TIME":"RATE OF POSITION CHANGE",0,1.55);
+    }else if(type==="relative"){
+      const p=ball(.2,0xffc36d,-2,-.8,.2),q=ball(.2,0x55e2ee,1,-.8,.2);
+      movers.push(time=>{const k=(time%4)/4;p.position.x=-2+Math.sign(u)*k*2;q.position.x=1+Math.sign(v2)*k*2;});
+      line([[-3,-1.35,0],[3,-1.35,0]],0x7b8eae,.5);label("vAB = vA − vB",0,1.55);
+    }else if(type==="gravity"||type==="throw"){
+      box(6,.12,.5,0x496b83,0,-1.55,0);
+      const initial=type==="gravity"?0:u, maxH=Math.max(1,Math.abs(initial*T-.5*g*T*T));
+      const curve=[];for(let i=0;i<=60;i++){const q=i/60, h=initial*T*q-.5*g*T*T*q*q;curve.push([-1.7,h/maxH*2.7-.9,0]);}
+      tube(curve,.045,0x55e2ee);const p=ball(.22,0xffc36d,-1.7,-.9,.2);
+      movers.push(time=>{const q=(time%4)/4,h=initial*T*q-.5*g*T*T*q*q;p.position.y=h/maxH*2.7-.9;});
+      label(type==="gravity"?"FREE FALL · a = g":"VERTICAL THROW · a = −g",0,1.55);
+    }else if(type==="graphxt"||type==="graphvt"||type==="graphat"){
+      line([[-2.8,-1.35,0],[-2.8,1.8,0]],0x9cb3c9,.8);line([[-3,-1.35,0],[3,-1.35,0]],0x9cb3c9,.8);
+      if(type==="graphxt"){const pts=[];for(let i=0;i<=40;i++){const q=i/40;pts.push([-2.7+5.4*q,-.9+Math.max(-1.5,Math.min(2,sx(u*T*q+.5*a*T*T*q*q)))*.65,0]);}tube(pts,.04,0x55e2ee);label("x–t · slope = velocity",0,1.55);}
+      if(type==="graphvt"){const y0=-.8+u/20, y1=-.8+v/20;line([[-2.7,y0,0],[2.7,y1,0]],0xffc36d,1);label("v–t · slope = a · area = Δx",0,1.55);}
+      if(type==="graphat"){const y=-.7+a/12;line([[-2.7,y,0],[2.7,y,0]],0x55e2ee,1);label("a–t · signed area = Δv",0,1.55);}
+    }else if(type==="stopping"){
+      const r=Math.max(.1,Math.abs(a)), stop=u*u/(2*r), p=ball(.23,0xffc36d,-2.8,-.8,.2);
+      line([[-2.8,-.8,0],[sx(stop),-.8,0]],0xffc36d,.9);
+      movers.push(time=>{const q=(time%4)/4;p.position.x=-2.8+(sx(stop)+2.8)*(1-Math.pow(1-q,2));});
+      label("BRAKING DISTANCE = u² / 2r",0,1.55);
+    }else if(type==="stages"){
+      const p=ball(.2,0xffc36d,-2.8,-.8,.2);line([[-2.8,-.8,0],[0,-.8,0],[2.8,-.8,0]],0x55e2ee,.8);
+      movers.push(time=>{const q=(time%4)/4;p.position.x=q<.5?-2.8+q*2*2.8:q*2*2.8;});
+      label("STAGE 1  →  STAGE 2",0,1.55);
+    }else if(type==="nth"){
+      for(let n=1;n<=6;n++){const h=Math.max(.15,Math.abs(u+.5*a*(2*n-1))*.08);box(.48,h,.35,n%2?0x55e2ee:0xffc36d,-2.5+(n-1),-1.3+h/2,.1);}
+      label("sₙ = u + ½a(2n − 1)",0,1.55);
+    }else if(type==="calculus"||type==="turning"){
+      const pts=[];for(let i=0;i<=60;i++){const q=i/60;pts.push([-2.8+5.6*q,-.8+Math.sin(q*Math.PI*2)*Math.min(1.1,Math.abs(a)*.1),0]);}
+      tube(pts,.045,0x55e2ee);const p=ball(.2,0xffc36d,-2.8,-.8,.2);
+      movers.push(time=>{const q=(time%5)/5;p.position.set(-2.8+5.6*q,-.8+Math.sin(q*Math.PI*2)*Math.min(1.1,Math.abs(a)*.1),.2);});
+      label(type==="turning"?"v = 0 · CHECK SIGN CHANGE":"v = dx/dt · a = dv/dt",0,1.55);
+    }else if(type==="acceleration"||type==="equations"){
+      const p=ball(.22,0xffc36d,sx(u),-.8,.2);line([[sx(u),-.25,0],[sx(v),-.25,0]],0x55e2ee,.9);
+      movers.push(time=>{p.position.x=sx(u+a*((time%T)));});
+      label("v = u + at  ·  Δx = ut + ½at²",0,1.55);
+    }else{
+      const p=ball(.25,0xffc36d,-2.8,-.8,.2);movers.push(time=>{p.position.x=-2.8+((time*.35)%1)*5.6;});label("MOTION MODEL · "+type.toUpperCase(),0,1.55);
+    }
+  }
   function resultFor(type){
     const {u,a,t,g,v2,d}=values;
     const v=u+a*t, s=u*t+.5*a*t*t, fallV=g*t, fallH=.5*g*t*t;
@@ -148,7 +211,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   lab.querySelectorAll("[data-param]").forEach(input=>input.addEventListener("input",()=>{
     values[input.dataset.param]=Number(input.value);
     updateLab(lessons[index][5]);
-    if(simulationBall){const s=values.u*values.t+.5*values.a*values.t*values.t;simulationBall.userData.targetX=Math.max(-2.8,Math.min(2.8,s/Math.max(1,Math.abs(s))*Math.min(2.8,Math.abs(s)/12*2.8)));}
+    buildLive(lessons[index][5]);
   }));
   function addLiveParticle(){
     const track=line([[-3,-.78,.3],[3,-.78,.3]],0x42dff4,.45);
@@ -186,7 +249,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function resize(){const w=canvasHost.clientWidth||640,h=canvasHost.clientHeight||380;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
   const ro=new ResizeObserver(resize);
   const title=$("[data-ev3d-title]"), explanation=$("[data-ev3d-explanation]"), keypoint=$("[data-ev3d-keypoint]"), count=$("[data-ev3d-count]"), progress=$("[data-ev3d-progress]");
-  function update(){const s=lessons[index];$("[data-ev3d-main-title]").textContent="Motion in a Straight Line · 3D Masterclass";title.textContent=s[1];explanation.textContent=language==="en"?s[2]:s[3];keypoint.textContent=s[4];count.textContent=s[0]+" · LESSON "+(index+1)+" / "+lessons.length;progress.style.width=((index+1)/lessons.length*100)+"%";$("[data-ev3d-prev]").disabled=index===0;$("[data-ev3d-next]").disabled=index===lessons.length-1;build(s[5]);addLiveParticle();updateLab(s[5]);}
+  function update(){const s=lessons[index];$("[data-ev3d-main-title]").textContent="Motion in a Straight Line · 3D Masterclass";title.textContent=s[1];explanation.textContent=language==="en"?s[2]:s[3];keypoint.textContent=s[4];count.textContent=s[0]+" · LESSON "+(index+1)+" / "+lessons.length;progress.style.width=((index+1)/lessons.length*100)+"%";$("[data-ev3d-prev]").disabled=index===0;$("[data-ev3d-next]").disabled=index===lessons.length-1;buildLive(s[5]);updateLab(s[5]);}
   function speak(){if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const s=lessons[index];const u=new SpeechSynthesisUtterance(language==="en"?s[2]:s[3]);u.lang=language==="en"?"en-IN":"hi-IN";window.speechSynthesis.speak(u);}
   const controls=[["[data-ev3d-prev]",()=>{index=Math.max(0,index-1);update();}],["[data-ev3d-next]",()=>{index=Math.min(lessons.length-1,index+1);update();}],["[data-ev3d-play]",e=>{playing=!playing;e.currentTarget.textContent=playing?"Pause animation":"Play animation";}],["[data-ev3d-reset]",()=>{rotX=0;rotY=0;root.rotation.set(0,0,0);frame=0;}],["[data-ev3d-lang]",e=>{language=language==="en"?"hi":"en";e.currentTarget.textContent=language==="en"?"हिन्दी":"English";update();}]];
   controls.forEach(([sel,fn])=>$(sel)?.addEventListener("click",e=>fn(e)));
