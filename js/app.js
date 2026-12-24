@@ -70,12 +70,28 @@
   }
 
   function getExamList() {
-    return Array.isArray(CONFIG.exams) ? CONFIG.exams : [];
+    if (Array.isArray(CONFIG.examinations)) {
+      return CONFIG.examinations;
+    }
+
+    if (Array.isArray(CONFIG.exams)) {
+      return CONFIG.exams;
+    }
+
+    return [];
   }
 
   function getExam(examId) {
-    if (typeof CONFIG.getExam === "function") {
-      return CONFIG.getExam(examId);
+    const helper =
+      EDUVORA.helpers &&
+      typeof EDUVORA.helpers.getExam === "function"
+        ? EDUVORA.helpers.getExam
+        : typeof CONFIG.getExam === "function"
+          ? CONFIG.getExam
+          : null;
+
+    if (helper) {
+      return helper.call(EDUVORA.helpers || CONFIG, examId);
     }
 
     return getExamList().find(exam => exam.id === examId) || null;
