@@ -6,6 +6,19 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const host = document.querySelector("[data-ev3d-studio]");
   if (!host || host.dataset.initialized === "true" || host.dataset.initialized === "chapter5") return;
 
+  const chapterMatches = () => {
+    const p = new URLSearchParams(location.search);
+    const title = document.querySelector("[data-learning-chapter-title]")?.textContent || "";
+    const subject = p.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || p.get("subject") || "";
+    const slug = p.get("catalogChapter") || "";
+    const context = [p.get("chapterName"), slug, title].join(" ").toLowerCase();
+    return (p.get("chapterNumber") === "5" && /physics/i.test(subject)) ||
+      /work.*energy.*power|work.*energy|energy.*power/i.test(context) ||
+      /work[-_]?energy|energy[-_]?power/i.test(slug);
+  };
+
+  const initializeChapter5 = () => {
+    if (host.dataset.initialized === "true" || host.dataset.initialized === "chapter5") return;
   const params = new URLSearchParams(location.search);
   const chapterName = [params.get("chapterName"), params.get("catalogChapter"),
     document.querySelector("[data-learning-chapter-title]")?.textContent || ""].join(" ").toLowerCase();
@@ -534,4 +547,35 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       else object.material?.dispose();
     });
   },{once:true});
+
+  };
+
+  if (chapterMatches()) {
+    initializeChapter5();
+  } else {
+    // Chapter metadata may arrive asynchronously from Supabase. Wait for the
+    // learning page to publish its real title instead of leaving the viewer
+    // permanently stuck on its static "Loading lesson…" placeholder.
+    const watchRoot = document.querySelector(".chapter-hero") || document.body;
+    const observer = new MutationObserver(() => {
+      if (chapterMatches()) {
+        observer.disconnect();
+        initializeChapter5();
+      }
+    });
+    observer.observe(watchRoot, { childList: true, subtree: true, characterData: true });
+    window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
+
+    window.setTimeout(() => {
+      observer.disconnect();
+      if (host.dataset.initialized !== "chapter5" && !host.querySelector("canvas")) {
+        const title = host.querySelector("[data-ev3d-title]");
+        const explanation = host.querySelector("[data-ev3d-explanation]");
+        if (title && title.textContent.includes("Loading lesson")) {
+          title.textContent = "3D lesson is waiting for chapter details";
+          if (explanation) explanation.textContent = "The chapter information has not loaded yet. Refresh the page after the chapter title appears.";
+        }
+      }
+    }, 20000);
+  }
 })();
