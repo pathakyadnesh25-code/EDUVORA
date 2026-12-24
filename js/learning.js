@@ -915,6 +915,46 @@
        RESOURCE COMPLETION
     ----------------------------------------------------- */
 
+    async markChapterComplete() {
+      if (!this.state.chapterId) {
+        this.notify("Open a chapter before marking it complete.", "warning");
+        return false;
+      }
+
+      const tracker = window.EDUVORA_TRACKER || EDUVORA.tracker;
+      if (!tracker || typeof tracker.markTopicComplete !== "function") {
+        this.notify("Chapter progress tracking is not available. Refresh the page and try again.", "error");
+        return false;
+      }
+
+      const result = await tracker.markTopicComplete({
+        chapterId: this.state.chapterId,
+        progress: 100,
+        completed: true
+      });
+
+      if (!result || result.success !== true) {
+        this.notify(result?.message || "Chapter completion could not be saved.", "error");
+        return false;
+      }
+
+      this.setText("[data-learning-progress-percentage], [data-chapter-progress-percentage]", "100%");
+      document.querySelectorAll("[data-learning-progress-bar], [data-chapter-progress]").forEach(element => {
+        element.style.width = "100%";
+        element.setAttribute("aria-valuenow", "100");
+      });
+
+      const button = document.querySelector("[data-learning-mark-complete]");
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Chapter Completed";
+        button.classList.add("is-completed");
+      }
+
+      this.notify("Chapter completion saved to your learning progress.", "success");
+      return true;
+    },
+
     async markResourceComplete(type, resourceId) {
       if (!["note", "formula", "video"].includes(type) || !resourceId || !this.state.chapterId) return false;
       const client = this.getClient();
@@ -954,7 +994,6 @@
         resourceType: type,
         resourceId
       });
-      this.updateProgress();
       return true;
     },
 
@@ -1013,6 +1052,13 @@
         if (tab) {
           event.preventDefault();
           this.activateTab(tab.dataset.learningTab);
+          return;
+        }
+
+        const chapterCompleteButton = event.target.closest("[data-learning-mark-complete]");
+        if (chapterCompleteButton) {
+          event.preventDefault();
+          this.markChapterComplete();
           return;
         }
 
