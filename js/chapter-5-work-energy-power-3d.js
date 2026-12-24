@@ -228,9 +228,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const barH=Math.max(.06,Math.min(3.7,K/100));
     box(.42,barH,.42,green,[3,-.42+barH/2,0]);
     line([[2.35,-.42,0],[3.7,-.42,0]],0x65e0b7,.8);
-    setCalculation("K = ½mv²",
-      "K = ½ × "+v.mass.toFixed(1)+" × "+speed.toFixed(1)+"²",
-      "K = "+K.toFixed(2)+" J","Kinetic energy · moving cart");
+    setCalculation("Wₙₑₜ = ΔK = ½m(v² − u²)",
+      "From rest: ΔK = ½ × "+v.mass.toFixed(1)+" × ("+speed.toFixed(1)+"² − 0²)",
+      "Wₙₑₜ = ΔK = "+K.toFixed(2)+" J","Work–energy theorem · moving cart");
     return {formula:"K = ½mv²",result:K,cart};
   }
 
