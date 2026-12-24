@@ -41,8 +41,8 @@
 
   const CONFIG = {
     tables: {
-      sessions: "student_study_sessions",
-      topics: "student_topic_performance",
+      sessions: "study_sessions",
+      topics: "student_chapter_progress",
       attempts: "test_attempts",
       answers: "test_attempt_answers",
       tests: "mock_tests",
@@ -282,7 +282,7 @@
     const { data, error } = await supabase
       .from(CONFIG.tables.sessions)
       .select(
-        "id,student_id,started_at,ended_at,duration_seconds,duration_minutes,created_at"
+        "id,student_id,chapter_id,started_at,ended_at,duration_seconds,activity_type,created_at"
       )
       .eq("student_id", userId)
       .gte(
@@ -417,30 +417,16 @@
       totalTopics++;
 
       const isCompleted =
-        topic.is_completed === true ||
-        topic.completed === true;
+        topic.status === "completed" ||
+        number(topic.completion_percent) >= 100;
 
       if (isCompleted) {
         completedTopics++;
       }
 
-      const correct = number(
-        topic.correct_answers ??
-        topic.correct_count ??
-        0
-      );
-
-      const incorrect = number(
-        topic.incorrect_answers ??
-        topic.incorrect_count ??
-        0
-      );
-
-      const attempted = number(
-        topic.questions_attempted ??
-        topic.attempted_count ??
-        (correct + incorrect)
-      );
+      const correct = number(topic.correct_count ?? 0);
+      const incorrect = number(topic.incorrect_count ?? 0);
+      const attempted = number(topic.attempts_count ?? (correct + incorrect));
 
       totalCorrect += correct;
       totalIncorrect += incorrect;
@@ -449,7 +435,7 @@
       const subjectName =
         topic.subject_name ||
         topic.subject ||
-        "Other";
+        "Chapter progress";
 
       if (!subjectMap[subjectName]) {
         subjectMap[subjectName] = {
@@ -481,7 +467,7 @@
       ) {
         weakTopics.push({
           topicId: topic.topic_id || topic.id,
-          topic: topic.topic_name || topic.topic || "Topic",
+          topic: topic.chapter_name || topic.topic_name || "Chapter",
           subject: subjectName,
           accuracy,
           attempted
@@ -528,7 +514,7 @@
 
   function calculateTestAnalytics(attempts) {
     const validAttempts = attempts.filter((attempt) =>
-      ["graded", "completed"].includes(
+      ["graded", "completed", "submitted", "auto_submitted"].includes(
         String(attempt.status || "").toLowerCase()
       )
     );
@@ -543,7 +529,7 @@
     let totalUnanswered = 0;
 
     const history = validAttempts.map((attempt) => {
-      const score = number(attempt.score);
+      const score = number(attempt.marks_obtained ?? attempt.score);
       const maxScore = number(
         attempt.total_marks ??
         attempt.max_score ??
