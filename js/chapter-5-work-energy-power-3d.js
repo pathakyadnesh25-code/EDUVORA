@@ -382,7 +382,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       angle:+$("[data-wep-angle]").value
     };
     current=v;
-    $("[data-wep-force-out]").textContent=v.force.toFixed(1)+(activeTopic==="spring"?" N/m":activeTopic==="inelastic"? " e": " N");
+    $("[data-wep-force-out]").textContent=(activeTopic==="collision"?"e = 1.00":v.force.toFixed(1)+(activeTopic==="spring"?" N/m":activeTopic==="inelastic"? " e": " N"));
     $("[data-wep-mass-out]").textContent=v.mass.toFixed(1)+" kg";
     $("[data-wep-distance-out]").textContent=v.distance.toFixed(1)+" "+(activeTopic==="kinetic"||activeTopic==="power"||activeTopic==="collision"?"m/s":activeTopic==="potential"||activeTopic==="conservation"?"m":"m");
     $("[data-wep-angle-out]").textContent=v.angle+"°";
@@ -413,11 +413,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       conservation:["Reference force","Object mass","Initial height","Angle"],
       spring:["Spring constant control","Attached mass","Extension","Angle"],
       power:["Driving force","System mass","Velocity","Angle"],
-      collision:["Initial speed reference","First mass","Initial speed","Angle"],
+      collision:["Restitution coefficient (elastic)","First mass","Initial speed","Angle"],
       inelastic:["Coefficient of restitution","First mass","Initial speed","Angle"]
     }[activeTopic];
     const inputs=controls.querySelectorAll(".ev3d-wep-slider label");
-    inputs.forEach((label,i)=>{label.childNodes[0].textContent=labels[i]+" ";});
+    inputs.forEach((label,i)=>{label.childNodes[0].textContent=labels[i]+" ";});\n    $("[data-wep-force]").disabled=activeTopic==="collision";
   }
 
   $("[data-wep-topic]").addEventListener("change",event=>{
