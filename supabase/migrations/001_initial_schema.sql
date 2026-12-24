@@ -36,7 +36,7 @@ alter table public.subjects add column if not exists is_published boolean not nu
 -- Older EDUVORA setups may have used UUID exam identifiers in subjects.
 -- The current examination catalogue uses stable text slugs, so safely
 -- convert the legacy column while preserving its existing values.
-do $
+do $$
 declare fk record;
 begin
   for fk in
