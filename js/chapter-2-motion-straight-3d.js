@@ -10,7 +10,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   if (!host || host.dataset.initialized === "true") return;
   const params = new URLSearchParams(location.search);
   const context = [params.get("chapterName"), params.get("catalogChapter"), document.querySelector("[data-learning-chapter-title]")?.textContent].filter(Boolean).join(" ").toLowerCase();
-  if (!/motion[-\\s]+in[-\\s]+a[-\\s]+straight[-\\s]+line|straight[-\\s]+line/.test(context)) return;
+  if (!/motion[-\s]+in[-\s]+a[-\s]+straight[-\s]+line|straight[-\s]+line/.test(context)) return;
   host.dataset.initialized = "true";
   const $ = s => host.querySelector(s);
   const canvasHost = $("[data-ev3d-canvas]");
