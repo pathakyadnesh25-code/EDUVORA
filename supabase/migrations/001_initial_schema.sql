@@ -3,6 +3,34 @@
 -- This migration is safe to re-run. It does not create or expose a service-role key.
 begin;
 
+-- Existing installations may contain legacy RLS policies that depend on columns
+-- being upgraded below (including chapters.exam_id). Remove policies from the
+-- tables managed by this migration first; the intended policies are recreated
+-- in section 8. This also prevents stale permissive policies surviving upgrades.
+do $
+declare
+  t text;
+  p record;
+begin
+  foreach t in array array[
+    'examinations','subjects','chapters','chapter_learning_notes',
+    'chapter_learning_formulas','chapter_learning_videos',
+    'practice_questions','pyq_questions','mock_tests','mock_test_questions',
+    'profiles','student_study_sessions','student_topic_performance',
+    'student_study_plans','test_attempts','test_attempt_answers',
+    'subscriptions','payment_transactions'
+  ] loop
+    for p in
+      select policyname
+      from pg_policies
+      where schemaname = 'public' and tablename = t
+    loop
+      execute format('drop policy if exists %I on public.%I', p.policyname, t);
+    end loop;
+  end loop;
+end $;
+
+
 create extension if not exists pgcrypto;
 
 -- 1. Public academic catalogue
@@ -32,33 +60,6 @@ create table if not exists public.subjects (
 
 -- Upgrade an existing subjects table created by an earlier setup.
 alter table public.subjects add column if not exists is_published boolean not null default false;
-
--- Existing installations may contain legacy RLS policies that depend on columns
--- being upgraded below (including chapters.exam_id). Remove policies from the
--- tables managed by this migration first; the intended policies are recreated
--- in section 8. This also prevents stale permissive policies surviving upgrades.
-do $$
-declare
-  t text;
-  p record;
-begin
-  foreach t in array array[
-    'examinations','subjects','chapters','chapter_learning_notes',
-    'chapter_learning_formulas','chapter_learning_videos',
-    'practice_questions','pyq_questions','mock_tests','mock_test_questions',
-    'profiles','student_study_sessions','student_topic_performance',
-    'student_study_plans','test_attempts','test_attempt_answers',
-    'subscriptions','payment_transactions'
-  ] loop
-    for p in
-      select policyname
-      from pg_policies
-      where schemaname = 'public' and tablename = t
-    loop
-      execute format('drop policy if exists %I on public.%I', p.policyname, t);
-    end loop;
-  end loop;
-end $$;
 
 -- Older EDUVORA setups may have used UUID exam identifiers in subjects.
 -- The current examination catalogue uses stable text slugs, so safely
