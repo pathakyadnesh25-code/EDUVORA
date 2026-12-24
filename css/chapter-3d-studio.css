@@ -96,3 +96,95 @@
 .ev3d-laws-equation span{font-size:.69rem;line-height:1.5;color:#c4d8e5}
 .ev3d-laws-equation strong{font-size:.74rem;line-height:1.5;color:#9df0d1}
 @media(max-width:760px){.ev3d-studio.ev3d-laws-theme .ev3d-viewport{min-height:400px}}
+
+
+/* Chapter 04 — polished force-lab controls and model viewport */
+.ev3d-studio.ev3d-laws-theme .ev3d-viewport{
+  min-height:460px;
+  background:
+    radial-gradient(ellipse at 52% 38%,rgba(44,116,133,.34),transparent 48%),
+    radial-gradient(ellipse at 50% 58%,#1a3448 0%,#102438 48%,#081525 100%);
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-viewport canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:460px;
+  filter:saturate(1.12) contrast(1.04);
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-lab{
+  gap:11px;
+  padding:15px;
+  border-color:rgba(255,196,119,.34);
+  background:
+    radial-gradient(ellipse at 0 0,rgba(255,190,105,.11),transparent 55%),
+    linear-gradient(145deg,rgba(42,37,58,.9),rgba(7,35,48,.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 28px rgba(0,0,0,.16);
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-lab>strong{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:.72rem;
+  letter-spacing:.14em;
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-lab>strong:before{
+  content:"";
+  width:8px;height:8px;border-radius:50%;
+  background:#63e6c0;
+  box-shadow:0 0 12px rgba(99,230,192,.85);
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-lab label{
+  gap:6px 10px;
+  font-size:.7rem;
+  color:#e7f2f7;
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-lab output{
+  color:#ffe0a8;
+  font-variant-numeric:tabular-nums;
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-lab input[type=range]{
+  height:5px;
+  accent-color:#ffc477;
+  cursor:ew-resize;
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-lab select{
+  min-height:38px;
+  outline:none;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-lab select:focus-visible,
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-lab input:focus-visible{
+  outline:2px solid #8beef0;
+  outline-offset:3px;
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-equation{
+  gap:7px;
+  padding:13px;
+  background:linear-gradient(135deg,rgba(3,17,30,.92),rgba(12,31,43,.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-equation b{
+  font-size:1rem;
+  letter-spacing:.01em;
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-laws-equation strong{
+  color:#9cf4d8;
+  font-size:.8rem;
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-btn.primary{
+  background:linear-gradient(110deg,#ffc477,#55d8d9);
+  color:#14202b;
+  font-weight:800;
+  box-shadow:0 7px 20px rgba(74,202,203,.15);
+}
+.ev3d-studio.ev3d-laws-theme .ev3d-btn:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+@media(max-width:760px){
+  .ev3d-studio.ev3d-laws-theme .ev3d-viewport,
+  .ev3d-studio.ev3d-laws-theme .ev3d-viewport canvas{min-height:370px}
+  .ev3d-studio.ev3d-laws-theme .ev3d-side{padding:14px}
+  .ev3d-studio.ev3d-laws-theme .ev3d-laws-lab{padding:12px}
+}
