@@ -33,6 +33,26 @@ create table if not exists public.subjects (
 -- Upgrade an existing subjects table created by an earlier setup.
 alter table public.subjects add column if not exists is_published boolean not null default false;
 
+-- Older EDUVORA setups may have used UUID exam identifiers in subjects.
+-- The current examination catalogue uses stable text slugs, so safely
+-- convert the legacy column while preserving its existing values.
+do $
+declare fk record;
+begin
+  for fk in
+    select conname
+    from pg_constraint
+    where conrelid = 'public.subjects'::regclass
+      and contype = 'f'
+      and pg_get_constraintdef(oid) ilike '%(exam_id)%'
+  loop
+    execute format('alter table public.subjects drop constraint %I', fk.conname);
+  end loop;
+end $;
+
+alter table public.subjects
+  alter column exam_id type text using exam_id::text;
+
 create table if not exists public.chapters (
   id uuid primary key default gen_random_uuid(),
   subject_id uuid not null references public.subjects(id) on delete cascade,
