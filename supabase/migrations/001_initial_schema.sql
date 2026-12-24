@@ -48,7 +48,7 @@ begin
   loop
     execute format('alter table public.subjects drop constraint %I', fk.conname);
   end loop;
-end $;
+end $$;
 
 alter table public.subjects
   alter column exam_id type text using exam_id::text;
