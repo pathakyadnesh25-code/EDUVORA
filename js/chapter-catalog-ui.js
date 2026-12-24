@@ -115,11 +115,15 @@
       }
       update();
     });
+    document.addEventListener("eduvora:learning:chaptercompleted", e => {
+      if (e.detail?.chapterId && e.detail.chapterId !== document.documentElement.dataset.chapterId) return;
+      state.chapterComplete = true;
+      update();
+    });
     document.addEventListener("click",e=>{
       if(e.target.closest("[data-csd-plus]")){state.manualPracticeSolved=Math.max(0,(state.manualPracticeSolved||0)+1);update();}
       if(e.target.closest("[data-csd-minus]")){state.manualPracticeSolved=Math.max(0,(state.manualPracticeSolved||0)-1);update();}
       if(e.target.closest("[data-csd-reset]")&&confirm("Reset this chapter's progress on this device?")){Object.keys(state).forEach(k=>delete state[k]);state.manualPracticeSolved=0;state.practiceQuestionIds=[];state.correctPracticeQuestionIds=[];state.pyqQuestionIds=[];update();}
-      if(e.target.closest("[data-learning-mark-complete]")){state.chapterComplete=!state.chapterComplete;update();}
     });
     update();
   }
