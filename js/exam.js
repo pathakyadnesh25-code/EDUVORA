@@ -142,9 +142,12 @@
   }
 
   function getExamDefinition(examId) {
-    const configured = typeof CONFIG.getExam === "function"
-      ? CONFIG.getExam(examId)
-      : null;
+    const configured =
+      typeof EDUVORA.helpers?.getExam === "function"
+        ? EDUVORA.helpers.getExam(examId)
+        : typeof CONFIG.getExam === "function"
+          ? CONFIG.getExam(examId)
+          : null;
 
     const local = EXAMS.find(item => item.id === examId);
 
@@ -154,16 +157,20 @@
   }
 
   function getAllExams() {
-    const configured = Array.isArray(CONFIG.exams)
-      ? CONFIG.exams
-      : [];
+    const configured = Array.isArray(CONFIG.examinations)
+      ? CONFIG.examinations
+      : Array.isArray(CONFIG.exams)
+        ? CONFIG.exams
+        : [];
 
     if (!configured.length) return EXAMS;
 
-    return configured.map(item => ({
-      ...(EXAMS.find(exam => exam.id === item.id) || {}),
-      ...item
-    }));
+    return configured
+      .filter(item => item.active !== false)
+      .map(item => ({
+        ...(EXAMS.find(exam => exam.id === item.id) || {}),
+        ...item
+      }));
   }
 
   function normalize(value) {
