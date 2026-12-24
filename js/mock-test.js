@@ -65,27 +65,27 @@
 
     selectors: {
       testList: "[data-mock-test-list], #mockTestList",
-      testTitle: "[data-test-title], #testTitle",
+      testTitle: "[data-test-title], #testTitle, [data-mock-exam-title]",
       testDescription: "[data-test-description]",
       testDuration: "[data-test-duration]",
       testInstructions: "[data-test-instructions]",
-      question: "[data-test-question], #testQuestion",
-      questionNumber: "[data-question-number]",
+      question: "[data-test-question], #testQuestion, [data-mock-question]",
+      questionNumber: "[data-question-number], [data-mock-question-number]",
       questionTotal: "[data-question-total]",
-      questionPalette: "[data-question-palette]",
-      options: "[data-question-options], #questionOptions",
-      timer: "[data-test-timer], #testTimer",
-      progress: "[data-test-progress]",
-      answeredCount: "[data-answered-count]",
-      unansweredCount: "[data-unanswered-count]",
-      reviewCount: "[data-review-count]",
-      result: "[data-test-result], #testResult",
+      questionPalette: "[data-question-palette], [data-mock-question-navigation]",
+      options: "[data-question-options], #questionOptions, [data-mock-options]",
+      timer: "[data-test-timer], #testTimer, [data-mock-timer]",
+      progress: "[data-test-progress], [data-mock-exam-progress]",
+      answeredCount: "[data-answered-count], [data-mock-answered-count]",
+      unansweredCount: "[data-unanswered-count], [data-mock-unanswered-count]",
+      reviewCount: "[data-review-count], [data-mock-review-count]",
+      result: "[data-test-result], #testResult, [data-mock-submission]",
       loading: "[data-test-loading]",
       error: "[data-test-error]",
       startButton: "[data-start-mock-test]",
-      submitButton: "[data-submit-mock-test]",
-      previousButton: "[data-question-previous]",
-      nextButton: "[data-question-next]"
+      submitButton: "[data-submit-mock-test], [data-mock-submit]",
+      previousButton: "[data-question-previous], [data-mock-previous]",
+      nextButton: "[data-question-next], [data-mock-next]"
     },
 
     /* -----------------------------------------------------
@@ -127,14 +127,15 @@
       return configured || this.tables[name];
     },
 
-    isAuthenticated() {
+    async isAuthenticated() {
       const auth = window.EDUVORA_AUTH;
-
-      return Boolean(
-        auth &&
-        typeof auth.isLoggedIn === "function" &&
-        auth.isLoggedIn()
-      );
+      if (auth && typeof auth.isLoggedIn === "function") {
+        return Boolean(await auth.isLoggedIn());
+      }
+      const client = this.getClient();
+      if (!client?.auth?.getUser) return false;
+      const { data, error } = await client.auth.getUser();
+      return !error && Boolean(data?.user);
     },
 
     /* -----------------------------------------------------
@@ -168,7 +169,7 @@
 
       const { data, error } = await client
         .from(this.getTable("questions"))
-        .select("*")
+        .select("test_id,question_id,question_order,id,question_text,question_format,options,difficulty,marks,negative_marks,language,question_type")
         .eq("test_id", testId)
         .order("question_order", { ascending: true });
 
@@ -362,6 +363,9 @@
           : "<p>Read every question carefully before answering.</p>";
       }
 
+      document.querySelectorAll(this.selectors.testList)
+        .forEach(element => { element.hidden = true; });
+
       document.querySelectorAll(this.selectors.startButton)
         .forEach(button => {
           button.disabled = false;
@@ -379,7 +383,7 @@
         return false;
       }
 
-      if (!this.isAuthenticated()) {
+      if (!(await this.isAuthenticated())) {
         this.notify(
           "Please log in to start and save your mock test.",
           "warning"
@@ -412,18 +416,19 @@
       try {
         const client = this.getClient();
 
-        const { data: attempt, error } = await client
-          .from(this.getTable("attempts"))
-          .insert({
-            student_id: user.id,
-            test_id: this.state.test.id,
-            started_at: new Date().toISOString(),
-            status: "in_progress"
-          })
-          .select()
-          .single();
+        const { data: attemptId, error } = await client.rpc(
+          "eduvora_start_mock_test",
+          { p_mock_test_id: this.state.test.id }
+        );
 
         if (error) throw error;
+        if (!attemptId) throw new Error("The database did not return a test attempt ID.");
+        const attempt = {
+          id: attemptId,
+          student_id: user.id,
+          mock_test_id: this.state.test.id,
+          status: "in_progress"
+        };
 
         this.state.attempt = attempt;
         this.state.startedAt = Date.now();
@@ -485,14 +490,16 @@
     },
 
     showTestInterface() {
-      document.querySelectorAll("[data-test-instructions-panel]")
+      document.querySelectorAll("[data-test-instructions-panel], #test-instructions")
         .forEach(element => {
           element.hidden = true;
+          element.classList.add("mock-hidden");
         });
 
-      document.querySelectorAll("[data-test-interface]")
+      document.querySelectorAll("[data-test-interface], [data-mock-exam]")
         .forEach(element => {
           element.hidden = false;
+          element.classList.remove("mock-hidden");
         });
     },
 
@@ -923,62 +930,38 @@
       try {
         const client = this.getClient();
 
-        const answerRows = this.state.questions.map(question => {
+        const answerPayload = this.state.questions.map(question => {
           const id = String(question.id);
-
-          const selected = this.state.answers[id];
-
-          const options = this.getOptions(question);
-
-          const selectedOption =
-            selected === undefined
-              ? null
-              : options[selected];
-
-          const selectedText =
-            selectedOption === null
-              ? null
-              : typeof selectedOption === "string"
-                ? selectedOption
-                : selectedOption.text || selectedOption.label || null;
+          const selected = Object.prototype.hasOwnProperty.call(this.state.answers, id)
+            ? Number(this.state.answers[id])
+            : null;
 
           return {
-            attempt_id: this.state.attempt.id,
             question_id: question.id,
-            selected_answer: selectedText,
-            selected_option_index:
-              selected === undefined ? null : selected,
-            is_marked_for_review:
-              this.state.markedForReview.has(id)
+            selected_option_index: selected,
+            is_marked_for_review: this.state.markedForReview.has(id)
           };
         });
 
-        const { error: answerError } = await client
-          .from(this.getTable("answers"))
-          .insert(answerRows);
+        const { data: submission, error: submitError } = await client.rpc(
+          "eduvora_submit_mock_test",
+          {
+            p_attempt_id: this.state.attempt.id,
+            p_answers: answerPayload
+          }
+        );
 
-        if (answerError) throw answerError;
+        if (submitError) throw submitError;
+        if (!submission || submission.status !== "submitted") {
+          throw new Error("The database did not confirm test submission.");
+        }
 
-        /*
-         * The browser does not calculate or decide the
-         * authoritative score. A trusted server-side
-         * grading function must calculate it.
-         */
-
-        const submittedAt = new Date().toISOString();
-
-        const { data: updatedAttempt, error: updateError } =
-          await client
-            .from(this.getTable("attempts"))
-            .update({
-              submitted_at: submittedAt,
-              status: "submitted"
-            })
-            .eq("id", this.state.attempt.id)
-            .select()
-            .single();
-
-        if (updateError) throw updateError;
+        const updatedAttempt = {
+          ...this.state.attempt,
+          status: submission.status,
+          submitted_at: submission.submitted_at,
+          unanswered: submission.unanswered_count
+        };
 
         this.state.submitted = true;
         this.state.submitting = false;
@@ -989,7 +972,8 @@
         this.emit("mocktest:submitted", {
           attemptId: updatedAttempt.id,
           testId: this.state.test.id,
-          submittedAt,
+          submittedAt: submission.submitted_at,
+          gradingStatus: submission.grading_status,
           automatic: autoSubmit
         });
 
@@ -1017,9 +1001,10 @@
     },
 
     showResultPendingGrading() {
-      document.querySelectorAll("[data-test-interface]")
+      document.querySelectorAll("[data-test-interface], [data-mock-exam]")
         .forEach(element => {
           element.hidden = true;
+          element.classList.add("mock-hidden");
         });
 
       const result = document.querySelector(
@@ -1028,6 +1013,7 @@
 
       if (result) {
         result.hidden = false;
+        result.classList.remove("mock-hidden");
 
         result.innerHTML = `
           <div class="test-result-pending">
@@ -1083,7 +1069,7 @@
           const id = openButton.dataset.openMockTest;
 
           const url = new URL(
-            "mock-test.html",
+            "mock-tests.html",
             window.location.href
           );
 
