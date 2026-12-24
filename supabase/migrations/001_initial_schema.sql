@@ -80,7 +80,7 @@ $$;
 -- which intentionally do not contain that column.
 do $$
 declare
-  table_name text;
+  v_table text;
   candidate_tables text[] := array[
     'exams',
     'subjects',
@@ -101,19 +101,19 @@ declare
     'subscription_plans'
   ];
 begin
-  foreach table_name in array candidate_tables loop
-    if to_regclass(format('public.%I', table_name)) is not null
+  foreach v_table in array candidate_tables loop
+    if to_regclass(format('public.%I', v_table)) is not null
        and exists (
          select 1
-         from information_schema.columns
-         where table_schema = 'public'
-           and table_name = table_name
-           and column_name = 'updated_at'
+         from information_schema.columns c
+         where c.table_schema = 'public'
+           and c.table_name = v_table
+           and c.column_name = 'updated_at'
        ) then
       execute format(
         'drop trigger if exists %I on public.%I',
-        'trg_' || table_name || '_updated_at',
-        table_name
+        'trg_' || v_table || '_updated_at',
+        v_table
       );
       execute format(
         'create trigger %I before update on public.%I for each row execute function public.eduvora_set_updated_at()',
