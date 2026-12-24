@@ -22,13 +22,10 @@
    - Paid access must be verified by a trusted backend.
    - Payment integration will be implemented separately.
 
-   Expected Supabase table:
-   subscriptions
+   Expected Supabase tables:
+   student_subscriptions and subscription_plans.
 
-   Suggested columns:
-   id, student_id, plan_id, status,
-   starts_at, expires_at, created_at,
-   updated_at, payment_reference
+   Subscription plan IDs reference subscription_plans.id.
 ========================================================= */
 
 (function () {
@@ -37,7 +34,7 @@
   const EDUVORA = window.EDUVORA = window.EDUVORA || {};
 
   const CONFIG = {
-    subscriptionTable: "subscriptions",
+    subscriptionTable: "student_subscriptions",
     profileTable: "profiles",
 
     defaultCurrency: "INR",
@@ -353,17 +350,17 @@
   function normalizeSubscription(row) {
     if (!row) return null;
 
-    const plan = getPlan(row.plan_id);
+    const plan = getPlan(row.subscription_plans?.slug || row.plan_slug || row.plan_id);
 
     return {
       id: row.id || null,
       studentId: row.student_id || null,
-      planId: row.plan_id || CONFIG.defaultPlanId,
+      planId: row.subscription_plans?.slug || row.plan_slug || row.plan_id || CONFIG.defaultPlanId,
       planName: plan?.name || row.plan_name || "Unknown plan",
       status: String(row.status || "inactive").toLowerCase(),
       startsAt: row.starts_at || null,
       expiresAt: row.expires_at || null,
-      paymentReference: row.payment_reference || null,
+      paymentReference: row.provider_payment_id || null,
       createdAt: row.created_at || null,
       updatedAt: row.updated_at || null
     };
@@ -442,7 +439,7 @@
       const { data, error } = await supabase
         .from(CONFIG.subscriptionTable)
         .select(
-          "id,student_id,plan_id,status,starts_at,expires_at,payment_reference,created_at,updated_at"
+          "id,student_id,plan_id,status,starts_at,expires_at,provider_payment_id,created_at,updated_at,subscription_plans(id,name,slug,price_inr,duration_days,features)"
         )
         .eq("student_id", userId)
         .in("status", ["active", "trialing"])
