@@ -1,0 +1,30 @@
+/* EDUVORA 3D Learning Studio — chapter-scoped lesson viewer */
+.ev3d-studio{margin:24px 0 28px;border:1px solid rgba(142,117,255,.28);border-radius:20px;overflow:hidden;background:linear-gradient(145deg,rgba(24,22,52,.96),rgba(8,13,30,.98));box-shadow:0 18px 55px rgba(0,0,0,.24)}
+.ev3d-studio *{box-sizing:border-box}
+.ev3d-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ev3d-kicker{font-size:.7rem;letter-spacing:.15em;color:#a99aff;font-weight:800}
+.ev3d-head h3{margin:5px 0 0;font-size:1.15rem;color:#fff}
+.ev3d-tag{font-size:.72rem;padding:7px 10px;border:1px solid rgba(103,222,255,.24);border-radius:99px;color:#83e6ff;background:rgba(66,197,255,.07);white-space:nowrap}
+.ev3d-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.8fr);min-height:380px}
+.ev3d-viewport{position:relative;min-height:380px;background:radial-gradient(ellipse at 50% 45%,#202354 0%,#10152d 48%,#080c1c 100%);overflow:hidden;touch-action:pan-y}
+.ev3d-canvas{display:block;width:100%;height:100%;min-height:380px;outline:0}
+.ev3d-canvas canvas{display:block;width:100%;height:100%}
+.ev3d-hint{position:absolute;left:14px;bottom:12px;color:#c4c7e4;background:rgba(5,8,20,.62);border:1px solid rgba(255,255,255,.1);padding:7px 10px;border-radius:9px;font-size:.7rem;pointer-events:none}
+.ev3d-overlay{position:absolute;top:13px;left:14px;display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}
+.ev3d-chip{font-size:.68rem;color:#e7e7ff;background:rgba(8,12,30,.68);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 9px}
+.ev3d-side{padding:22px;display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.025)}
+.ev3d-side h4{font-size:1.05rem;margin:0;color:#fff;line-height:1.4}
+.ev3d-step-count{font-size:.72rem;color:#a99aff;font-weight:800;letter-spacing:.08em}
+.ev3d-explain{font-size:.87rem;line-height:1.75;color:#c5c7dc;min-height:115px}
+.ev3d-keypoint{padding:12px;border-radius:12px;background:rgba(102,89,255,.1);border:1px solid rgba(134,118,255,.2);color:#e5e2ff;font-size:.78rem;line-height:1.6}
+.ev3d-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.ev3d-btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:.78rem;cursor:pointer}
+.ev3d-btn:hover{background:rgba(130,105,255,.22);border-color:rgba(160,140,255,.5)}
+.ev3d-btn.primary{background:linear-gradient(110deg,#7556ed,#397edc);border-color:transparent}
+.ev3d-btn:focus-visible{outline:2px solid #7ce8ff;outline-offset:3px}
+.ev3d-progress{height:4px;background:rgba(255,255,255,.08)}
+.ev3d-progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#916bff,#58dcff);transition:width .25s}
+.ev3d-foot{padding:11px 18px;color:#9298b8;font-size:.7rem;line-height:1.5;border-top:1px solid rgba(255,255,255,.07)}
+.ev3d-lang{margin-left:auto}
+@media(max-width:760px){.ev3d-layout{grid-template-columns:1fr}.ev3d-viewport,.ev3d-canvas{min-height:300px}.ev3d-side{padding:18px}.ev3d-explain{min-height:0}.ev3d-head{align-items:flex-start}.ev3d-tag{white-space:normal;text-align:center}}
+@media(prefers-reduced-motion:reduce){.ev3d-progress>span{transition:none}}
