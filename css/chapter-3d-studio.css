@@ -77,3 +77,22 @@
 .ev3d-plane-slider input{grid-column:1/-1;width:100%;accent-color:#48dfd2;cursor:pointer}
 .ev3d-studio.ev3d-plane-theme .ev3d-btn.primary{background:linear-gradient(110deg,#34d8cd,#8b7cff);color:#071923}
 @media(max-width:760px){.ev3d-studio.ev3d-plane-theme .ev3d-viewport{min-height:440px}.ev3d-plane-formula{left:8px;right:8px;bottom:8px}.ev3d-plane-control-grid{grid-template-columns:1fr}}
+
+/* Chapter 04 — Laws of Motion */
+.ev3d-studio.ev3d-laws-theme{border-color:rgba(255,190,105,.36);background:linear-gradient(145deg,#171326,#101a30 55%,#0b2530);box-shadow:0 22px 64px rgba(0,0,0,.32),0 0 38px rgba(255,174,92,.07)}
+.ev3d-studio.ev3d-laws-theme .ev3d-head{background:linear-gradient(90deg,rgba(255,183,94,.12),rgba(92,218,218,.1))}
+.ev3d-studio.ev3d-laws-theme .ev3d-kicker{color:#ffc477}
+.ev3d-studio.ev3d-laws-theme .ev3d-viewport{background:radial-gradient(ellipse at 50% 42%,#244653,#14283b 48%,#0a1526);min-height:440px}
+.ev3d-studio.ev3d-laws-theme .ev3d-side{background:linear-gradient(160deg,rgba(39,34,53,.96),rgba(10,37,48,.96))}
+.ev3d-laws-lab{padding:13px;border:1px solid rgba(255,190,105,.25);border-radius:14px;background:linear-gradient(145deg,rgba(51,39,53,.78),rgba(9,39,51,.78));margin:0 0 12px;display:grid;gap:9px}
+.ev3d-laws-lab>strong{font-size:.75rem;letter-spacing:.1em;color:#ffd18e}
+.ev3d-laws-lab label{display:grid;grid-template-columns:1fr auto;gap:4px 8px;color:#e1edf4;font-size:.68rem}
+.ev3d-laws-lab output{color:#ffd18e;font-weight:800}
+.ev3d-laws-lab input{grid-column:1/-1;width:100%;accent-color:#ffc477}
+.ev3d-laws-lab select{grid-column:1/-1;padding:9px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:#15283a;color:#fff}
+.ev3d-laws-equation{display:grid;gap:5px;padding:11px;border-radius:10px;background:rgba(3,15,27,.72);border:1px solid rgba(255,190,105,.2)}
+.ev3d-laws-equation small{font-size:.6rem;letter-spacing:.13em;color:#ffc477;font-weight:900}
+.ev3d-laws-equation b{color:#fff;font-size:.9rem}
+.ev3d-laws-equation span{font-size:.69rem;line-height:1.5;color:#c4d8e5}
+.ev3d-laws-equation strong{font-size:.74rem;line-height:1.5;color:#9df0d1}
+@media(max-width:760px){.ev3d-studio.ev3d-laws-theme .ev3d-viewport{min-height:400px}}
