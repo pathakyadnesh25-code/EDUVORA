@@ -295,6 +295,29 @@ create table if not exists public.payment_transactions (
   updated_at timestamptz not null default now()
 );
 
+-- Automatically create a minimal profile row when Supabase Auth creates a user.
+create or replace function public.eduvora_handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  insert into public.profiles (id, full_name)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'full_name', '')
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$;
+
+drop trigger if exists on_auth_user_created_eduvora on auth.users;
+create trigger on_auth_user_created_eduvora
+after insert on auth.users
+for each row execute function public.eduvora_handle_new_user();
+
 -- 6. Common indexes for student dashboards and content retrieval.
 create index if not exists idx_subjects_exam on public.subjects(exam_id, display_order);
 create index if not exists idx_chapters_subject on public.chapters(subject_id, display_order);
