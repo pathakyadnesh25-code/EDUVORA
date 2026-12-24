@@ -18,11 +18,10 @@
 
    Expected Supabase tables:
    - chapters
-   - chapter_learning_notes
-   - chapter_learning_formulas
-   - practice_questions
-   - pyq_questions
-   - chapter_learning_videos
+   - chapter_notes
+   - chapter_formulas
+   - questions (practice and verified PYQ records)
+   - chapter_videos
 
    No demo content is generated.
 ========================================================= */
@@ -878,35 +877,6 @@
       } catch (error) { console.error("[EDUVORA Learning] Secure answer check failed:", error); this.notify(error.message || "Unable to check this answer.", "error"); return false; }
       finally { if (button) { button.disabled = false; button.textContent = "Check answer"; } }
     },
-    getCorrectOptionIndex(answer, options) {
-      if (answer === undefined || answer === null) return null;
-
-      const value = String(answer).trim();
-
-      if (/^[0-3]$/.test(value)) {
-        return Number(value);
-      }
-
-      if (/^[1-4]$/.test(value)) {
-        return Number(value) - 1;
-      }
-
-      if (/^[A-D]$/i.test(value)) {
-        return value.toUpperCase().charCodeAt(0) - 65;
-      }
-
-      const index = options.findIndex(option => {
-        const optionText = typeof option === "string"
-          ? option
-          : option && (option.text || option.label);
-
-        return String(optionText).trim().toLowerCase() ===
-          value.toLowerCase();
-      });
-
-      return index >= 0 ? index : null;
-    },
-
     revealAnswer(questionId) {
       const solution = document.querySelector(
         `[data-question-solution="${this.escapeSelector(questionId)}"]`
