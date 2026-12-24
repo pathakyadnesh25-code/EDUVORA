@@ -344,7 +344,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   insert into public.profiles (id, full_name)
   values (
@@ -354,7 +354,7 @@ begin
   on conflict (id) do nothing;
   return new;
 end;
-$;
+$$;
 drop trigger if exists on_auth_user_created_eduvora on auth.users;
 create trigger on_auth_user_created_eduvora
 after insert on auth.users
