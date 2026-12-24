@@ -401,11 +401,31 @@
     }
 
     try {
+      // Examination links use the public slug (for example "jee-main"),
+      // while subjects.exam_id stores the UUID from public.exams.
+      let examUuid = examId;
+
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(examId));
+
+      if (!isUuid) {
+        const { data: examRecord, error: examError } = await client
+          .from("exams")
+          .select("id")
+          .eq("slug", examId)
+          .maybeSingle();
+
+        if (examError) throw examError;
+        if (!examRecord?.id) {
+          throw new Error("The selected examination is not available in the database.");
+        }
+        examUuid = examRecord.id;
+      }
+
       const { data, error } = await client
         .from("subjects")
         .select("*")
-        .eq("exam_id", examId)
-        .order("subject_order", { ascending: true });
+        .eq("exam_id", examUuid)
+        .order("display_order", { ascending: true });
 
       if (error) throw error;
 
