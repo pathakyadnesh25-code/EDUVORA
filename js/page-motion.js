@@ -133,7 +133,17 @@
     document.head.appendChild(style);
   }
 
+  function ensureSiteClock() {
+    if (window.EDUVORA_SITE_CLOCK || document.querySelector("script[data-eduvora-site-clock]")) return;
+    var script = document.createElement("script");
+    script.src = new URL("js/site-clock.js", document.baseURI).href;
+    script.setAttribute("data-eduvora-site-clock", "true");
+    script.async = true;
+    document.head.appendChild(script);
+  }
+
   function init() {
+    ensureSiteClock();
     injectSceneStyles();
     addPageScene();
     if (reduced || !("IntersectionObserver" in window)) {
