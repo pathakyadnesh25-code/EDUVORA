@@ -94,6 +94,10 @@
 
       if (this.state.chapterId) {
         this.loadChapter(this.state.chapterId);
+      } else if (new URLSearchParams(window.location.search).has("catalogChapter")) {
+        this.resolveCatalogChapter();
+      } else {
+        this.showCatalogPendingState("Choose a chapter from the chapter catalogue to open its learning resources.");
       }
 
       return this;
@@ -124,6 +128,53 @@
       };
     },
 
+    async resolveCatalogChapter() {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("catalogChapter");
+      const examId = params.get("exam");
+      const subjectName = params.get("subjectName") || params.get("subject");
+      if (!slug || !examId || !subjectName) {
+        this.showCatalogPendingState("Chapter details are incomplete. Return to the chapter catalogue and open a chapter again.");
+        return null;
+      }
+      const client = this.getClient();
+      if (!client?.from) {
+        this.showCatalogPendingState("The chapter workspace is ready. Connect the learning database to load published notes, formulas, videos and questions.");
+        return null;
+      }
+      const subjectSlug = String(subjectName).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      try {
+        const { data: subject, error: subjectError } = await client.from("subjects").select("id").eq("exam_id", examId).eq("slug", subjectSlug).maybeSingle();
+        if (subjectError) throw subjectError;
+        if (!subject?.id) {
+          this.showCatalogPendingState("This subject has not been published in the learning database yet. The chapter catalogue remains available while its learning content is prepared.");
+          return null;
+        }
+        const { data: chapter, error: chapterError } = await client.from("chapters").select("id").eq("subject_id", subject.id).eq("slug", slug).maybeSingle();
+        if (chapterError) throw chapterError;
+        if (!chapter?.id) {
+          this.showCatalogPendingState("This chapter is listed in the catalogue, but its learning record has not been published in the database yet.");
+          return null;
+        }
+        this.state.subjectId = subject.id;
+        this.state.chapterId = chapter.id;
+        document.documentElement.dataset.subjectId = subject.id;
+        document.documentElement.dataset.chapterId = chapter.id;
+        return this.loadChapter(chapter.id);
+      } catch (error) {
+        console.error("[EDUVORA Learning] Chapter lookup failed:", error);
+        this.showCatalogPendingState("The chapter record could not be loaded. Check the Supabase schema and chapter publishing status.");
+        return null;
+      }
+    },
+
+    showCatalogPendingState(message) {
+      [this.selectors.notes, this.selectors.formulas, this.selectors.videos, this.selectors.practice, this.selectors.pyqs].forEach(selector => {
+        const container = this.getElement(selector);
+        if (container) this.renderEmpty(container, message);
+      });
+      this.emit("chapter:contentpending", { chapterId: this.state.chapterId, message });
+    },
     /* -----------------------------------------------------
        SUPABASE
     ----------------------------------------------------- */
@@ -339,12 +390,9 @@
       );
 
       return questions.filter(question => {
-        return (
-          question.exam_year &&
-          Number(question.exam_year) >= 2019 &&
-          question.is_authentic === true &&
-          question.source_verified === true
-        );
+        const verified = question.verification_status === "verified" ||
+          (question.is_authentic === true && question.source_verified === true);
+        return Boolean(question.exam_year) && Number(question.exam_year) >= 2019 && verified;
       });
     },
 
