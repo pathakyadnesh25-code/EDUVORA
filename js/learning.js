@@ -789,6 +789,7 @@
                       </a>`
                     : `<span class="text-muted">Video link unavailable</span>`
                 }
+                <button type="button" class="btn btn-secondary btn-small" data-complete-resource="video" data-resource-id="${id}">Mark video completed</button>
               </div>
             </article>
           `;
