@@ -20,6 +20,61 @@
   const EDUVORA = window.EDUVORA || {};
   const CONFIG = window.EDUVORA_CONFIG || {};
 
+  /* ---------------------------------------------------------
+     SUPABASE CLIENT INITIALIZATION
+     Uses only the public publishable/anon key in the browser.
+  --------------------------------------------------------- */
+
+  function initializeSupabaseClient() {
+    if (window.EDUVORA_SUPABASE) {
+      EDUVORA.supabase = window.EDUVORA_SUPABASE;
+      window.studyverseSupabase = window.EDUVORA_SUPABASE;
+      return window.EDUVORA_SUPABASE;
+    }
+
+    const database = CONFIG.database || {};
+    const sdk = window.supabase;
+
+    if (
+      !database.supabaseUrl ||
+      !database.supabaseAnonKey ||
+      typeof sdk?.createClient !== "function"
+    ) {
+      console.error(
+        "EDUVORA Supabase setup incomplete. Check the project URL, publishable key, and Supabase SDK."
+      );
+      return null;
+    }
+
+    try {
+      const client = sdk.createClient(
+        database.supabaseUrl,
+        database.supabaseAnonKey,
+        {
+          auth: {
+            autoRefreshToken: true,
+            persistSession: true,
+            detectSessionInUrl: true
+          }
+        }
+      );
+
+      window.EDUVORA_SUPABASE = client;
+      window.studyverseSupabase = client;
+      EDUVORA.supabase = client;
+
+      console.info("EDUVORA Supabase client initialized.");
+      window.dispatchEvent(new CustomEvent("eduvora:supabase-ready"));
+
+      return client;
+    } catch (error) {
+      console.error("EDUVORA Supabase initialization failed:", error);
+      return null;
+    }
+  }
+
+  initializeSupabaseClient();
+
   const Auth = {};
 
   const SELECTORS = {
