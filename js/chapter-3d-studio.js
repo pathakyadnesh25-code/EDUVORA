@@ -21,7 +21,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const chapterSlug = (params.get("catalogChapter") || "").toLowerCase();
   const context = (chapterTitle + " " + subject + " " + params.get("exam") + " " + chapterSlug).toLowerCase();
   if (/units?[-\s]+and[-\s]+measurements|measurement[-\s]+and[-\s]+units/.test(context)) { host.dataset.initialized = "false"; return; }
-  if (/motion[-\\s]+in[-\\s]+a[-\\s]+straight[-\\s]+line|straight[-\\s]+line/.test(context)) { host.dataset.initialized = "false"; return; }
+  if (/motion[-\s]+in[-\s]+a[-\s]+straight[-\s]+line|straight[-\s]+line/.test(context)) { host.dataset.initialized = "false"; return; }
 
   const lessons = {
     motion: {
