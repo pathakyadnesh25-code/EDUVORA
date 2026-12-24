@@ -849,7 +849,7 @@
       if (!this.state.videos.length) {
         this.renderEmpty(
           container,
-          "No learning videos have been published for this chapter yet."
+          "Interactive 3D lessons are available above. No additional hosted video files have been published for this chapter yet."
         );
         return;
       }
