@@ -35,8 +35,9 @@
     maximumSessionSeconds: 60,
     recentActivityDays: 90,
     defaultDailyGoalMinutes: 120,
-    sessionTable: "student_study_sessions",
-    performanceTable: "student_topic_performance"
+    sessionTable: "study_sessions",
+    chapterProgressTable: "student_chapter_progress",
+    questionPerformanceTable: "student_question_performance"
   };
 
   const EVENTS = {
@@ -433,16 +434,11 @@
 
     state.saveQueue.push({
       student_id: state.userId,
-      started_at: new Date(
-        Date.now() - duration * 1000
-      ).toISOString(),
+      started_at: new Date(Date.now() - duration * 1000).toISOString(),
       ended_at: new Date().toISOString(),
       duration_seconds: duration,
-      page_path: getCurrentPage(),
-      exam_id: getCurrentExamId(),
-      subject_id: getCurrentSubjectId(),
       chapter_id: getCurrentChapterId(),
-      topic_id: getCurrentTopicId()
+      activity_type: getCurrentPage().includes("mock") ? "practice" : "learning"
     });
 
     flushSaveQueue();
@@ -517,87 +513,44 @@
 
   async function recordTopicProgress(data = {}) {
     const supabase = getSupabase();
-
-    if (!state.userId || !supabase) {
-      return {
-        success: false,
-        message: "Please sign in to save learning progress."
-      };
-    }
-
-    const topicId = data.topicId || getCurrentTopicId();
+    if (!state.userId || !supabase) return { success: false, message: 'Please sign in to save learning progress.' };
     const chapterId = data.chapterId || getCurrentChapterId();
-    const subjectId = data.subjectId || getCurrentSubjectId();
-
-    if (!topicId && !chapterId) {
-      return {
-        success: false,
-        message: "A topic or chapter ID is required."
-      };
-    }
-
-    const progress = Math.min(
-      100,
-      Math.max(0, safeNumber(data.progress))
-    );
-
-    const record = {
-      student_id: state.userId,
-      topic_id: topicId,
-      chapter_id: chapterId,
-      subject_id: subjectId,
-      exam_id: data.examId || getCurrentExamId(),
-      progress_percentage: progress,
-      is_completed: Boolean(data.completed || progress >= 100),
-      last_studied_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-
-    Object.keys(record).forEach((key) => {
-      if (record[key] === null || record[key] === undefined) {
-        delete record[key];
-      }
-    });
-
+    if (!chapterId) return { success: false, message: 'A chapter ID is required.' };
+    const progress = Math.min(100, Math.max(0, safeNumber(data.progress ?? data.completion_percent)));
+    const completed = Boolean(data.completed || progress >= 100);
+    const record = { student_id: state.userId, chapter_id: chapterId, completion_percent: progress, status: completed ? 'completed' : progress > 0 ? 'in_progress' : 'not_started', last_accessed_at: new Date().toISOString(), updated_at: new Date().toISOString(), completed_at: completed ? new Date().toISOString() : null };
     try {
-      const { error } = await supabase
-        .from(CONFIG.performanceTable)
-        .upsert(record, {
-          onConflict: "student_id,topic_id"
-        });
-
+      const { error } = await supabase.from(CONFIG.chapterProgressTable).upsert(record, { onConflict: 'student_id,chapter_id' });
       if (error) throw error;
-
       dispatch(EVENTS.progress, record);
-
-      if (record.is_completed) {
-        dispatch(EVENTS.completed, record);
-      }
-
+      if (completed) dispatch(EVENTS.completed, record);
       dispatch(EVENTS.updated, getState());
-
-      return {
-        success: true,
-        data: record
-      };
+      return { success: true, data: record };
     } catch (error) {
-      console.error(
-        "[EDUVORA Tracker] Topic progress save failed:",
-        error
-      );
-
-      dispatch(EVENTS.error, {
-        type: "topic_progress",
-        message: error.message
-      });
-
-      return {
-        success: false,
-        message: error.message
-      };
+      console.error('[EDUVORA Tracker] Chapter progress save failed:', error);
+      dispatch(EVENTS.error, { type: 'chapter_progress', message: error.message });
+      return { success: false, message: error.message };
     }
   }
 
+  async function recordQuestionPerformance(data = {}) {
+    const supabase = getSupabase();
+    const questionId = data.questionId;
+    if (!state.userId || !supabase || !questionId) return { success: false, message: 'Signed-in user and question ID are required.' };
+    try {
+      const { data: existing, error: readError } = await supabase.from(CONFIG.questionPerformanceTable).select('attempts_count,correct_count,incorrect_count').eq('student_id', state.userId).eq('question_id', questionId).maybeSingle();
+      if (readError) throw readError;
+      const record = { student_id: state.userId, question_id: questionId, attempts_count: safeNumber(existing?.attempts_count) + 1, correct_count: safeNumber(existing?.correct_count) + (data.isCorrect ? 1 : 0), incorrect_count: safeNumber(existing?.incorrect_count) + (data.isCorrect ? 0 : 1), last_attempted_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+      const { error } = await supabase.from(CONFIG.questionPerformanceTable).upsert(record, { onConflict: 'student_id,question_id' });
+      if (error) throw error;
+      dispatch(EVENTS.updated, { questionPerformance: record });
+      return { success: true, data: record };
+    } catch (error) {
+      console.error('[EDUVORA Tracker] Question performance save failed:', error);
+      dispatch(EVENTS.error, { type: 'question_performance', message: error.message });
+      return { success: false, message: error.message };
+    }
+  }
   async function markTopicComplete(data = {}) {
     return recordTopicProgress({
       ...data,
@@ -921,44 +874,18 @@
   }
 
   function bindLearningEvents() {
-    window.addEventListener(
-      "eduvora:learningprogress",
-      handleLearningProgress
-    );
-
-    window.addEventListener(
-      "eduvora:topicprogress",
-      handleLearningProgress
-    );
-
-    window.addEventListener(
-      "eduvora:resourcecomplete",
-      handleLearningCompleted
-    );
-
-    window.addEventListener(
-      "eduvora:topiccompleted",
-      handleLearningCompleted
-    );
-
-    window.addEventListener(
-      "eduvora:examchange",
-      handleExamChange
-    );
-
-    window.addEventListener(
-      "eduvora:studyheartbeat",
-      () => {
-        registerActivity();
-      }
-    );
-
-    window.addEventListener(
-      "eduvora:studysessionend",
-      () => {
-        flushSaveQueue();
-      }
-    );
+    document.addEventListener("eduvora:learning:progressupdated", event => {
+      const detail = event.detail || {};
+      if (!detail.chapterId) return;
+      setLearningContext({ chapterId: detail.chapterId });
+      recordTopicProgress({ chapterId: detail.chapterId, progress: detail.percentage, completed: detail.percentage >= 100 });
+    });
+    document.addEventListener("eduvora:learning:questionanswered", event => {
+      recordQuestionPerformance(event.detail || {});
+    });
+    window.addEventListener("eduvora:examchange", handleExamChange);
+    window.addEventListener("eduvora:studyheartbeat", registerActivity);
+    window.addEventListener("eduvora:studysessionend", flushSaveQueue);
   }
 
   function bindActivityEvents() {
