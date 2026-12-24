@@ -164,6 +164,15 @@ create table if not exists public.profiles (
   full_name text,
   avatar_url text,
   phone text,
+  date_of_birth date,
+  gender text,
+  city text,
+  state text,
+  country text not null default 'India',
+  school_name text,
+  class_level text,
+  target_exam text,
+  bio text,
   preferred_exam_id text references public.examinations(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -514,8 +523,8 @@ for select to authenticated using (student_id = (select auth.uid()));
 
 -- 9. Storage: private avatar bucket. Object access is limited to the owner's folder.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('avatars','avatars',false,5242880,array['image/jpeg','image/png','image/webp'])
-on conflict (id) do update set public = false, file_size_limit = 5242880,
+values ('avatars','avatars',true,5242880,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 5242880,
   allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
 drop policy if exists "Students view own avatar objects" on storage.objects;
