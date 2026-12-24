@@ -98,7 +98,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   let running = true;
   let elapsed = 0;
   let current = { force:20, mass:2, distance:5, angle:0 };
-  let modelObjects = [];
+  let modelObjects = [];\n  let activeModelData = null;
   let drag = false, lastX=0, lastY=0;
 
   function addMesh(geometry, material, position, parent=world) {
@@ -263,15 +263,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     world.add(ramp);modelObjects.push(ramp);
     const ballX=-4+7*fraction;
     const ballY=-.4+(h*.42)*fraction;
-    sphere(.32,gold,[ballX,ballY+.28,0]);
+    const ball=sphere(.32,gold,[ballX,ballY+.28,0]);
     const peH=Math.max(.04,Math.min(3.8,PE/150));
     const keH=Math.max(.04,Math.min(3.8,KE/150));
-    box(.52,peH,.52,blue,[-1.8,-.42+peH/2,-1.2]);
-    box(.52,keH,.52,gold,[1.8,-.42+keH/2,-1.2]);
+    const peBar=box(.52,peH,.52,blue,[-1.8,-.42+peH/2,-1.2]);
+    const keBar=box(.52,keH,.52,gold,[1.8,-.42+keH/2,-1.2]);
     setCalculation("E = K + U = constant",
       "E = "+KE.toFixed(1)+" J + "+PE.toFixed(1)+" J",
       "Total mechanical energy = "+total.toFixed(2)+" J","Conservation of mechanical energy");
-    return {formula:"K + U = constant",result:total};
+    return {formula:"K + U = constant",result:total,ball,peBar,keBar,total,height:h,mass:v.mass};
   }
 
   function buildSpring(v) {
@@ -361,7 +361,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       spring:buildSpring, power:buildPower, collision:buildCollision
     };
     const selected=topics.find(t=>t[0]===activeTopic);
-    const output=builders[activeTopic](v);
+    const output=builders[activeTopic](v);\n    activeModelData=output;
     host.querySelector("[data-ev3d-main-title]").textContent="Work, Energy and Power · 3D Concept Studio";
     host.querySelector("[data-ev3d-title]").textContent=selected[1];
     host.querySelector("[data-ev3d-explanation]").textContent="This experiment has its own 3D model. Adjust the values and watch the dimensions, motion, vectors and energy representation change with the live calculation.";
@@ -447,9 +447,22 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function animate(now) {
     const dt=Math.min(.04,(now-lastTime)/1000||0);lastTime=now;
     if(running&&!document.hidden)elapsed+=dt;
-    if(running&&activeTopic==="conservation") {
-      // Refresh the rolling ball and energy bars so potential and kinetic energy trade continuously.
-      rebuild();
+    if(running&&activeTopic==="conservation"&&activeModelData?.ball) {
+      const model=activeModelData;
+      const fraction=.5+.5*Math.sin(elapsed*.7);
+      const height=model.height*(1-fraction);
+      const potential=model.mass*9.8*height;
+      const kinetic=Math.max(0,model.total-potential);
+      model.ball.position.set(-4+7*fraction,-.4+(model.height*.42)*fraction+.28,0);
+      const peScale=Math.max(.04,Math.min(3.8,potential/150));
+      const keScale=Math.max(.04,Math.min(3.8,kinetic/150));
+      model.peBar.scale.y=peScale/Math.max(.04,Math.min(3.8,model.total/150));
+      model.peBar.position.y=-.42+peScale/2;
+      model.keBar.scale.y=keScale/Math.max(.04,Math.min(3.8,model.total/150));
+      model.keBar.position.y=-.42+keScale/2;
+      setCalculation("E = K + U = constant",
+        "E = "+kinetic.toFixed(1)+" J + "+potential.toFixed(1)+" J",
+        "Total mechanical energy = "+model.total.toFixed(2)+" J","Conservation of mechanical energy");
     }
     if(running&&activeTopic==="power") {
       world.rotation.y=Math.sin(elapsed*1.1)*.04;
