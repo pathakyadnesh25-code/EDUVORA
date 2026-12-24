@@ -57,16 +57,16 @@
 
     tables: {
       chapters: "chapters",
-      notes: "chapter_learning_notes",
-      formulas: "chapter_learning_formulas",
-      practice: "practice_questions",
-      pyqs: "pyq_questions",
-      videos: "chapter_learning_videos"
+      notes: "chapter_notes",
+      formulas: "chapter_formulas",
+      practice: "questions",
+      pyqs: "questions",
+      videos: "chapter_videos"
     },
 
     selectors: {
-      chapterName: "[data-chapter-name], #chapterName",
-      chapterDescription: "[data-chapter-description]",
+      chapterName: "[data-learning-chapter-title], [data-chapter-name], #chapterName",
+      chapterDescription: "[data-learning-chapter-description], [data-chapter-description]",
       notes: "[data-learning-notes], #learningNotes",
       formulas: "[data-learning-formulas], #learningFormulas",
       practice: "[data-practice-questions], #practiceQuestions",
@@ -77,7 +77,7 @@
       loading: "[data-learning-loading]",
       error: "[data-learning-error]",
       empty: "[data-learning-empty]",
-      progress: "[data-chapter-progress]",
+      progress: "[data-learning-progress], [data-chapter-progress]",
       resourceCount: "[data-resource-count]"
     },
 
@@ -366,9 +366,10 @@
 
       return this.queryPublished(
         "practice",
-        { chapter_id: chapterId },
+        { chapter_id: chapterId, question_type: "practice" },
         {
-          orderBy: "question_order",
+          select: "id,chapter_id,exam_id,question_text,question_format,options,explanation,difficulty,marks,negative_marks,language,created_at",
+          orderBy: "created_at",
           ascending: true
         }
       );
@@ -382,18 +383,15 @@
 
       const questions = await this.queryPublished(
         "pyqs",
-        { chapter_id: chapterId },
+        { chapter_id: chapterId, question_type: "pyq", is_verified: true },
         {
+          select: "id,chapter_id,exam_id,question_text,question_format,options,explanation,difficulty,marks,negative_marks,exam_year,source_name,language,created_at",
           orderBy: "exam_year",
           ascending: false
         }
       );
 
-      return questions.filter(question => {
-        const verified = question.verification_status === "verified" ||
-          (question.is_authentic === true && question.source_verified === true);
-        return Boolean(question.exam_year) && Number(question.exam_year) >= 2019 && verified;
-      });
+      return questions.filter(question => Boolean(question.exam_year) && Number(question.exam_year) >= 2019 && Boolean(question.source_name));
     },
 
     async loadVideos(chapterId) {
@@ -621,7 +619,7 @@
       const options = this.getQuestionOptions(question);
 
       const examLabel = type === "pyq"
-        ? this.escapeHTML(question.exam_name || question.exam || "Previous Year Question")
+        ? this.escapeHTML(question.source_name || "Verified Previous Year Question")
         : "Original Practice";
 
       const yearLabel = type === "pyq" && question.exam_year
@@ -657,13 +655,9 @@
         `
         : "";
 
-      const answer = question.correct_answer;
-      const explanation = question.explanation || question.solution || "";
-
-      const canRevealAnswer =
-        answer !== undefined &&
-        answer !== null &&
-        answer !== "";
+      // Correct answers are never selected into the browser.
+      const explanation = question.explanation || "";
+      const canRevealAnswer = Boolean(explanation);
 
       return `
         <article
@@ -866,76 +860,30 @@
         .filter(value => value !== undefined && value !== null);
     },
 
-    checkAnswer(questionId, type) {
-      const selector =
-        `input[data-question-answer="${this.escapeSelector(questionId)}"]` +
-        `[data-question-type="${type}"]:checked`;
-
+    async checkAnswer(questionId, type) {
+      const selector = 'input[data-question-answer="' + this.escapeSelector(questionId) + '"][data-question-type="' + type + '"]:checked';
       const selected = document.querySelector(selector);
-
-      const feedback = document.querySelector(
-        `[data-question-feedback="${this.escapeSelector(questionId)}"]`
-      );
-
-      if (!selected || !feedback) {
-        this.notify("Please select an answer first.", "warning");
-        return;
-      }
-
-      const collection = type === "pyq"
-        ? this.state.pyqs
-        : this.state.practiceQuestions;
-
-      const question = collection.find(item =>
-        String(item.id) === String(questionId)
-      );
-
-      if (!question) return;
-
-      const options = this.getQuestionOptions(question);
-      const selectedIndex = Number(selected.value);
-      const selectedOption = options[selectedIndex];
-
-      const selectedText = typeof selectedOption === "string"
-        ? selectedOption
-        : selectedOption && (selectedOption.text || selectedOption.label);
-
-      const correctAnswer = question.correct_answer;
-
-      const correctIndex = this.getCorrectOptionIndex(
-        correctAnswer,
-        options
-      );
-
-      const isCorrect = correctIndex !== null
-        ? selectedIndex === correctIndex
-        : String(selectedText).trim().toLowerCase() ===
-          String(correctAnswer).trim().toLowerCase();
-
-      feedback.textContent = isCorrect
-        ? "Correct answer!"
-        : "Incorrect answer. Review the solution and try again.";
-
-      feedback.className =
-        "question-feedback " +
-        (isCorrect ? "is-correct" : "is-incorrect");
-
-      this.state.answers[`${type}:${questionId}`] = {
-        selected: selectedIndex,
-        correct: isCorrect
-      };
-
-      this.emit("learning:questionanswered", {
-        chapterId: this.state.chapterId,
-        questionId,
-        questionType: type,
-        selectedAnswer: selectedIndex,
-        isCorrect
-      });
-
-      return isCorrect;
+      const feedback = document.querySelector('[data-question-feedback="' + this.escapeSelector(questionId) + '"]');
+      if (!selected || !feedback) { this.notify("Please select an answer first.", "warning"); return false; }
+      const client = this.getClient();
+      if (!client || typeof client.rpc !== "function") { this.notify("Secure answer checking is not connected yet.", "error"); return false; }
+      const button = document.querySelector('[data-check-answer="' + this.escapeSelector(questionId) + '"]');
+      if (button) { button.disabled = true; button.textContent = "Checking..."; }
+      try {
+        const response = await client.rpc("eduvora_check_learning_answer", { p_question_id: questionId, p_selected_option_index: Number(selected.value) });
+        if (response.error) throw response.error;
+        const data = Array.isArray(response.data) ? response.data[0] : response.data;
+        if (!data || typeof data.is_correct !== "boolean") throw new Error("Invalid answer-check response.");
+        feedback.textContent = data.is_correct ? "Correct answer! Excellent work." : "Not quite right. Review the explanation and try again.";
+        feedback.className = "question-feedback " + (data.is_correct ? "is-correct" : "is-incorrect");
+        const solution = document.querySelector('[data-question-solution="' + this.escapeSelector(questionId) + '"]');
+        if (solution) { const exp = solution.querySelector("[data-server-explanation]"); if (exp && data.explanation) exp.innerHTML = this.renderSafeContent(data.explanation); solution.hidden = false; }
+        this.state.answers[type + ":" + questionId] = { selected: Number(selected.value), correct: data.is_correct };
+        this.emit("learning:questionanswered", { chapterId: this.state.chapterId, questionId: questionId, questionType: type, selectedAnswer: Number(selected.value), isCorrect: data.is_correct });
+        return data.is_correct;
+      } catch (error) { console.error("[EDUVORA Learning] Secure answer check failed:", error); this.notify(error.message || "Unable to check this answer.", "error"); return false; }
+      finally { if (button) { button.disabled = false; button.textContent = "Check answer"; } }
     },
-
     getCorrectOptionIndex(answer, options) {
       if (answer === undefined || answer === null) return null;
 
@@ -1041,7 +989,7 @@
         });
 
       this.setText(
-        "[data-chapter-progress-percentage]",
+        "[data-learning-progress-percentage], [data-chapter-progress-percentage]",
         `${percentage}%`
       );
 
