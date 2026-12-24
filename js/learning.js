@@ -68,8 +68,8 @@
       chapterDescription: "[data-learning-chapter-description], [data-chapter-description]",
       notes: "[data-learning-notes], #learningNotes",
       formulas: "[data-learning-formulas], #learningFormulas",
-      practice: "[data-practice-questions], #practiceQuestions",
-      pyqs: "[data-pyq-questions], #pyqQuestions",
+      practice: "[data-learning-practice], [data-practice-questions], #practiceQuestions",
+      pyqs: "[data-learning-pyqs], [data-pyq-questions], #pyqQuestions",
       videos: "[data-learning-videos], #learningVideos",
       tabs: "[data-learning-tab]",
       panels: "[data-learning-panel]",
@@ -365,7 +365,7 @@
 
       return this.queryPublished(
         "practice",
-        { chapter_id: chapterId, question_type: "practice" },
+        { chapter_id: chapterId, question_type: "practice", question_format: "mcq" },
         {
           select: "id,chapter_id,exam_id,question_text,question_format,options,explanation,difficulty,marks,negative_marks,language,created_at",
           orderBy: "created_at",
@@ -382,7 +382,7 @@
 
       const questions = await this.queryPublished(
         "pyqs",
-        { chapter_id: chapterId, question_type: "pyq", is_verified: true },
+        { chapter_id: chapterId, question_type: "pyq", question_format: "mcq", is_verified: true },
         {
           select: "id,chapter_id,exam_id,question_text,question_format,options,explanation,difficulty,marks,negative_marks,exam_year,source_name,language,created_at",
           orderBy: "exam_year",
