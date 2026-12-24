@@ -15,10 +15,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const canvasHost = $("[data-ev3d-canvas]");
   const titleNode = document.querySelector("[data-learning-chapter-title]");
   const params = new URLSearchParams(location.search);
-  const chapterTitle = (titleNode?.textContent || params.get("chapterName") || "").trim();
-  const subject = (document.querySelector("[data-learning-subject]")?.textContent || params.get("subjectName") || "").trim();
-  const context = (chapterTitle + " " + subject + " " + params.get("exam")).toLowerCase();
-  if (/units? and measurements|measurement and units/.test(context)) { host.dataset.initialized = "false"; return; }
+  // Prefer URL chapter identity: the visible title is populated asynchronously by the catalog.
+  const chapterTitle = (params.get("chapterName") || params.get("catalogChapter") || titleNode?.textContent || "").trim();
+  const subject = (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").trim();
+  const chapterSlug = (params.get("catalogChapter") || "").toLowerCase();
+  const context = (chapterTitle + " " + subject + " " + params.get("exam") + " " + chapterSlug).toLowerCase();
+  if (/units?[-\s]+and[-\s]+measurements|measurement[-\s]+and[-\s]+units/.test(context)) { host.dataset.initialized = "false"; return; }
 
   const lessons = {
     motion: {
