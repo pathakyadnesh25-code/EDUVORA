@@ -71,6 +71,9 @@
     }
 
     if (elapsed) elapsed.textContent = formatDuration(currentActiveMs());
+    try {
+      sessionStorage.setItem(STORAGE_KEY, String(currentActiveMs()));
+    } catch (_) {}
     if (status) {
       const active = activeSince !== null && document.visibilityState === "visible";
       status.textContent = active ? "Counting active visit" : "Visit timer paused";
