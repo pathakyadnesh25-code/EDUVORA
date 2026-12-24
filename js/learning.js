@@ -97,8 +97,6 @@
         this.loadChapter(this.state.chapterId);
       } else if (new URLSearchParams(window.location.search).has("catalogChapter")) {
         this.resolveCatalogChapter();
-      } else {
-        this.showCatalogPendingState("Choose a chapter from the chapter catalogue to open its learning resources.");
       }
 
       return this;
@@ -131,40 +129,94 @@
 
     async resolveCatalogChapter() {
       const params = new URLSearchParams(window.location.search);
-      const slug = params.get("catalogChapter");
-      const examId = params.get("exam");
+      const chapterSlug = params.get("catalogChapter");
+      const examSlugOrId = params.get("exam");
       const subjectName = params.get("subjectName") || params.get("subject");
-      if (!slug || !examId || !subjectName) {
+
+      if (!chapterSlug || !examSlugOrId || !subjectName) {
         this.showCatalogPendingState("Chapter details are incomplete. Return to the chapter catalogue and open a chapter again.");
         return null;
       }
+
       const client = this.getClient();
       if (!client?.from) {
-        this.showCatalogPendingState("The chapter workspace is ready. Connect the learning database to load published notes, formulas, videos and questions.");
+        this.showCatalogPendingState("The learning database is not connected. Please refresh after the database connection is restored.");
         return null;
       }
-      const subjectSlug = String(subjectName).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+      const subjectSlug = String(subjectName)
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+
       try {
-        const { data: subject, error: subjectError } = await client.from("subjects").select("id").eq("exam_id", examId).eq("slug", subjectSlug).maybeSingle();
+        // Catalogue URLs contain the exam slug (e.g. jee-main), while
+        // subjects.exam_id stores the exams table UUID. Resolve that UUID first.
+        let examUuid = null;
+        const { data: examRecord, error: examError } = await client
+          .from("exams")
+          .select("id")
+          .eq("slug", examSlugOrId)
+          .maybeSingle();
+
+        if (examError) throw examError;
+        examUuid = examRecord?.id || null;
+
+        // Also support direct links that already contain an exam UUID.
+        if (!examUuid && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(examSlugOrId)) {
+          examUuid = examSlugOrId;
+        }
+
+        if (!examUuid) {
+          this.showCatalogPendingState("This examination is not yet linked to a published database record. Please return to the examination catalogue.");
+          return null;
+        }
+
+        const { data: subject, error: subjectError } = await client
+          .from("subjects")
+          .select("id")
+          .eq("exam_id", examUuid)
+          .eq("slug", subjectSlug)
+          .maybeSingle();
+
         if (subjectError) throw subjectError;
+
         if (!subject?.id) {
-          this.showCatalogPendingState("This subject has not been published in the learning database yet. The chapter catalogue remains available while its learning content is prepared.");
+          this.showCatalogPendingState("This subject is not yet published for the selected examination. Its catalogue remains available while learning content is prepared.");
           return null;
         }
-        const { data: chapter, error: chapterError } = await client.from("chapters").select("id").eq("subject_id", subject.id).eq("slug", slug).maybeSingle();
+
+        const { data: chapter, error: chapterError } = await client
+          .from("chapters")
+          .select("id")
+          .eq("subject_id", subject.id)
+          .eq("slug", chapterSlug)
+          .maybeSingle();
+
         if (chapterError) throw chapterError;
+
         if (!chapter?.id) {
-          this.showCatalogPendingState("This chapter is listed in the catalogue, but its learning record has not been published in the database yet.");
+          this.showCatalogPendingState("This chapter is listed in the catalogue but does not yet have a matching published database record.");
           return null;
         }
+
+        this.state.examId = examUuid;
         this.state.subjectId = subject.id;
         this.state.chapterId = chapter.id;
+        document.documentElement.dataset.examId = examUuid;
         document.documentElement.dataset.subjectId = subject.id;
         document.documentElement.dataset.chapterId = chapter.id;
+
         return this.loadChapter(chapter.id);
       } catch (error) {
-        console.error("[EDUVORA Learning] Chapter lookup failed:", error);
-        this.showCatalogPendingState("The chapter record could not be loaded. Check the Supabase schema and chapter publishing status.");
+        console.error("[EDUVORA Learning] Catalogue chapter lookup failed:", {
+          exam: examSlugOrId,
+          subject: subjectSlug,
+          chapter: chapterSlug,
+          error
+        });
+        this.showCatalogPendingState("We could not match this chapter to its Supabase record. The lookup now checks the examination UUID, subject slug and chapter slug separately; see the browser console for the exact database error if it persists.");
         return null;
       }
     },
@@ -977,6 +1029,10 @@
         button.classList.add("is-completed");
       }
 
+      this.emit("learning:chaptercompleted", {
+        chapterId: this.state.chapterId,
+        completionPercent: 100
+      });
       this.notify("Chapter completion saved to your learning progress.", "success");
       return true;
     },
