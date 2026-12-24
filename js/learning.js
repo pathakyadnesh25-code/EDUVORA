@@ -58,6 +58,7 @@
 
     tables: {
       chapters: "chapters",
+      chapters: "chapters",
       notes: "chapter_notes",
       formulas: "chapter_formulas",
       practice: "questions",
@@ -474,14 +475,10 @@
     },
 
     async loadPracticeQuestions(chapterId) {
-      /*
-       * Original practice questions only.
-       * Never merge PYQ records into this collection.
-       */
-
+      // Load every published practice format; PYQs remain in their own tab.
       return this.queryPublished(
         "practice",
-        { chapter_id: chapterId, question_type: "practice", question_format: "mcq" },
+        { chapter_id: chapterId, question_type: "practice" },
         {
           select: "id,chapter_id,exam_id,question_text,question_format,options,explanation,difficulty,marks,negative_marks,language,created_at",
           orderBy: "created_at",
@@ -498,7 +495,7 @@
 
       const questions = await this.queryPublished(
         "pyqs",
-        { chapter_id: chapterId, question_type: "pyq", question_format: "mcq", is_verified: true },
+        { chapter_id: chapterId, question_type: "pyq", is_verified: true },
         {
           select: "id,chapter_id,exam_id,question_text,question_format,options,explanation,difficulty,marks,negative_marks,exam_year,source_name,language,created_at",
           orderBy: "exam_year",
