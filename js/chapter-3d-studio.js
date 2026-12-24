@@ -8,21 +8,22 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 (() => {
   "use strict";
   const host = document.querySelector("[data-ev3d-studio]");
-  if (!host || host.dataset.initialized === "true") return;
-  host.dataset.initialized = "true";
+  if (!host || host.dataset.initialized === "true" || host.dataset.initialized === "chapter4") return;
 
   const $ = (s) => host.querySelector(s);
   const canvasHost = $("[data-ev3d-canvas]");
   const titleNode = document.querySelector("[data-learning-chapter-title]");
   const params = new URLSearchParams(location.search);
-  // Prefer URL chapter identity: the visible title is populated asynchronously by the catalog.
+  // Resolve chapter identity before claiming the shared studio. Dedicated modules own chapters 1–4.
   const chapterTitle = (params.get("chapterName") || params.get("catalogChapter") || titleNode?.textContent || "").trim();
   const subject = (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").trim();
   const chapterSlug = (params.get("catalogChapter") || "").toLowerCase();
+  const chapterNumber = params.get("chapterNumber") || "";
   const context = (chapterTitle + " " + subject + " " + params.get("exam") + " " + chapterSlug).toLowerCase();
-  if (/units?[-\s]+and[-\s]+measurements|measurement[-\s]+and[-\s]+units/.test(context)) { host.dataset.initialized = "false"; return; }
-  if (/motion[-\s]+in[-\s]+a[-\s]+straight[-\s]+line|straight[-\s]+line|motion[-\s]+in[-\s]+a[-\s]+plane/.test(context)) { host.dataset.initialized = "false"; return; }
-  if (/laws?[-\s]+of[-\s]+motion|newton/.test(context)) { host.dataset.initialized = "false"; return; }
+  if (/units?[-\s]+and[-\s]+measurements|measurement[-\s]+and[-\s]+units/.test(context) || (chapterNumber === "1" && /physics/i.test(subject))) return;
+  if (/motion[-\s]+in[-\s]+a[-\s]+straight[-\s]+line|straight[-\s]+line|motion[-\s]+in[-\s]+a[-\s]+plane/.test(context) || (chapterNumber === "2" && /physics/i.test(subject)) || (chapterNumber === "3" && /physics/i.test(subject))) return;
+  if (/laws?[-\s]+of[-\s]+motion|newton/.test(context) || (chapterNumber === "4" && /physics/i.test(subject))) return;
+  host.dataset.initialized = "true";
 
   const lessons = {
     motion: {
