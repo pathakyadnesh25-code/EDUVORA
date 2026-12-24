@@ -11,7 +11,7 @@ selected_text:=COALESCE(q.options->p_selected_option_index->>'text',q.options->p
 IF jsonb_typeof(q.correct_answer)='object' THEN expected:=COALESCE(q.correct_answer->>'index',q.correct_answer->>'answer',q.correct_answer->>'option',q.correct_answer->>'value');
 ELSIF jsonb_typeof(q.correct_answer)='string' THEN expected:=q.correct_answer#>>'{}'; ELSE expected:=q.correct_answer::text; END IF;
 expected:=btrim(COALESCE(expected,''));
-IF expected ~ '^[0-9]+$' THEN expected_index:=expected::integer; correct:=expected_index=p_selected_option_index OR expected_index-1=p_selected_option_index;
+IF expected ~ '^[0-9]+$' THEN expected_index:=expected::integer; correct:=expected_index=p_selected_option_index; -- Numeric answers use zero-based option indexes.
 ELSIF expected ~* '^[A-Z]$' THEN expected_index:=ascii(upper(expected))-ascii('A'); correct:=expected_index=p_selected_option_index;
 ELSE correct:=lower(expected)=lower(COALESCE(selected_text,'')); END IF;
 RETURN jsonb_build_object('is_correct',correct,'explanation',COALESCE(q.explanation,''),'correct_option_index',expected_index);
