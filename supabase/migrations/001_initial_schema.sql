@@ -30,6 +30,9 @@ create table if not exists public.subjects (
   unique (exam_id, slug)
 );
 
+-- Upgrade an existing subjects table created by an earlier setup.
+alter table public.subjects add column if not exists is_published boolean not null default false;
+
 create table if not exists public.chapters (
   id uuid primary key default gen_random_uuid(),
   subject_id uuid not null references public.subjects(id) on delete cascade,
