@@ -215,11 +215,16 @@
 
     const supabase = getSupabase();
 
-    if (!supabase) return Promise.resolve(null);
+    if (!supabase?.auth) return Promise.resolve(null);
 
-    return supabase.auth.getUser().then(({ data, error }) => {
-      if (error) return null;
-      return data?.user?.id || null;
+    // getSession reads the locally persisted session and returns null
+    // for signed-out visitors without raising AuthSessionMissingError.
+    return supabase.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.warn("[EDUVORA Subscription] Session check failed:", error.message);
+        return null;
+      }
+      return data?.session?.user?.id || null;
     });
   }
 
