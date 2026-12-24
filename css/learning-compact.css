@@ -1,0 +1,112 @@
+/* EDUVORA — compact, focused learning layout */
+.chapter-page {
+  width: min(100% - 32px, 1040px);
+  padding-top: 24px;
+  padding-bottom: 52px;
+}
+.chapter-hero {
+  padding: 22px 24px;
+  margin-bottom: 16px;
+}
+.chapter-hero h1 { font-size: clamp(1.55rem, 3vw, 2.15rem); }
+.chapter-hero p { max-width: 680px; font-size: .9rem; line-height: 1.55; }
+.chapter-meta { margin-top: 12px; gap: 8px; }
+.chapter-meta span { padding: 5px 9px; font-size: .74rem; }
+.learning-actions { margin-top: 14px; gap: 8px; }
+.learning-progress { padding: 14px 17px; margin-bottom: 16px; }
+.learning-progress-header { margin-bottom: 8px; }
+.learning-progress-header h2 { font-size: 1rem; margin: 0; }
+.learning-progress-header strong { font-size: 1.05rem; }
+.learning-progress-track { height: 7px; }
+.learning-tabs { gap: 7px; padding: 3px 1px 10px; margin-bottom: 10px; }
+.learning-tab { padding: 9px 13px; font-size: .8rem; border-radius: 9px; }
+.learning-panel {
+  width: min(100%, 920px);
+  margin-inline: auto;
+  padding: 18px;
+  min-height: 0;
+  border-radius: 14px;
+}
+.learning-panel h2 { font-size: 1.08rem; margin-bottom: 6px; }
+.learning-description { max-width: 720px; font-size: .8rem; line-height: 1.55; margin-bottom: 13px; }
+.resource-list { gap: 10px; width: 100%; }
+.learning-note,
+.formula-card,
+.question-card,
+.learning-video-card {
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin: 0;
+}
+.learning-note__header,
+.formula-card__header { gap: 9px; margin-bottom: 9px; }
+.learning-note__header h3,
+.formula-card__header h3 { font-size: .98rem; line-height: 1.35; margin: 0; }
+.learning-note__number,
+.formula-card__number { width: 25px; height: 25px; min-width: 25px; font-size: .75rem; }
+.learning-note__content {
+  max-height: 390px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px 5px 2px 0;
+  font-size: .86rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.learning-note__content h2,
+.learning-note__content h3,
+.learning-note__content h4 { font-size: 1rem; margin: 12px 0 6px; }
+.learning-note__content p { margin: 0 0 9px; }
+.learning-note__content ul,
+.learning-note__content ol { padding-left: 20px; margin: 6px 0 10px; }
+.formula-card__expression {
+  padding: 10px 12px;
+  margin: 8px 0;
+  border-radius: 9px;
+  overflow-x: auto;
+  font-size: .95rem;
+}
+.formula-card__expression code { white-space: normal; overflow-wrap: anywhere; }
+.formula-card__explanation { font-size: .8rem; line-height: 1.5; margin: 7px 0 10px; }
+.question-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 9px; font-size: .72rem; }
+.question-type, .question-year { font-size: .7rem; }
+.question-card__body { font-size: .9rem; line-height: 1.55; margin-bottom: 11px; overflow-wrap: anywhere; }
+.question-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.question-option { min-width: 0; padding: 9px 10px; border-radius: 9px; gap: 8px; font-size: .82rem; line-height: 1.4; }
+.question-option__text { min-width: 0; overflow-wrap: anywhere; }
+.question-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.question-card__actions .btn,
+.learning-note .btn,
+.formula-card .btn { padding: 7px 11px; font-size: .75rem; }
+.question-feedback,
+.question-solution { margin-top: 9px; font-size: .82rem; line-height: 1.55; overflow-wrap: anywhere; }
+.learning-notice { max-width: 850px; margin: 12px auto 0; padding: 10px 12px; font-size: .76rem; }
+.chapter-bottom-grid { gap: 10px; margin-top: 16px; }
+.chapter-bottom-card { padding: 14px; }
+.chapter-bottom-card h3 { font-size: .88rem; }
+.chapter-bottom-card p { font-size: .76rem; }
+.notes-page { width: min(100% - 32px, 1040px); padding: 24px 0 52px; }
+.notes-hero { padding: 22px; margin-bottom: 16px; }
+.notes-hero h1 { font-size: clamp(1.55rem, 3vw, 2.15rem); }
+.notes-hero p { font-size: .88rem; line-height: 1.55; }
+.notes-layout { grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; }
+.notes-content, .notes-sidebar { padding: 16px; }
+.notes-list { gap: 10px; }
+.notes-content h2, .notes-sidebar h2 { font-size: 1rem; margin-bottom: 10px; }
+.notes-tip { margin-top: 12px; padding: 11px; font-size: .76rem; }
+@media (max-width: 800px) {
+  .notes-layout { grid-template-columns: 1fr; }
+  .learning-panel { width: 100%; }
+}
+@media (max-width: 600px) {
+  .chapter-page, .notes-page { width: calc(100% - 22px); }
+  .chapter-hero, .learning-panel, .notes-hero, .notes-content, .notes-sidebar { padding: 14px; }
+  .learning-note, .formula-card, .question-card, .learning-video-card { padding: 12px; }
+  .question-options { grid-template-columns: 1fr; }
+  .learning-note__content { max-height: 320px; font-size: .82rem; }
+  .learning-tab { padding: 8px 10px; font-size: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learning-panel, .learning-note, .formula-card, .question-card { scroll-behavior: auto; transition: none; }
+}
