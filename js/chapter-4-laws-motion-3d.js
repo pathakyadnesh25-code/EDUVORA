@@ -6,11 +6,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   if (!host || host.dataset.initialized === "true") return;
   const params = new URLSearchParams(location.search);
   const title = document.querySelector("[data-learning-chapter-title]")?.textContent || "";
+  const subject = params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "";
   const context = [params.get("chapterName"), params.get("catalogChapter"), title].filter(Boolean).join(" ").toLowerCase();
-  if (!/(laws?[-\s]+of[-\s]+motion|newton)/.test(context)) return;
+  const isChapterFourPhysics = params.get("chapterNumber") === "4" && /physics/i.test(subject);
+  if (!isChapterFourPhysics && !/(laws?[-\s]+of[-\s]+motion|newton)/.test(context)) return;
   const canvas = host.querySelector("[data-ev3d-canvas]");
   if (!canvas) return;
-  host.dataset.initialized = "true";
+  host.dataset.initialized = "chapter4";
   host.classList.add("ev3d-laws-theme");
   const $ = s => host.querySelector(s);
   const lab = document.createElement("div");
