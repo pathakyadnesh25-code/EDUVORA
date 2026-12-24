@@ -98,7 +98,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   let running = true;
   let elapsed = 0;
   let current = { force:20, mass:2, distance:5, angle:0 };
-  let modelObjects = [];\n  let activeModelData = null;
+  let modelObjects = [];
+  let activeModelData = null;
   let drag = false, lastX=0, lastY=0;
 
   function addMesh(geometry, material, position, parent=world) {
