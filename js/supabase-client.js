@@ -638,25 +638,30 @@
   --------------------------------------------------------- */
 
   function bindForms() {
-    document.querySelectorAll(SELECTORS.loginForm).forEach(form => {
+    // The login page intentionally reuses one form for login and
+    // registration. Resolve the active mode at submit time rather
+    // than capturing the mode when the page first loads.
+    const accountForms = document.querySelectorAll(
+      "#loginForm, #registerForm, [data-auth-form='login'], [data-auth-form='register']"
+    );
+
+    accountForms.forEach(form => {
       if (form.dataset.eduvoraBound) return;
 
       form.dataset.eduvoraBound = "true";
 
       form.addEventListener("submit", event => {
         event.preventDefault();
-        handleLoginForm(form);
-      });
-    });
 
-    document.querySelectorAll(SELECTORS.registerForm).forEach(form => {
-      if (form.dataset.eduvoraBound) return;
+        const mode =
+          form.dataset.authForm ||
+          (form.id === "registerForm" ? "register" : "login");
 
-      form.dataset.eduvoraBound = "true";
-
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-        handleRegisterForm(form);
+        if (mode === "register") {
+          handleRegisterForm(form);
+        } else {
+          handleLoginForm(form);
+        }
       });
     });
 
