@@ -724,18 +724,15 @@
       today: formatMinutes(study.todayMinutes),
       weekly: formatMinutes(study.weeklyMinutes),
       monthly: formatMinutes(study.monthlyMinutes),
-      total: formatMinutes(study.totalMinutes)
+      total: formatMinutes(study.totalMinutes),
+      totalStudyTime: formatMinutes(study.totalMinutes),
+      weeklyStudyTime: formatMinutes(study.weeklyMinutes)
     };
 
-    document.querySelectorAll("[data-analytics-time]").forEach(
-      (element) => {
-        const key = element.dataset.analyticsTime;
-
-        if (values[key] !== undefined) {
-          element.textContent = values[key];
-        }
-      }
-    );
+    document.querySelectorAll("[data-analytics-time]").forEach(element => {
+      const key = element.dataset.analyticsTime || element.dataset.stat;
+      if (values[key] !== undefined) element.textContent = values[key];
+    });
 
     const dailyGoal = CONFIG.defaultDailyGoalMinutes;
 
@@ -769,7 +766,9 @@
 
     const values = {
       completed: topics.completedTopics,
+      completedTopics: topics.completedTopics,
       total: topics.totalTopics,
+      totalTopics: topics.totalTopics,
       completion: `${topics.completionPercentage}%`,
       accuracy: `${topics.accuracy}%`,
       attempted: topics.attempted,
@@ -777,14 +776,9 @@
       incorrect: topics.incorrect
     };
 
-    document.querySelectorAll(
-      "[data-analytics-topic]"
-    ).forEach((element) => {
-      const key = element.dataset.analyticsTopic;
-
-      if (values[key] !== undefined) {
-        element.textContent = values[key];
-      }
+    document.querySelectorAll("[data-analytics-topic]").forEach(element => {
+      const key = element.dataset.analyticsTopic || element.dataset.stat;
+      if (values[key] !== undefined) element.textContent = values[key];
     });
 
     document.querySelectorAll(
