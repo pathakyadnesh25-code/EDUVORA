@@ -361,7 +361,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       spring:buildSpring, power:buildPower, collision:buildCollision
     };
     const selected=topics.find(t=>t[0]===activeTopic);
-    const output=builders[activeTopic](v);\n    activeModelData=output;
+    const output=builders[activeTopic](v);
+    activeModelData=output;
     host.querySelector("[data-ev3d-main-title]").textContent="Work, Energy and Power · 3D Concept Studio";
     host.querySelector("[data-ev3d-title]").textContent=selected[1];
     host.querySelector("[data-ev3d-explanation]").textContent="This experiment has its own 3D model. Adjust the values and watch the dimensions, motion, vectors and energy representation change with the live calculation.";
