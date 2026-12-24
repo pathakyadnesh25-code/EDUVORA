@@ -417,7 +417,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       inelastic:["Coefficient of restitution","First mass","Initial speed","Angle"]
     }[activeTopic];
     const inputs=controls.querySelectorAll(".ev3d-wep-slider label");
-    inputs.forEach((label,i)=>{label.childNodes[0].textContent=labels[i]+" ";});\n    $("[data-wep-force]").disabled=activeTopic==="collision";
+    inputs.forEach((label,i)=>{label.childNodes[0].textContent=labels[i]+" ";});
+    $("[data-wep-force]").disabled=activeTopic==="collision";
   }
 
   $("[data-wep-topic]").addEventListener("change",event=>{
