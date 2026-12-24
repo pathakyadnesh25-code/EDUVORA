@@ -8,6 +8,17 @@
 
   const STORAGE_KEY = "eduvora:active-visit-ms:v1";
   const TIME_ZONE = "Asia/Kolkata";
+
+  // Display the clock widget only on the site's actual homepage.
+  // Visit-time tracking continues on visible inner pages.
+  const scriptUrl = document.currentScript && document.currentScript.src;
+  const siteRootPath = scriptUrl
+    ? new URL("../", scriptUrl).pathname
+    : new URL("./", window.location.href).pathname;
+  const currentPath = window.location.pathname
+    .replace(/index\.html$/i, "")
+    .replace(/\/?$/, "/");
+  const isHomePage = currentPath === siteRootPath;
   let accumulatedMs = 0;
   let activeSince = null;
   let ticker = null;
@@ -102,6 +113,7 @@
   }
 
   function mount() {
+    if (!isHomePage) return;
     if (document.getElementById("eduvora-time-widget")) return;
 
     const style = document.createElement("style");
