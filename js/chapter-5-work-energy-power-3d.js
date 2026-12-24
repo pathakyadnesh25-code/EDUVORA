@@ -28,7 +28,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     ["conservation", "Conservation of mechanical energy"],
     ["spring", "Elastic potential energy (spring)"],
     ["power", "Power and rate of doing work"],
-    ["collision", "Elastic collision"],\n    ["inelastic", "Inelastic collision"]
+    ["collision", "Elastic collision"],
+    ["inelastic", "Inelastic collision"]
   ];
 
   const controls = document.createElement("section");
@@ -412,7 +413,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       conservation:["Reference force","Object mass","Initial height","Angle"],
       spring:["Spring constant control","Attached mass","Extension","Angle"],
       power:["Driving force","System mass","Velocity","Angle"],
-      collision:["Initial speed reference","First mass","Initial speed","Angle"],\n      inelastic:["Coefficient of restitution","First mass","Initial speed","Angle"]
+      collision:["Initial speed reference","First mass","Initial speed","Angle"],
+      inelastic:["Coefficient of restitution","First mass","Initial speed","Angle"]
     }[activeTopic];
     const inputs=controls.querySelectorAll(".ev3d-wep-slider label");
     inputs.forEach((label,i)=>{label.childNodes[0].textContent=labels[i]+" ";});
