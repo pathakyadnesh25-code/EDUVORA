@@ -15,12 +15,11 @@
    7. Support daily study goals.
    8. Notify the dashboard when data changes.
 
-   Required Supabase tables:
-   - student_study_sessions
-   - student_topic_performance
-
-   Database schema and RLS policies will be created
-   separately before production deployment.
+   Uses the existing Supabase tables:
+   - study_sessions
+   - student_chapter_progress
+   - student_question_performance
+   - student_resource_progress
 ========================================================= */
 
 (function () {
