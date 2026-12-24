@@ -117,8 +117,8 @@ begin
       );
       execute format(
         'create trigger %I before update on public.%I for each row execute function public.eduvora_set_updated_at()',
-        'trg_' || table_name || '_updated_at',
-        table_name
+        'trg_' || v_table || '_updated_at',
+        v_table
       );
     end if;
   end loop;
