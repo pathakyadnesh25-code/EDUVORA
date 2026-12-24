@@ -712,15 +712,9 @@
             data-question-solution="${id}"
             hidden>
             ${
-              canRevealAnswer
-                ? `<p><strong>Answer:</strong> ${this.escapeHTML(String(answer))}</p>`
-                : ""
-            }
-
-            ${
               explanation
-                ? `<div>${this.renderSafeContent(explanation)}</div>`
-                : ""
+                ? `<div data-server-explanation>${this.renderSafeContent(explanation)}</div>`
+                : `<div data-server-explanation></div>`
             }
           </div>
         </article>
@@ -982,11 +976,10 @@
         ? Math.min(100, Math.round((completed / total) * 100))
         : 0;
 
-      document.querySelectorAll(this.selectors.progress)
-        .forEach(element => {
-          element.style.width = `${percentage}%`;
-          element.setAttribute("aria-valuenow", String(percentage));
-        });
+      document.querySelectorAll("[data-learning-progress-bar], [data-chapter-progress]")
+        .forEach(element => { element.style.width = `${percentage}%`; });
+      document.querySelectorAll("[data-learning-progress], [data-chapter-progress]")
+        .forEach(element => element.setAttribute("aria-valuenow", String(percentage)));
 
       this.setText(
         "[data-learning-progress-percentage], [data-chapter-progress-percentage]",
