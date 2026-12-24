@@ -73,7 +73,70 @@
     }
   }
 
-  initializeSupabaseClient();
+  const supabaseClient = initializeSupabaseClient();
+
+  /* ---------------------------------------------------------
+     LIVE DATABASE CONNECTION CHECK
+     A successful client initialization alone does not prove
+     that the project API and database are reachable.
+  --------------------------------------------------------- */
+
+  window.EDUVORA_SUPABASE_STATUS = {
+    state: supabaseClient ? "checking" : "not-configured",
+    checkedAt: null,
+    error: null
+  };
+
+  async function checkSupabaseConnection() {
+    const client = supabaseClient;
+
+    if (!client) {
+      window.EDUVORA_SUPABASE_STATUS.state = "not-configured";
+      return window.EDUVORA_SUPABASE_STATUS;
+    }
+
+    try {
+      // "exams" is an existing EDUVORA table. This performs a real
+      // authenticated PostgREST request using the browser public key.
+      const { error } = await client
+        .from("exams")
+        .select("id")
+        .limit(1);
+
+      if (error) throw error;
+
+      window.EDUVORA_SUPABASE_STATUS = {
+        state: "connected",
+        checkedAt: new Date().toISOString(),
+        error: null
+      };
+
+      console.info("[EDUVORA Supabase] Live database connection verified.");
+      window.dispatchEvent(new CustomEvent("eduvora:supabase-connected"));
+    } catch (error) {
+      window.EDUVORA_SUPABASE_STATUS = {
+        state: "error",
+        checkedAt: new Date().toISOString(),
+        error: error.message || "Supabase connection check failed."
+      };
+
+      console.error(
+        "[EDUVORA Supabase] Live database connection check failed:",
+        error
+      );
+
+      window.dispatchEvent(
+        new CustomEvent("eduvora:supabase-error", {
+          detail: window.EDUVORA_SUPABASE_STATUS
+        })
+      );
+    }
+
+    return window.EDUVORA_SUPABASE_STATUS;
+  }
+
+  window.EDUVORA_CHECK_SUPABASE = checkSupabaseConnection;
+  checkSupabaseConnection();
 
   const Auth = {};
 
