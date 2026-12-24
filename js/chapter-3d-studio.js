@@ -18,6 +18,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const chapterTitle = (titleNode?.textContent || params.get("chapterName") || "").trim();
   const subject = (document.querySelector("[data-learning-subject]")?.textContent || params.get("subjectName") || "").trim();
   const context = (chapterTitle + " " + subject + " " + params.get("exam")).toLowerCase();
+  if (/units? and measurements|measurement and units/.test(context)) { host.dataset.initialized = "false"; return; }
 
   const lessons = {
     motion: {
