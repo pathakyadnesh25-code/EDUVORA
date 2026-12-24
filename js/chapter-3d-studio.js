@@ -71,15 +71,24 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }
   };
 
-  let kind = "motion";
+  let kind = null;
   if (/dna|molecular basis|genetic|replication|nucleic acid/.test(context)) kind = "dna";
   else if (/neuron|neural|nervous|nerve|impulse/.test(context)) kind = "neuron";
   else if (/cell|cellular|organelles|biomolecule/.test(context)) kind = "cell";
   else if (/atom|atomic|electron|periodic|chemical bonding/.test(context)) kind = "atom";
   else if (/work.*energy|energy.*power|kinetic|potential energy/.test(context)) kind = "energy";
   else if (/motion|kinematic|projectile|straight line|plane/.test(context)) kind = "motion";
+  if (!kind) kind = "generic";
 
-  const lesson = lessons[kind];
+  const lesson = lessons[kind] || {
+    title: "Your chapter-specific 3D lesson is being prepared",
+    steps: [[
+      "3D lesson coming soon",
+      "This chapter has been identified, but its dedicated scientific 3D model and verified explanation are not available yet. This preview is not a substitute for the chapter lesson.",
+      "इस अध्याय का विशेष 3D मॉडल और सत्यापित व्याख्या अभी तैयार की जा रही है। यह preview अध्याय के वास्तविक पाठ का विकल्प नहीं है।",
+      "EDUVORA will add a dedicated model and reviewed explanation for this chapter."
+    ]]
+  };
   let step = 0, playing = true, language = "en", frame = 0;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const scene = new THREE.Scene();
@@ -136,13 +145,20 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     for(let i=0;i<8;i++){const a=i*Math.PI/4;const m=sphere(.17,i%2?0x7ce5c1:0xffcf72,Math.cos(a)*1.2,Math.sin(a)*.9,.2);m.scale.set(1.6,.7,.7);}
     for(let i=0;i<3;i++){const pts=[];for(let j=0;j<20;j++){const t=j/19*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(t)*(.9+i*.28),Math.sin(t)*(.55+i*.18),Math.sin(t*2)*.12));}tube(pts,.025,0x7ce5c1);}
   }
+  function buildGeneric(){
+    const grid = new THREE.GridHelper(7, 14, 0x6474bd, 0x28345f); grid.position.y = -1.7; root.add(grid);
+    const a = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), material(0x7f75ff, .35, .25)); root.add(a);
+    const b = new THREE.Mesh(new THREE.TorusKnotGeometry(.62, .12, 100, 12), material(0x55dfff, .25, .3)); b.position.set(1.7, .35, .1); root.add(b);
+    const c = new THREE.Mesh(new THREE.OctahedronGeometry(.55, 0), material(0xffbf73)); c.position.set(-1.7, -.25, .2); root.add(c);
+    movers.push({object:root,update:t=>{root.rotation.y=t*.16;root.rotation.x=Math.sin(t*.12)*.08;}});
+  }
   function buildEnergy(){
     line([new THREE.Vector3(-3,-1.8,0),new THREE.Vector3(3,-1.8,0)],0x8995c6,.5);
     const ramp=[];for(let i=0;i<=50;i++){const x=-2.8+i/50*5.6;ramp.push(new THREE.Vector3(x,-1.4+x*.42,0));}tube(ramp,.035,0x64dfff);
     const ball=sphere(.24,0xffc76c,-2.6,-.2,.1);movers.push({object:ball,update:t=>{const u=(t%4)/4;const x=-2.6+5.2*u;ball.position.set(x,-.2+x*.42+Math.sin(u*Math.PI)*.15,.1);}});
     for(let i=0;i<4;i++){const m=sphere(.055,0x8b8cff,-2.2+i*1.25,-1.5+i*.45,.1);movers.push({object:m,update:t=>{m.scale.setScalar(.8+.25*Math.sin(t*2+i));}});}
   }
-  ({motion:buildMotion,atom:buildAtom,dna:buildDNA,neuron:buildNeuron,cell:buildCell,energy:buildEnergy}[kind] || buildMotion)();
+  ({motion:buildMotion,atom:buildAtom,dna:buildDNA,neuron:buildNeuron,cell:buildCell,energy:buildEnergy,generic:buildGeneric}[kind])();
 
   const starGeo=new THREE.BufferGeometry(), starPos=[];for(let i=0;i<350;i++)starPos.push((Math.random()-.5)*18,(Math.random()-.5)*11,(Math.random()-.5)*7-2);
   starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x9daaff,size:.018,transparent:true,opacity:.7}));scene.add(stars);
@@ -154,11 +170,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   renderer.domElement.addEventListener("pointercancel",()=>dragging=false);
   function resize(){const w=canvasHost.clientWidth||640,h=canvasHost.clientHeight||380;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
   const ro=new ResizeObserver(resize);ro.observe(canvasHost);
-  function render(){if(!document.hidden){frame+=playing&&!reduced?.012:0;root.rotation.x+=(rotX-root.rotation.x)*.06;if(kind!=="dna")root.rotation.y+=(rotY-root.rotation.y)*.06;else root.rotation.y+=playing?.0015:0;movers.forEach(m=>m.update(frame));stars.rotation.y=frame*.006;renderer.render(scene,camera);}requestAnimationFrame(render);}
+  function render(){if(!document.hidden){frame += (playing && !reduced) ? .012 : 0;root.rotation.x+=(rotX-root.rotation.x)*.06;if(kind!=="dna")root.rotation.y+=(rotY-root.rotation.y)*.06;else root.rotation.y += playing ? .0015 : 0;movers.forEach(m=>m.update(frame));stars.rotation.y=frame*.006;renderer.render(scene,camera);}requestAnimationFrame(render);}
   resize();render();
 
   const title=$("[data-ev3d-title]"), explanation=$("[data-ev3d-explanation]"), keypoint=$("[data-ev3d-keypoint]"), count=$("[data-ev3d-count]"), progress=$("[data-ev3d-progress]");
-  function updateStep(){const s=lesson.steps[step];title.textContent=s[0];explanation.textContent=language==="en"?s[1]:s[2];keypoint.textContent=s[3];count.textContent="LESSON "+(step+1)+" / "+lesson.steps.length;progress.style.width=((step+1)/lesson.steps.length*100)+"%";$(" [data-ev3d-prev]")?.toggleAttribute("disabled",step===0);$("[data-ev3d-next]")?.toggleAttribute("disabled",step===lesson.steps.length-1);}
+  function updateStep(){const s=lesson.steps[step];title.textContent=s[0];explanation.textContent=language==="en"?s[1]:s[2];keypoint.textContent=s[3];count.textContent="LESSON "+(step+1)+" / "+lesson.steps.length;progress.style.width=((step+1)/lesson.steps.length*100)+"%";$("[data-ev3d-prev]")?.toggleAttribute("disabled",step===0);$("[data-ev3d-next]")?.toggleAttribute("disabled",step===lesson.steps.length-1);}
   $("[data-ev3d-main-title]").textContent=lesson.title;
   $("[data-ev3d-lang]").addEventListener("click",e=>{language=language==="en"?"hi":"en";e.currentTarget.textContent=language==="en"?"हिन्दी":"English";updateStep();});
   $("[data-ev3d-prev]").addEventListener("click",()=>{step=Math.max(0,step-1);updateStep();});
