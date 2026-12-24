@@ -188,3 +188,85 @@
   .ev3d-studio.ev3d-laws-theme .ev3d-side{padding:14px}
   .ev3d-studio.ev3d-laws-theme .ev3d-laws-lab{padding:12px}
 }
+
+/* Chapter 05 — Work, Energy and Power: concept studio */
+.ev3d-studio.ev3d-wep-theme{
+  border-color:rgba(88,218,231,.38);
+  background:linear-gradient(145deg,#08192b 0%,#121b36 52%,#211633 100%);
+  box-shadow:0 24px 70px rgba(0,0,0,.34),0 0 42px rgba(69,205,221,.08);
+}
+.ev3d-studio.ev3d-wep-theme .ev3d-head{
+  background:linear-gradient(90deg,rgba(39,204,218,.13),rgba(153,112,255,.13));
+}
+.ev3d-studio.ev3d-wep-theme .ev3d-kicker{color:#7de7ed}
+.ev3d-studio.ev3d-wep-theme .ev3d-tag{
+  color:#a5f4ed;border-color:rgba(91,224,216,.38);background:rgba(30,173,177,.12)
+}
+.ev3d-studio.ev3d-wep-theme .ev3d-viewport{
+  min-height:490px;
+  background:
+    radial-gradient(ellipse at 52% 38%,rgba(42,127,151,.38),transparent 48%),
+    radial-gradient(ellipse at 50% 62%,#19364e 0%,#10243b 48%,#081525 100%);
+}
+.ev3d-studio.ev3d-wep-theme .ev3d-viewport canvas{
+  display:block;width:100%;height:100%;min-height:490px;filter:saturate(1.13) contrast(1.04)
+}
+.ev3d-studio.ev3d-wep-theme .ev3d-side{
+  background:linear-gradient(155deg,rgba(10,37,55,.97),rgba(29,23,55,.97));
+}
+.ev3d-studio.ev3d-wep-theme .ev3d-step-count{color:#78e5e5}
+.ev3d-studio.ev3d-wep-theme .ev3d-keypoint{
+  border-color:rgba(95,223,216,.24);
+  background:linear-gradient(135deg,rgba(27,178,180,.12),rgba(119,95,224,.12));
+}
+.ev3d-wep-controls{
+  display:grid;gap:12px;padding:15px;margin:0 0 12px;
+  border:1px solid rgba(105,222,224,.27);border-radius:16px;
+  background:linear-gradient(145deg,rgba(9,47,62,.84),rgba(30,27,59,.88));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 28px rgba(0,0,0,.17)
+}
+.ev3d-wep-control-head{display:grid;gap:4px}
+.ev3d-wep-control-head strong{font-size:.73rem;letter-spacing:.13em;color:#8cf0e8}
+.ev3d-wep-control-head span{font-size:.67rem;line-height:1.5;color:#a9c6d4}
+.ev3d-wep-topic,.ev3d-wep-slider{display:grid;gap:6px;color:#e5f2f7;font-size:.7rem}
+.ev3d-wep-topic select{
+  width:100%;min-height:40px;padding:9px 10px;border:1px solid rgba(130,223,226,.26);
+  border-radius:10px;background:#102a40;color:#f4fcff;font:inherit
+}
+.ev3d-wep-slider label{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ev3d-wep-slider output{font-weight:800;color:#ffd18a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ev3d-wep-slider input{width:100%;accent-color:#58d9dc;cursor:ew-resize}
+.ev3d-wep-topic select:focus-visible,.ev3d-wep-slider input:focus-visible{
+  outline:2px solid #8ef2ec;outline-offset:3px
+}
+.ev3d-wep-equation-side{
+  display:grid;gap:6px;padding:12px;border-radius:12px;
+  border:1px solid rgba(255,190,105,.25);
+  background:linear-gradient(145deg,rgba(4,19,33,.94),rgba(15,35,50,.94))
+}
+.ev3d-wep-equation-side small{font-size:.6rem;letter-spacing:.14em;color:#ffd18a;font-weight:900}
+.ev3d-wep-equation-side b{font-size:.95rem;color:#fff}
+.ev3d-wep-equation-side span{font-size:.7rem;line-height:1.5;color:#c3d9e6}
+.ev3d-wep-equation-side strong{font-size:.79rem;line-height:1.5;color:#91f0ce}
+.ev3d-wep-formula{
+  position:absolute;z-index:5;left:14px;right:14px;bottom:14px;
+  display:grid;gap:5px;padding:13px 15px;max-width:620px;
+  border:1px solid rgba(111,230,225,.42);border-radius:14px;
+  background:linear-gradient(120deg,rgba(4,17,31,.94),rgba(13,36,51,.92));
+  box-shadow:0 12px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(12px);pointer-events:none
+}
+.ev3d-wep-formula small{font-size:.59rem;letter-spacing:.14em;color:#83eee4;font-weight:900}
+.ev3d-wep-formula strong{font-size:1rem;line-height:1.35;color:#fff}
+.ev3d-wep-formula span{font-size:.73rem;line-height:1.45;color:#c7dce8}
+.ev3d-wep-formula b{font-size:.81rem;line-height:1.45;color:#ffd18a}
+.ev3d-studio.ev3d-wep-theme .ev3d-btn.primary{
+  background:linear-gradient(110deg,#50d6d7,#9a8cff);color:#071c2a;font-weight:800
+}
+@media(max-width:760px){
+  .ev3d-studio.ev3d-wep-theme .ev3d-viewport,
+  .ev3d-studio.ev3d-wep-theme .ev3d-viewport canvas{min-height:410px}
+  .ev3d-wep-formula{left:8px;right:8px;bottom:8px;padding:10px 12px}
+  .ev3d-wep-formula strong{font-size:.9rem}
+  .ev3d-wep-controls{padding:12px}
+}
