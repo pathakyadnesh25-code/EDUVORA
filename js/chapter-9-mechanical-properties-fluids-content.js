@@ -79,7 +79,19 @@
     };
     const current = learning?.getResources?.("notes") || [];
     if (!current.length) put("[data-learning-notes]", '<div class="learning-content-source">EDUVORA chapter learning pack · curated study notes</div>'+notes.map((n,i)=>card(n[0],n[1])).join(""));
-    if (!(learning?.getResources?.("formulas") || []).length) put("[data-learning-formulas]", '<div class="learning-content-source">EDUVORA formula sheet · 21 key relations</div>'+formulas.map((f,i)=>card(f[0],'<div class="formula-card__expression"><code>'+f[1]+'</code></div><p>'+f[2]+'</p>',"formula-card")).join(""));
+    {
+      const formulaTarget=document.querySelector("[data-learning-formulas]");
+      if(formulaTarget){
+        const existing=formulaTarget.textContent||"";
+        const missing=formulas.filter(f=>!existing.includes(f[1]));
+        if(missing.length){
+          if(!formulaTarget.querySelector(".eduvora-local-formula-heading")){
+            const heading=document.createElement("div");heading.className="learning-content-source eduvora-local-formula-heading";heading.textContent="EDUVORA chapter formula supplement · "+formulas.length+" core relations";formulaTarget.appendChild(heading);
+          }
+          formulaTarget.insertAdjacentHTML("beforeend",missing.map(f=>card(f[0],'<div class="formula-card__expression"><code>'+f[1]+'</code></div><p>'+f[2]+'</p>',"formula-card")).join(""));
+        }
+      }
+    }
     if (!(learning?.getResources?.("practice") || []).length) {
       const html = questions.map((q,i)=>'<article class="question-card"><h3>Q'+(i+1)+'. '+q.q+'</h3><ol type="A">'+q.o.map(o=>'<li>'+o+'</li>').join("")+'</ol><details><summary>Show answer and explanation</summary><p><b>Answer: '+q.o[q.a]+'</b></p><p>'+q.e+'</p></details></article>').join("");
       put("[data-learning-practice]", '<div class="learning-content-source">Original JEE Main-style practice · 10 questions</div>'+html);
