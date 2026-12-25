@@ -92,10 +92,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       energyBars[0].scale.y=Math.max(.04,K/(.5*v.k*v.A*v.A));energyBars[1].scale.y=Math.max(.04,U/(.5*v.k*v.A*v.A));energyBars[0].position.y=-1.3+energyBars[0].scale.y*.5;energyBars[1].position.y=-1.3+energyBars[1].scale.y*.5;
       pendulum.visible=topic==="pendulum";circle.visible=topic==="projection";projection.visible=topic==="projection";energyGroup.visible=topic==="energy";driveBob.visible=topic==="resonance";spring.visible=topic!=="pendulum"&&topic!=="projection"&&topic!=="resonance";
       anchor.visible=spring.visible;sphere.visible=spring.visible;
-      if(topic==="springs"){const effective=($("[data-osc-filter]").value==="springs"?kpar:kser);rebuildSpring(Math.max(.7,2.2-effective/70));}
-      drawGraph(v,omega,topic);
+      if(topic==="springs"){const effective=kpar;rebuildSpring(Math.max(.7,2.2-effective/70));}
     }
-    function setTopic(topic){$("[data-osc-topic]").value=topic;$("[data-osc-filter]").value=topic;lessonStep=0;lesson(topic);update();}
+    function refresh(){update();const v=read();drawGraph(v,Math.sqrt(v.k/v.m),$("[data-osc-topic]").value);}
+    function setTopic(topic){$("[data-osc-topic]").value=topic;$("[data-osc-filter]").value=topic;lessonStep=0;lesson(topic);refresh();}
     $("[data-osc-topic]").addEventListener("change",e=>setTopic(e.target.value));$("[data-osc-filter]").addEventListener("change",e=>setTopic(e.target.value));
     host.querySelectorAll(".ev3d-osc-controls input").forEach(el=>el.addEventListener("input",refresh));
     host.querySelector("[data-ev3d-prev]").addEventListener("click",()=>{lessonStep=Math.max(0,lessonStep-1);lesson($("[data-osc-topic]").value);});
