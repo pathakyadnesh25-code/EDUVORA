@@ -44,7 +44,26 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     ["Module 8 · Instruments and exam mastery","Screw gauge: pitch and circular scale","One full rotation moves the spindle by the pitch. Circular scale divisions resolve a fraction of that movement.","एक पूरा rotation spindle को pitch जितना आगे बढ़ाता है। Circular scale divisions इस movement का छोटा भाग मापती हैं।","LC = pitch / circular scale divisions.","screw"],
     ["Module 8 · Instruments and exam mastery","JEE Main mastery checkpoint","Bring together dimensions, unit conversions, significant figures, uncertainty and instrument readings. Use the chapter checklist before PYQs.","Dimensions, unit conversions, significant figures, uncertainty और instrument readings को जोड़ें। PYQs से पहले checklist पूरी करें।","Understand the derivation, then practise the numerical application.","mastery"]
   ];
-  let index=0, language="en", playing=true, frame=0, rotX=0, rotY=0, dragging=false, lastX=0,lastY=0;
+  let index=0, language="en", playing=true, frame=0, rotX=0, rotY=0, dragging=false, lastX=0,lastY=0, measurementLengthM=5, measurementUnit="m";
+  const measurementPanel=document.createElement("section");
+  measurementPanel.className="ev3d-measurement-controls";
+  measurementPanel.style.cssText="margin:14px 0;padding:14px;border:1px solid rgba(142,125,255,.35);border-radius:14px;background:rgba(25,23,55,.72);display:grid;gap:10px";
+  measurementPanel.innerHTML='<strong>LIVE MEASUREMENT CONTROLS</strong><label style="display:grid;gap:5px">Actual length <output data-measure-length>5 m</output><input data-measure-range type="range" min="1" max="10" step="0.1" value="5"></label><label style="display:grid;gap:5px">Display unit<select data-measure-unit><option value="m">metre (m)</option><option value="cm">centimetre (cm)</option><option value="mm">millimetre (mm)</option></select></label><small data-measure-conversion>5 m = 500 cm = 5000 mm</small>';
+  $(".ev3d-side")?.appendChild(measurementPanel);
+  const measureRange=measurementPanel.querySelector("[data-measure-range]");
+  const measureUnit=measurementPanel.querySelector("[data-measure-unit]");
+  const measureOutput=measurementPanel.querySelector("[data-measure-length]");
+  const measureConversion=measurementPanel.querySelector("[data-measure-conversion]");
+  function refreshMeasurement(){
+    measurementLengthM=Number(measureRange.value);measurementUnit=measureUnit.value;
+    const cm=measurementLengthM*100,mm=measurementLengthM*1000;
+    measureOutput.textContent=measurementLengthM.toFixed(1)+" m";
+    measureConversion.textContent=measurementLengthM+" m = "+cm.toFixed(1)+" cm = "+mm.toFixed(1)+" mm";
+    if(["measure","ruler","scale"].includes(steps[index][5]))make(steps[index][5]);
+  }
+  measureRange.addEventListener("input",refreshMeasurement);
+  measureUnit.addEventListener("change",refreshMeasurement);
+
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x090d24,13,34);
   const camera=new THREE.PerspectiveCamera(42,1,.1,100); camera.position.set(0,1.1,9);
@@ -63,7 +82,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function clear(){while(root.children.length){const o=root.children.pop();o.traverse?.(n=>{n.geometry?.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{m.map?.dispose();m.dispose();});}});}movers.length=0;root.rotation.set(0,0,0);rotX=0;rotY=0;frame=0;}
   function make(type){
     clear();
-    if(type==="measure"||type==="ruler"||type==="scale"){box(6,.18,.28,0x8d9bc5,0,0,0);for(let i=0;i<=20;i++){const x=-2.8+i*.28;line([[x,.1,.16],[x,i%5===0?.62:.32,.16]],0xc5d8ff,.8);}const obj=box(1.4,.35,.5,0xffbd69,-2,-.5,.25);movers.push(t=>obj.position.x=-2+((t*.38)%1)*4);label(type==="measure"?"Q = n × u":"5 m = 500 cm",0,1.2,0,"#bdeaff");}
+    if(type==="measure"||type==="ruler"||type==="scale"){box(6,.18,.28,0x8d9bc5,0,0,0);for(let i=0;i<=20;i++){const x=-2.8+i*.28;line([[x,.1,.16],[x,i%5===0?.62:.32,.16]],0xc5d8ff,.8);}const barLength=Math.max(.35,Math.min(3.6,measurementLengthM*.65));const obj=box(barLength,.35,.5,0xffbd69,-2.8+barLength/2,-.5,.25);movers.push(t=>obj.position.x=-2.8+((t*.38)%1)*(5.6-barLength));const displayed=measurementLengthM*(measurementUnit==="m"?1:measurementUnit==="cm"?100:1000);label(type==="measure"?"Q = n × u":Number(displayed.toFixed(3))+" "+measurementUnit+"  ·  "+measurementLengthM+" m",0,1.2,0,"#bdeaff");}
     else if(type==="base"||type==="systems"){const colors=[0x67dfff,0xffc36b,0x8c85ff,0x69e0ba,0xff80b9,0xb0a0ff,0xe6eaff];for(let i=0;i<7;i++){const m=box(.55,.55,.55,colors[i],(i-3)*.85,0,0);movers.push(t=>m.position.y=.15+Math.sin(t*1.3+i)*.22);}label(type==="base"?"7 SI BASE QUANTITIES":"CGS · MKS · FPS · SI",0,1.35,0);}
     else if(type==="derived"||type==="dimension"){const cube=box(1.7,1.7,1.7,0x6e8dff,0,0,0);cube.material.transparent=true;cube.material.opacity=.28;for(let i=0;i<3;i++){const a=box(.16,2.2,.16,[0xffbd69,0x5de4ff,0xb28cff][i],[-1.25,0,1.25][i],0,0);a.rotation.z=i===0?Math.PI/2:0;}const p=ball(.25,0xffd06f,-2,0,0);movers.push(t=>p.position.x=-2+Math.sin(t)*2);label(type==="dimension"?"[v] = L T⁻¹":"V = L × L × L",0,1.5,0);}
     else if(type==="prefix"||type==="conversion"){for(let i=0;i<9;i++){const h=.25+i*.2;const m=box(.38,h,.38,i<4?0x62dfff:0xa48aff,(i-4)*.62,-.8+h/2,0);movers.push(t=>m.scale.y=1+.06*Math.sin(t*2+i));}label(type==="prefix"?"10⁻⁹  …  10¹²":"km/h → m/s",0,1.45,0);}
@@ -80,6 +99,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   make(steps[0][5]);
   const starsPos=[];for(let i=0;i<260;i++)starsPos.push((Math.random()-.5)*18,(Math.random()-.5)*11,(Math.random()-.5)*7-2);
   const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.Float32BufferAttribute(starsPos,3));const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xa7b4ff,size:.02,transparent:true,opacity:.7}));scene.add(stars);
+  canvasHost.style.touchAction="none";
+  renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();camera.position.z=Math.max(4.5,Math.min(14,camera.position.z+e.deltaY*.008));},{passive:false});
   renderer.domElement.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
   renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;rotY+=(e.clientX-lastX)*.006;rotX+=(e.clientY-lastY)*.006;lastX=e.clientX;lastY=e.clientY;});
   ["pointerup","pointercancel","lostpointercapture"].forEach(n=>renderer.domElement.addEventListener(n,()=>dragging=false));
@@ -87,7 +108,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const ro=new ResizeObserver(resize);ro.observe(canvasHost);
   function render(){if(!document.hidden){if(playing&&!reduced)frame+=.016;root.rotation.x+=(rotX-root.rotation.x)*.06;root.rotation.y+=(rotY-root.rotation.y)*.06;movers.forEach(fn=>fn(frame));stars.rotation.y=frame*.006;renderer.render(scene,camera);}requestAnimationFrame(render);}
   const title=$("[data-ev3d-title]"),explain=$("[data-ev3d-explanation]"),keypoint=$("[data-ev3d-keypoint]"),count=$("[data-ev3d-count]"),progress=$("[data-ev3d-progress]");
-  function update(){const s=steps[index];$("[data-ev3d-main-title]").textContent="Units and Measurements · 3D Masterclass";title.textContent=s[1];explain.textContent=language==="en"?s[2]:s[3];keypoint.textContent=s[4];count.textContent=s[0]+" · SCENE "+(index+1)+" / "+steps.length;progress.style.width=((index+1)/steps.length*100)+"%";$("[data-ev3d-prev]").disabled=index===0;$("[data-ev3d-next]").disabled=index===steps.length-1;make(s[5]);}
+  function update(){const s=steps[index];$("[data-ev3d-main-title]").textContent="Units and Measurements · 3D Masterclass";title.textContent=s[1];explain.textContent=language==="en"?s[2]:s[3];keypoint.textContent=s[4];count.textContent=s[0]+" · SCENE "+(index+1)+" / "+steps.length;progress.style.width=((index+1)/steps.length*100)+"%";measurementPanel.hidden=!["measure","ruler","scale"].includes(s[5]);$("[data-ev3d-prev]").disabled=index===0;$("[data-ev3d-next]").disabled=index===steps.length-1;make(s[5]);}
   function speak(){if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const s=steps[index];const utter=new SpeechSynthesisUtterance(language==="en"?s[2]:s[3]);utter.lang=language==="en"?"en-IN":"hi-IN";window.speechSynthesis.speak(utter);}
   const controls=[["[data-ev3d-prev]",()=>{index=Math.max(0,index-1);update();}],["[data-ev3d-next]",()=>{index=Math.min(steps.length-1,index+1);update();}],["[data-ev3d-play]",e=>{playing=!playing;e.currentTarget.textContent=playing?"Pause animation":"Play animation";}],["[data-ev3d-reset]",()=>{rotX=0;rotY=0;root.rotation.set(0,0,0);frame=0;}],["[data-ev3d-lang]",e=>{language=language==="en"?"hi":"en";e.currentTarget.textContent=language==="en"?"हिन्दी":"English";update();}]];
   controls.forEach(([sel,fn])=>$(sel)?.addEventListener("click",e=>fn(e)));
