@@ -86,7 +86,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const rho=(v.P*1000)*M/(R*v.T),pressure=rho*rms*rms/3;
       const lambda=k*v.T/(Math.sqrt(2)*Math.PI*v.d*v.d*v.P*1000);
       let formula="",sub="",result="",note="";
-      if(topic==="gas"){formula="PV = NkBT";sub="P = "+v.P+" kPa, V = "+v.V.toFixed(3)+" m³, T = "+v.T+" K";result="Model state: "+v.N+" visible molecules · ideal-gas pressure "+(v.N*k*v.T/(v.V*1e-3)/1000).toFixed(2)+" kPa (scaled particle count)";note="The visible particle count is a visual sample, not Avogadro-scale molecule count.";}
+      if(topic==="gas"){formula="PV = NkBT";sub="P = "+v.P+" kPa, V = "+v.V.toFixed(3)+" m³, T = "+v.T+" K";result="Ideal-gas molecule count N = "+(v.P*1000*v.V/(k*v.T)).toExponential(3)+" molecules";note="The animated particles are a small visual sample of the much larger molecular population.";}
       if(topic==="pressure"){formula="P = ⅓ρcrms²";sub="ρ = "+rho.toFixed(3)+" kg/m³; crms = "+rms.toFixed(1)+" m/s";result="Kinetic-theory pressure = "+(pressure/1000).toFixed(1)+" kPa";note="The slider pressure sets the number density through the ideal-gas equation; pressure is also calculated from molecular motion.";}
       if(topic==="rms"){formula="crms = √(3RT/M)";sub="√(3 × 8.314 × "+v.T+" / "+M.toFixed(3)+")";result="RMS speed = "+rms.toFixed(1)+" m/s";note="At fixed temperature, lighter molecules move faster on average.";}
       if(topic==="distribution"){formula="cmp < cavg < crms";sub="cmp = "+mp.toFixed(1)+"; cavg = "+avg.toFixed(1)+"; crms = "+rms.toFixed(1)+" m/s";result="Most probable < mean < RMS speed";note="The curve shifts and broadens as T or M changes. Vertical markers show the three characteristic speeds.";}
