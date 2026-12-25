@@ -4,12 +4,12 @@ const base = process.env.EDUVORA_TEST_URL || "http://127.0.0.1:4173/chapter.html
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
 const pageErrors = [];
-page.on("pageerror", error => pageErrors.push(error.message));
+page.on("pageerror", error => pageErrors.push(error.message));\npage.on("console", message => { if (message.type() === "error") pageErrors.push("console: " + message.text()); });
 
 try {
   await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.locator('[data-learning-tab="videos"]').click();
-  await page.waitForSelector(".grav-advanced", { timeout: 30000 });
+  try { await page.waitForSelector(".grav-advanced", { timeout: 30000 }); } catch (error) { throw new Error("Advanced lab did not initialise. Browser errors: " + pageErrors.join(" | ") + " | " + error.message); }
   await page.waitForSelector(".grav-advanced-canvas canvas", { timeout: 30000 });
   await page.waitForFunction(() => {
     const a = document.querySelector(".grav-advanced-canvas canvas");
