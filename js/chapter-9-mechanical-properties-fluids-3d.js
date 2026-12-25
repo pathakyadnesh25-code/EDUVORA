@@ -32,7 +32,13 @@ const water=material(0x19a9d6,.78),glass=material(0x8bd7ff,.2),metal=material(0x
 function add(geo,mat,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);model.add(m);return m;}
 function cylinder(rt,rb,h,mat,x,y,z){return add(new THREE.CylinderGeometry(rt,rb,h,40),mat,x,y,z);}
 function rod(a,b,r,mat){const d=new THREE.Vector3().subVectors(b,a),m=cylinder(r,r,d.length(),mat,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());}
-function draw(id,v){model.clear();const {rho,h,ratio,speed,T,radius}=v;
+function draw(id,v){
+for(const child of [...model.children]){
+model.remove(child);
+child.traverse?.(node=>{if(node.geometry)node.geometry.dispose();});
+if(child.geometry)child.geometry.dispose();
+}
+const {rho,h,ratio,speed,T,radius}=v;
 if(id==="pressure"){cylinder(1.1,1.1,3.5,glass,0,0,0);cylinder(1.02,1.02,Math.min(3,h*.5),water,0,-1.75+Math.min(3,h*.5)/2,0);for(let i=0;i<4;i++)rod(new THREE.Vector3(-1.25,-1.3+i*.7,0),new THREE.Vector3(1.25,-1.3+i*.7,0),.025,gold);}
 else if(id==="pascal"){cylinder(.42,.42,1.5,water,-1.3,-.6,0);cylinder(.8,.8,1.5,water,1,-.6,0);cylinder(.5,.5,.16,metal,-1.3,.18,0);cylinder(.88,.88,.16,metal,1,.18,0);rod(new THREE.Vector3(-1.3,.25,0),new THREE.Vector3(-1.3,1.2,0),.05,gold);rod(new THREE.Vector3(1,.25,0),new THREE.Vector3(1,2,0),.07,gold);}
 else if(id==="buoyancy"){cylinder(1.2,1.2,2.6,glass,0,-.2,0);cylinder(1.1,1.1,1.4,water,0,-.85,0);add(new THREE.BoxGeometry(.8,.8,.8),gold,0,-.15,0);rod(new THREE.Vector3(0,-.1,0),new THREE.Vector3(0,1.35,0),.035,gold);rod(new THREE.Vector3(0,-.1,0),new THREE.Vector3(0,-1.3,0),.035,gold);}
