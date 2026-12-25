@@ -156,8 +156,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const arm=box(leverLength,.12,.18,materials.cyan,[leverLength/2,0,0]);
       sphere(.16,materials.gold,[leverLength,0,0]);
       ring(.22,.025,materials.gold,[0,0,0]);
-      arrow([2.7,.08,0],[0,1,0],Math.max(.1,v.force/22),0xffbd69);
-      line([[0,0,0],[2.95,0,0]],0x8ca9c9,.55);
+      arrow([Math.max(.1,leverLength-.15),.08,0],[0,1,0],Math.max(.1,v.force/22),0xffbd69);
+      line([[0,0,0],[leverLength,0,0]],0x8ca9c9,.55);
       const tau=v.r*v.force*Math.sin(v.theta);
       setEquation("Torque · turning effect of force","τ = r F sin θ",
         "τ = "+v.r.toFixed(2)+" × "+v.force.toFixed(1)+" × sin "+v.angle+"°",
@@ -182,7 +182,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }
     function buildInertia(v){
       const result=momentFormula(v.shape,v.mass,v.r);
-      if(v.shape==="rod"){const rod=box(3,.16,.18,materials.gold,[0,0,0]);active.rotor=rod;}
+      if(v.shape==="rod"){const rod=box(v.r*2,.16,.18,materials.gold,[0,0,0]);active.rotor=rod;}
       else if(v.shape==="sphere"){const s=sphere(v.r,materials.blue,[0,0,0]);active.rotor=s;}
       else {const d=disk(v.r,.3,v.shape==="ring"?materials.gold:materials.cyan);if(v.shape==="ring")ring(v.r,.06,materials.gold);active.rotor=d;}
       const axis=cylinder(.07,.07,2.3,materials.white,[0,0,0]);axis.rotation.x=Math.PI/2;
@@ -196,14 +196,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const z=cylinder(.045,.045,2.5,materials.gold,[0,0,0]);z.rotation.x=Math.PI/2;
       const x=cylinder(.045,.045,2.5,materials.pink,[0,0,0]);x.rotation.z=Math.PI/2;
       arrow([0,0,0],[0,1,0],1.6,0xffbd69);arrow([0,0,0],[1,0,0],1.6,0xf27da9);
-      setEquation("Parallel and perpendicular axis theorems","I = ICM + Md² ; Iₙ = Iₓ + Iᵧ",
+      setEquation("Parallel and perpendicular axis theorems","I = ICM + Md² ; Iz = Ix + Iy",
         "Parallel-axis shift adds Md²; perpendicular-axis theorem applies to a plane lamina.",
         "I = ICM + Md²","Use the parallel-axis theorem only for parallel axes; the perpendicular-axis theorem is for a plane lamina.");
     }
     function buildAngularMomentum(v){
       const res=momentFormula(v.shape,v.mass,v.r);
       const L=res.I*v.omega;
-      const rotor=wheelAssembly(v.r,materials.cyan);active.rotor=rotor;
+      const rotor=v.shape==="rod"?box(v.r*2,.16,.18,materials.cyan,[0,0,0]):v.shape==="sphere"?sphere(v.r,materials.cyan,[0,0,0]):v.shape==="ring"?ring(v.r,.06,materials.cyan):disk(v.r,.28,materials.cyan);
+      active.rotor=rotor;
       arrow([0,0,.25],[0,0,1],Math.max(.12,L/12),0xffbd69);
       setEquation("Angular momentum of a rigid body","L = Iω",
         "L = "+res.I.toFixed(4)+" × "+v.omega.toFixed(2),
@@ -214,8 +215,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const r2=Math.max(.1,v.r*.55);
       const after=momentFormula(v.shape,v.mass,r2);
       const omega2=before.I*v.omega/after.I;
-      const a=wheelAssembly(v.r,materials.cyan);a.position.x=-1.7;
-      const b=wheelAssembly(r2,materials.gold);b.position.x=1.7;
+      const makeBody=(radius,material)=>v.shape==="rod"?box(radius*2,.16,.18,material,[0,0,0]):v.shape==="sphere"?sphere(radius,material,[0,0,0]):v.shape==="ring"?ring(radius,.06,material):disk(radius,.28,material);
+      const a=makeBody(v.r,materials.cyan);a.position.x=-1.7;
+      const b=makeBody(r2,materials.gold);b.position.x=1.7;
       active.rotor=a;active.rotor2=b;
       setEquation("Conservation of angular momentum","I₁ω₁ = I₂ω₂",
         before.I.toFixed(3)+" × "+v.omega.toFixed(2)+" = "+after.I.toFixed(3)+" × ω₂",
@@ -224,7 +226,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     function buildEnergy(v){
       const res=momentFormula(v.shape,v.mass,v.r);
       const K=.5*res.I*v.omega*v.omega;
-      const rotor=wheelAssembly(v.r,materials.cyan);active.rotor=rotor;
+      const rotor=v.shape==="rod"?box(v.r*2,.16,.18,materials.cyan,[0,0,0]):v.shape==="sphere"?sphere(v.r,materials.cyan,[0,0,0]):v.shape==="ring"?ring(v.r,.06,materials.cyan):disk(v.r,.28,materials.cyan);active.rotor=rotor;
       const bar=box(.45,Math.max(.08,Math.min(3.6,K/30)),.45,materials.green,[2,-.45+Math.max(.08,Math.min(3.6,K/30))/2,0]);
       setEquation("Rotational kinetic energy","Krot = ½ Iω²",
         "Krot = ½ × "+res.I.toFixed(4)+" × "+v.omega.toFixed(2)+"²",
