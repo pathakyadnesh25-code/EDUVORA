@@ -14,7 +14,8 @@ const chapters=[
 ["thermal-properties-of-matter","Chapter 10 · Thermal Properties of Matter"]
 ];
 const purl=new URLSearchParams(location.search),ctx=[purl.get("chapterName"),purl.get("catalogChapter"),document.querySelector("[data-learning-chapter-title]")?.textContent,purl.get("chapterNumber")].join(" ").toLowerCase();
-const slug=chapters.find(([s,label],i)=>ctx.includes(s)||ctx.includes(label.split("· ")[1].toLowerCase())||ctx.includes("chapter "+(i+6)))?.[0];
+const chapterNumber=Number(purl.get("chapterNumber"));
+const slug=chapters.find(([s,label],i)=>ctx.includes(s)||ctx.includes(label.split("· ")[1].toLowerCase())||ctx.includes("chapter "+(i+6)))?.[0] || (chapterNumber>=6&&chapterNumber<=10?chapters[chapterNumber-6][0]:null);
 if(!slug)return;
 const formulas=banks[slug].map((f,i)=>({id:slug+"-"+String(i+1).padStart(2,"0"),name:f[0],equation:f[1],note:f[2],index:i}));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
