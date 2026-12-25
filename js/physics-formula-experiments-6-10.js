@@ -60,6 +60,7 @@ function cfg(f){
  if(c===2){if(n.includes("bulk")||n.includes("compressibility"))return [{k:"dP",l:"Pressure change",v:100000,min:0,max:5000000,step:1000,u:"Pa"},{k:"dV",l:"Volume change magnitude",v:.0001,min:.000001,max:.01,step:.000001,u:"m³"},{k:"V",l:"Original volume",v:.01,min:.001,max:1,step:.001,u:"m³"},{k:"B",l:"Bulk modulus",v:2e9,min:1e7,max:5e10,step:1e7,u:"Pa"}];if(n.includes("poisson"))return [{k:"lat",l:"Lateral strain",v:-.001,min:-.1,max:.1,step:.0001,u:""},{k:"long",l:"Longitudinal strain",v:.002,min:.0001,max:.1,step:.0001,u:""}];if(n.includes("shear"))return [{k:"F",l:"Shear force",v:100,min:0,max:1000,step:1,u:"N"},{k:"A",l:"Area",v:.01,min:.001,max:.1,step:.001,u:"m²"},{k:"strain",l:"Shear strain",v:.001,min:.0001,max:.1,step:.0001,u:""}];if(n.includes("modulus relation"))return [{k:"G",l:"Shear modulus",v:8e9,min:1e7,max:5e10,step:1e7,u:"Pa"},{k:"B",l:"Bulk modulus",v:1.2e10,min:1e7,max:5e10,step:1e7,u:"Pa"},{k:"nu",l:"Poisson ratio",v:.25,min:0,max:.49,step:.01,u:""}];return [{k:"F",l:"Applied force",v:100,min:0,max:1000,step:1,u:"N"},{k:"A",l:"Cross-sectional area",v:.01,min:.001,max:.1,step:.001,u:"m²"},{k:"L",l:"Original length",v:2,min:.1,max:10,step:.1,u:"m"},{k:"Y",l:"Young modulus",v:2e9,min:1e8,max:2e10,step:1e8,u:"Pa"},{k:"dL",l:"Extension",v:.001,min:0,max:.02,step:.0001,u:"m"}];}
  if(c===3){
   if(n.includes("pascal")||n.includes("hydraulic"))return [{k:"F",l:"Input force",v:50,min:0,max:500,step:1,u:"N"},{k:"A1",l:"Small piston area",v:.01,min:.001,max:.1,step:.001,u:"m²"},{k:"A2",l:"Large piston area",v:.1,min:.002,max:.5,step:.001,u:"m²"},{k:"d1",l:"Input piston displacement",v:.1,min:.001,max:1,step:.001,u:"m"}];
+  if(n.includes("floating"))return [{k:"rhoBody",l:"Body density",v:600,min:100,max:2000,step:10,u:"kg/m³"},{k:"rho",l:"Fluid density",v:1000,min:100,max:2000,step:10,u:"kg/m³"}];
   if(n.includes("surface tension"))return [{k:"F",l:"Surface force",v:.07,min:0,max:2,step:.001,u:"N"},{k:"L",l:"Contact-line length",v:1,min:.001,max:5,step:.001,u:"m"}];
   if(n.includes("bubble")||n.includes("drop")||n.includes("capillary"))return [{k:"T",l:"Surface tension",v:.07,min:.001,max:.2,step:.001,u:"N/m"},{k:"r",l:"Radius / tube radius",v:.01,min:.001,max:.1,step:.001,u:"m"},{k:"theta",l:"Contact angle",v:20,min:0,max:180,step:1,u:"°"},{k:"rho",l:"Fluid density",v:1000,min:100,max:2000,step:10,u:"kg/m³"}];
   if(n==="pressure")return [{k:"F",l:"Normal force",v:100,min:0,max:10000,step:10,u:"N"},{k:"A",l:"Surface area",v:.02,min:.001,max:2,step:.001,u:"m²"}];
@@ -192,7 +193,7 @@ function draw(f,v){
  if(c===0){
   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.18,64),mat(0x5c8dce));wheel.rotation.x=Math.PI/2;root.add(wheel);
   ring(1.28,0x70e1ed);for(let i=0;i<8;i++){const a=i*Math.PI/4;line([[0,0,0],[1.2*Math.cos(a),1.2*Math.sin(a),0]],0x8ba7db);}
-  const arm=line([[0,0,.15],[Math.max(.3,Math.min(2.5,v.r||1)),0,.15]],0xffc36d);const weight=ball(.23,0xffc36d,Math.max(.3,Math.min(2.5,v.r||1)),0,.2);
+  const leverRadius=v.r??v.R??1;const arm=line([[0,0,.15],[Math.max(.3,Math.min(2.5,leverRadius)),0,.15]],0xffc36d);const weight=ball(.23,0xffc36d,Math.max(.3,Math.min(2.5,leverRadius)),0,.2);
   movers.push(t=>{wheel.rotation.z=t*.5;const a=t*.5;weight.position.set((v.r||1)*.45*Math.cos(a), (v.r||1)*.45*Math.sin(a),.2);});
  }else if(c===1){
   ball(1,0x4e83c9,0,0,0);ring(2,0x6278e8);ring(2.6,0x5262ad);
@@ -205,11 +206,11 @@ function draw(f,v){
   const wire=box(.08,length+ext,.08,0x65e0d2,0,-.1+ext/2,0);const load=box(.65,.45,.65,0xffbd69,0,-1.25-ext,0);
   movers.push(t=>{load.position.y=-1.25-ext+Math.sin(t*1.5)*.025;});
  }else if(c===3){
-  if(n.includes("pascal")||n.includes("hydraulic")){box(1.1,1.3,1,0x376e9d,-1,-.6,0);box(1.6,.8,1,0x376e9d,1,-.85,0);box(.2,.4,1.05,0xffc36d,-1,.25,0);box(.2,.4,1.05,0xffc36d,1,-.3,0);}
-  else if(n.includes("surface")||n.includes("bubble")||n.includes("drop")||n.includes("capillary")){const b=ball(Math.max(.25,Math.min(1.2,(v.r||.01)*30)),0x5bd8ed,0,0,0);ring(1.25,0x6ee8e0);movers.push(t=>b.scale.setScalar(1+.04*Math.sin(t*2)));}
+  if(n.includes("pascal")||n.includes("hydraulic")){const w1=Math.max(.35,Math.min(1.3,Math.sqrt(v.A1||.01)*5)),w2=Math.max(.55,Math.min(2.1,Math.sqrt(v.A2||.1)*5));box(w1,1.3,1,0x376e9d,-1,-.6,0);box(w2,.8,1,0x376e9d,1,-.85,0);box(w1,.16,1.05,0xffc36d,-1,.1+(v.d1||.1)*.3,0);box(w2,.16,1.05,0xffc36d,1,-.35,0);}
+  else if(n.includes("surface")||n.includes("bubble")||n.includes("drop")||n.includes("capillary")){const b=ball(Math.max(.25,Math.min(1.2,(v.r||.01)*30)),0x5bd8ed,0,0,0);ring(Math.max(.4,Math.min(1.8,(v.r||.01)*45)),0x6ee8e0);movers.push(t=>b.scale.setScalar(1+.04*Math.sin(t*2)));}
   else {box(5,.35,1.2,0x3776a8,0,-.3,0);box(1,.7,1.25,0x3776a8,-2.5,.1,0);box(.6,.7,1.25,0x3776a8,2.2,.1,0);for(let i=0;i<8;i++){const x=-2.2+i*.62;const b=ball(.07,0x76e9e0,x,-.05,.7);movers.push(t=>b.position.x=-2.2+((t*.65+i/8)%1)*4.4);}}
  }else{
-  if(n.includes("radiation")||n.includes("wien")){const sun=ball(.8,0xff8a42,0,0,0);ring(1.4,0xffbd69);for(let i=0;i<8;i++){const a=i*Math.PI/4;line([[.9*Math.cos(a),.9*Math.sin(a),0],[2.7*Math.cos(a),2.7*Math.sin(a),0]],0xffbd69);}movers.push(t=>sun.scale.setScalar(.9+.06*Math.sin(t*2)));}
+  if(n.includes("radiation")||n.includes("wien")){const sun=ball(.8,0xff8a42,0,0,0);ring(1.4,0xffbd69);for(let i=0;i<8;i++){const a=i*Math.PI/4,reach=1.2+Math.min(1.5,(v.T||500)/1200);line([[.9*Math.cos(a),.9*Math.sin(a),0],[reach*Math.cos(a),reach*Math.sin(a),0]],0xffbd69);}movers.push(t=>sun.scale.setScalar(.65+Math.min(.6,(v.T||500)/1800)+.04*Math.sin(t*2)));}
   else if(n.includes("heat")||n.includes("latent")||n.includes("cooling")){const therm=box(.35,2,.35,0x9aacc8,-1,0,0);const mercury=box(.14,Math.max(.2,Math.min(1.6,(v.dT||20)/80)),.16,0xff716f,-1,-.65,0);movers.push(t=>mercury.scale.y=1+.1*Math.sin(t*2));}
   else {const rod=box(4,.35,.55,0x7b9ac2,0,0,0);const expansion=box(Math.max(.2,Math.min(1.8,Math.abs(v.dT||30)/100)),.5,.7,0xffad67,2,0,0);movers.push(t=>expansion.position.x=2+Math.sin(t*1.5)*.08);}
  }
