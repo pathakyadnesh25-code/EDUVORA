@@ -51,6 +51,16 @@ if(chapter.n===18){const q=v.q*1e-6,vel=v.v*1e6;if(i===0)return [Math.abs(q)*vel
 if(chapter.n===19){if(i===0||i===14)return [v.poleStrength*(2*v.halfLength),"A·m²"];if(i===19)return [v.N*v.I*v.Aloop,"A·m²"];if(i===1||i===15)return [mu0/(4*Math.PI)*2*v.mu/Math.pow(v.r,3),"T"];if(i===2||i===16)return [mu0/(4*Math.PI)*v.mu/Math.pow(v.r,3),"T"];if(i===3)return [v.mu*v.B*Math.sin(rad),"N·m"];if(i===4)return [-v.mu*v.B*Math.cos(rad),"J"];if(i===5)return [v.B/mu0-v.M,"A/m"];if(i===6)return [v.moment/v.volume,"A/m"];if(i===7)return [v.M/v.H,""];if(i===8)return [1+v.chi,""];if(i===9)return [mu0*(v.H+v.M),"T"];if(i===10||i===13)return [v.B*Math.cos(rad),"T"];if(i===11)return [v.B*Math.sin(rad),"T"];if(i===12)return [v.BV/v.BH,""];if(i===17)return [v.CurieC/v.T,""];return [v.CurieC/(v.T-v.TC),""];}
 if(i===0)return [v.B*v.A*Math.cos(rad),"Wb"];if(i===1)return [-v.dPhi/v.dt,"V"];if(i===2)return [-v.dPhi/v.dt,"V"];if(i===3)return [v.B*v.l*v.v,"V"];if(i===4)return [v.B*v.l*v.v*Math.sin(rad),"V"];if(i===5)return [v.emf/v.R,"A"];if(i===6)return [-Math.abs(v.dPhi/v.dt),"V (opposes flux change)"];if(i===7)return [v.N*v.B*v.A/v.I,"H (uniform flux approximation)"];if(i===8)return [-v.L*v.dIdt,"V"];if(i===9)return [.5*v.L*v.I*v.I,"J"];if(i===10)return [v.B*v.B/(2*mu0),"J/m³"];if(i===11)return [v.N*v.B*v.A/v.I,"H (ideal coupled coils)"];if(i===12)return [-v.M*v.dIdt,"V"];if(i===13)return [v.L/v.R,"s"];if(i===14)return [v.emf/v.R*(1-Math.exp(-v.t*v.R/v.L)),"A"];if(i===15)return [v.I*Math.exp(-v.t*v.R/v.L),"A"];if(i===16)return [v.N*v.A*v.B*v.omega*Math.sin(v.omega*v.t),"V"];if(i===17)return [v.N*v.A*v.B*v.omega,"V"];if(i===18)return [v.N*v.A*v.B*Math.cos(v.omega*v.t),"Wb"];if(i===19)return [v.omega*v.L,"Ω"];return [v.B*v.A*Math.cos(rad),"Wb"];
 }
+// Test-only calculation surface: enabled only by the automated browser suite.
+if(p.get("physicsTest")==="1"){
+window.__EDUVORA_PHASE4_TEST__={
+chapter:chapter.n,
+formulas:chapter.formulas.map((f,index)=>({index,name:f[0],equation:f[1]})),
+defaults:()=>({...defaults()}),
+calculate:(index,overrides={})=>{const previous=selected;selected=index;try{return compute(chapter.formulas[index],{...defaults(),...overrides});}finally{selected=previous;}},
+controlsFor:index=>formulaControlKeys[chapter.n][index].slice()
+};
+}
 function material(color,emissive=0){return new THREE.MeshStandardMaterial({color,metalness:.18,roughness:.34,emissive,emissiveIntensity:.18});}
 function disposeScene(){while(root.children.length){const obj=root.children[0];root.remove(obj);obj.traverse?.(node=>{node.geometry?.dispose();if(node.material){if(Array.isArray(node.material))node.material.forEach(m=>m.dispose());else node.material.dispose();}});}animators=[];}
 function addBox(w,h,d,color,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));o.position.set(x,y,z);root.add(o);return o;}
