@@ -58,7 +58,19 @@
     if(state?.chapter&&!/oscillation/i.test(state.chapter.name||state.chapter.chapter_name||""))return;
     const put=(s,h)=>{const n=document.querySelector(s);if(n)n.innerHTML=h;};
     if(!(L?.getResources?.("notes")||[]).length)put("[data-learning-notes]",'<div class="learning-content-source">EDUVORA study notes · Oscillations</div>'+notes.map(n=>card(n[0],n[1])).join(""));
-    if(!(L?.getResources?.("formulas")||[]).length)put("[data-learning-formulas]",'<div class="learning-content-source">EDUVORA formula sheet · 20 relations</div>'+formulas.map(f=>card(f[0],'<div class="formula-card__expression"><code>'+f[1]+'</code></div><p>'+f[2]+'</p>',"formula-card")).join(""));
+    {
+      const formulaTarget=document.querySelector("[data-learning-formulas]");
+      if(formulaTarget){
+        const existing=formulaTarget.textContent||"";
+        const missing=formulas.filter(f=>!existing.includes(f[1]));
+        if(missing.length){
+          if(!formulaTarget.querySelector(".eduvora-local-formula-heading")){
+            const heading=document.createElement("div");heading.className="learning-content-source eduvora-local-formula-heading";heading.textContent="EDUVORA chapter formula supplement · "+formulas.length+" core relations";formulaTarget.appendChild(heading);
+          }
+          formulaTarget.insertAdjacentHTML("beforeend",missing.map(f=>card(f[0],'<div class="formula-card__expression"><code>'+f[1]+'</code></div><p>'+f[2]+'</p>',"formula-card")).join(""));
+        }
+      }
+    }
     if(!(L?.getResources?.("practice")||[]).length)put("[data-learning-practice]",'<div class="learning-content-source">Original JEE Main-style practice · 10 questions</div>'+questions.map((q,i)=>'<article class="question-card"><h3>Q'+(i+1)+'. '+q.q+'</h3><ol type="A">'+q.o.map(o=>'<li>'+o+'</li>').join("")+'</ol><details><summary>Show answer and explanation</summary><p><b>Answer: '+q.o[q.a]+'</b></p><p>'+q.e+'</p></details></article>').join(""));
   }
   document.addEventListener("eduvora:chapter:loaded",render);
