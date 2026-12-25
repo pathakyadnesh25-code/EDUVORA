@@ -66,51 +66,74 @@ function cfg(f){
 }
 function calc(f,v){
  const n=f.name.toLowerCase(),G=6.6743e-11,g=9.81;
- if(slug===chapters[0][0]){
+ if(slug==="system-of-particles-and-rotational-motion"){
   if(n.includes("centre of mass"))return {x:v.m2*v.r/(v.m1+v.m2),u:"m from mass 1"};
+  if(n.includes("centre-of-mass dynamics"))return {x:v.M*v.a,u:"N"};
   if(n.includes("torque"))return {x:v.r*v.F*Math.sin(v.theta*Math.PI/180),u:"N·m"};
-  if(n.includes("moment of inertia")||n.includes("parallel-axis")||n.includes("radius of gyration"))return {x:v.m*v.r*v.r,u:"kg·m²"};
-  if(n.includes("angular momentum"))return {x:v.m*v.r*v.omega,u:"kg·m²/s"};
-  if(n.includes("rotational kinetic"))return {x:.5*v.m*v.r*v.r*v.omega*v.omega,u:"J"};
-  if(n.includes("rotational dynamics"))return {x:v.m*v.r*v.r*v.alpha,u:"N·m"};
-  if(n.includes("angular acceleration"))return {x:v.alpha,u:"rad/s²"};
-  if(n.includes("angular velocity"))return {x:v.omega+v.alpha*v.t,u:"rad/s"};
-  if(n.includes("angular displacement"))return {x:v.omega*v.t+.5*v.alpha*v.t*v.t,u:"rad"};
-  if(n.includes("rotational work"))return {x:v.F*v.r*v.t,u:"J"};
-  if(n.includes("rotational power"))return {x:v.F*v.r*v.omega,u:"W"};
-  if(n.includes("rolling"))return {x:v.r*v.omega,u:"m/s"};
-  return {x:v.m*v.v,u:"kg·m/s"};
+  if(n.includes("moment of inertia"))return {x:v.m*v.r*v.r,u:"kg·m²"};
+  if(n.includes("parallel-axis"))return {x:v.Icm+v.m*v.d*v.d,u:"kg·m²"};
+  if(n.includes("perpendicular-axis"))return {x:v.Ix+v.Iy,u:"kg·m²"};
+  if(n.includes("rolling condition"))return {x:v.R*v.omega,u:"m/s"};
+  if(n.includes("angular acceleration"))return {x:(v.omega-v.omega0)/v.t,u:"rad/s²"};
+  if(n.includes("angular velocity"))return {x:v.theta/v.t,u:"rad/s"};
+  if(n.includes("rotational kinematics"))return {x:v.omega0+v.alpha*v.t,u:"rad/s"};
+  if(n.includes("angular displacement"))return {x:v.omega0*v.t+.5*v.alpha*v.t*v.t,u:"rad"};
+  if(n.includes("rotational dynamics"))return {x:v.I*v.alpha,u:"N·m"};
+  if(n.includes("rotational kinetic"))return {x:.5*v.I*v.omega*v.omega,u:"J"};
+  if(n.includes("angular momentum"))return {x:v.I*v.omega,u:"kg·m²/s"};
+  if(n.includes("rotational work"))return {x:v.tau*v.theta,u:"J"};
+  if(n.includes("rotational power"))return {x:v.tau*v.omega,u:"W"};
+  if(n.includes("rolling kinetic"))return {x:.5*v.M*v.v*v.v+.5*v.I*v.omega*v.omega,u:"J"};
+  if(n.includes("radius of gyration"))return {x:Math.sqrt(v.I/v.M),u:"m"};
+  if(n.includes("linear momentum"))return {x:v.m*v.v,u:"kg·m/s"};
+  return {x:v.M*v.a,u:"N"};
  }
  if(slug==="gravitation"){
   const M=v.M*1e24,m=v.m,r=v.r*1e6,R=v.R*1e6;
-  if(n.includes("field")||n.includes("g at")||n.includes("acceleration"))return {x:n.includes("depth")?9.81*(1-(v.d||0)/v.R):G*M/(n.includes("height")?Math.pow(v.R*1e6+v.h*1e6,2):r*r),u:"m/s²"};
-  if(n.includes("potential energy change"))return {x:G*M*m*(1/(v.r*1e6)-1/(v.R*1e6+v.h*1e6)),u:"J"};
-  if(n.includes("potential energy")||n.includes("binding energy")||n.includes("total energy")||n.includes("orbital kinetic"))return {x:(n.includes("kinetic")?1:-1)*G*M*m/(2*r),u:"J"};
-  if(n.includes("potential"))return {x:-G*M/r,u:"J/kg"};
+  if(n.includes("field inside shell"))return {x:0,u:"m/s²"};
+  if(n.includes("g at depth")||n.includes("acceleration at depth"))return {x:9.81*(1-v.d/v.R),u:"m/s²"};
+  if(n.includes("g at height")||n.includes("acceleration at height"))return {x:9.81*Math.pow(R/(R+v.h*1e6),2),u:"m/s²"};
+  if(n.includes("field strength"))return {x:G*M/(r*r),u:"m/s²"};
+  if(n.includes("potential inside shell"))return {x:-G*M/R,u:"J/kg"};
+  if(n==="potential")return {x:-G*M/r,u:"J/kg"};
+  if(n.includes("potential energy change"))return {x:G*M*m*(1/(v.r1*1e6)-1/(v.r2*1e6)),u:"J"};
+  if(n.includes("potential energy")||n.includes("binding energy")||n.includes("total energy"))return {x:-G*M*m/(2*r),u:"J"};
+  if(n.includes("orbital kinetic"))return {x:G*M*m/(2*r),u:"J"};
+  if(n.includes("geostationary radius"))return {x:Math.pow(G*M*v.T*v.T/(4*Math.PI*Math.PI),1/3),u:"m"};
   if(n.includes("period")||n.includes("kepler"))return {x:2*Math.PI*Math.sqrt(r*r*r/(G*M)),u:"s"};
-  if(n.includes("speed")||n.includes("escape"))return {x:Math.sqrt(2*G*M/r),u:"m/s"};
+  if(n.includes("circular orbital speed"))return {x:Math.sqrt(G*M/r),u:"m/s"};
+  if(n.includes("escape"))return {x:Math.sqrt(2*G*M/r),u:"m/s"};
   return {x:G*M*m/(r*r),u:"N"};
  }
  if(slug==="mechanical-properties-of-solids"){
-  if(n.includes("strain"))return {x:v.dL/v.L,u:""};
-  if(n.includes("young")||n.includes("modulus"))return {x:(v.F/v.A)/(v.dL/v.L||1e-30),u:"Pa"};
+  if(n.includes("bulk modulus"))return {x:v.dP/(v.dV/v.V),u:"Pa"};
+  if(n.includes("compressibility"))return {x:1/v.B,u:"Pa⁻¹"};
+  if(n.includes("poisson"))return {x:-v.lat/v.long,u:""};
+  if(n.includes("modulus relation"))return {x:n.includes("2g")?2*v.G*(1+v.nu):3*v.B*(1-2*v.nu),u:"Pa"};
+  if(n.includes("shear modulus"))return {x:(v.F/v.A)/v.strain,u:"Pa"};
+  if(n.includes("young"))return {x:(v.F/v.A)/(v.dL/v.L||1e-30),u:"Pa"};
+  if(n.includes("extension due"))return {x:v.rho*g*v.L*v.L/(2*v.Y),u:"m"};
   if(n.includes("extension"))return {x:v.F*v.L/(v.A*v.Y),u:"m"};
-  if(n.includes("compressibility"))return {x:1/v.Y,u:"Pa⁻¹"};
+  if(n.includes("longitudinal strain")||n.includes("lateral strain"))return {x:v.dL/v.L,u:""};
   if(n.includes("energy"))return {x:.5*v.F*v.dL,u:"J"};
   if(n.includes("stress")||n.includes("breaking"))return {x:v.F/v.A,u:"Pa"};
   return {x:v.dL/v.L,u:""};
  }
  if(slug==="mechanical-properties-of-fluids"){
+  if(n==="pressure")return {x:v.F/v.A,u:"Pa"};
+  if(n.includes("absolute pressure"))return {x:101325+v.rho*g*v.h,u:"Pa"};
+  if(n.includes("pressure difference"))return {x:v.rho*g*v.h,u:"Pa"};
+  if(n.includes("pressure"))return {x:v.rho*g*v.h,u:"Pa"};
   if(n.includes("pascal"))return {x:v.F*v.A2/v.A1,u:"N"};
-  if(n.includes("work"))return {x:v.F*v.A2/v.A1,u:"J (ideal work balance)"};
-  if(n.includes("buoyant"))return {x:v.rho*g*v.A*v.h,u:"N"};
-  if(n.includes("apparent"))return {x:v.m*g-v.rho*g*v.A*v.h,u:"N"};
-  if(n.includes("floating"))return {x:v.rho/1000,u:"fraction"};
+  if(n.includes("work"))return {x:v.F*v.d1,u:"J"};
+  if(n.includes("buoyant"))return {x:v.rho*g*v.V,u:"N"};
+  if(n.includes("apparent"))return {x:v.m*g-v.rho*g*v.V,u:"N"};
+  if(n.includes("floating"))return {x:v.rho/1000,u:"fraction (body density fixed at 1000 kg/m³)"};
   if(n.includes("mass continuity"))return {x:v.rho*v.A*v.v,u:"kg/s"};
   if(n.includes("continuity")||n.includes("volume flow"))return {x:v.A*v.v,u:"m³/s"};
   if(n.includes("bernoulli"))return {x:101325+.5*v.rho*v.v*v.v+v.rho*g*v.h,u:"Pa (reference pressure included)"};
   if(n.includes("torricelli"))return {x:Math.sqrt(2*g*v.h),u:"m/s"};
-  if(n.includes("viscous"))return {x:v.eta*v.A*v.v/Math.max(.001,v.h),u:"N"};
+  if(n.includes("viscous"))return {x:v.eta*v.A*v.v/v.L,u:"N"};
   if(n.includes("stokes"))return {x:6*Math.PI*v.eta*v.r*v.v,u:"N"};
   if(n.includes("terminal"))return {x:2*v.r*v.r*(2500-v.rho)*g/(9*v.eta),u:"m/s (sphere density fixed at 2500 kg/m³)"};
   if(n.includes("surface tension"))return {x:v.F/v.L,u:"N/m"};
@@ -121,18 +144,22 @@ function calc(f,v){
  }
  if(n.includes("temperature conversion"))return {x:v.temp+273.15,u:"K"};
  if(n.includes("fahrenheit"))return {x:1.8*v.temp+32,u:"°F"};
+ if(n.includes("area expansion"))return {x:v.beta*v.A0*v.dT,u:"m²"};
+ if(n.includes("volume expansion"))return {x:v.gamma*v.V0*v.dT,u:"m³"};
+ if(n.includes("constrained thermal stress"))return {x:v.Y*v.alpha*v.dT,u:"Pa"};
+ if(n.includes("apparent expansion"))return {x:v.gammaLiquid-v.gammaVessel,u:"K⁻¹"};
  if(n.includes("wien"))return {x:2.898e-3/v.T,u:"m (peak wavelength)"};
  if(n.includes("radiation"))return {x:5.670374419e-8*v.eps*v.A*(Math.pow(v.T,4)-(n.includes("net")?Math.pow(v.Ts,4):0)),u:"W"};
  if(n.includes("conduction"))return {x:v.k*v.A*v.dT/v.L,u:"W"};
  if(n.includes("resistance"))return {x:v.L/(v.k*v.A),u:"K/W"};
  if(n.includes("latent"))return {x:v.m*v.Lh,u:"J"};
+ if(n.includes("heat capacity"))return {x:v.m*v.c,u:"J/K"};
  if(n.includes("heat")||n.includes("calorimetry"))return {x:v.m*v.c*v.dT,u:"J"};
- if(n.includes("cooling"))return {x:-(v.T-v.Ts)*.05,u:"K/s (k=0.05 s⁻¹)"};
- if(n.includes("area expansion"))return {x:v.beta*v.A0*v.dT,u:"m²"};
- if(n.includes("volume expansion"))return {x:v.gamma*v.V0*v.dT,u:"m³"};
- if(n.includes("constrained thermal stress"))return {x:v.Y*v.alpha*v.dT,u:"Pa"};
+ if(n.includes("cooling solution"))return {x:(v.T0-v.Ts)*Math.exp(-v.k*v.t),u:"K excess above surroundings"};
+ if(n.includes("cooling"))return {x:-v.k*(v.T-v.Ts),u:"K/s"};
+ if(n.includes("thermal energy"))return {x:v.Q1+v.Q2,u:"J"};
  if(n.includes("expansion"))return {x:v.alpha*v.L*v.dT,u:"m"};
- return {x:v.alpha*v.L*v.dT,u:"m"};
+ return {x:NaN,u:"Select a mapped formula experiment"};
 }
 function meaning(f,v){
  const c=chapters.findIndex(x=>x[0]===slug),n=f.name.toLowerCase();
