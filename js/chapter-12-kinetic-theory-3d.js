@@ -16,7 +16,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ["gas","Molecular motion in a container","PV = NkBT","Watch random molecular motion and change particle count, volume and temperature."],
       ["pressure","Pressure from wall collisions","P = ⅓ρcrms²","See momentum-transfer impacts and the pressure response."],
       ["rms","Root-mean-square speed","crms = √(3RT/M)","Change temperature and molar mass to change molecular speed."],
-      ["distribution","Maxwell speed distribution","cmp < cavg < crms","Compare the speed distribution as temperature and molecular mass change."],
+      ["distribution","Maxwell speed distribution","cmp &lt; cavg &lt; crms","Compare the speed distribution as temperature and molecular mass change."],
       ["energy","Average kinetic energy","⟨K⟩ = ³⁄₂kBT","Particle kinetic energy follows absolute temperature."],
       ["degrees","Degrees of freedom","U = (f/2)nRT","Explore translational and rotational energy modes."],
       ["meanfree","Mean free path","λ = kBT/(√2πd²P)","Change pressure, temperature and molecular diameter to see collision spacing."]
@@ -32,10 +32,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const root=new THREE.Group();scene.add(root);
     const mat=(color,opacity=1,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness:.32,transparent:opacity<1,opacity,emissive});
     const glass=mat(0x9bdfff,.12),cyan=mat(0x49d9ef,1,0x073d4b),gold=mat(0xffc56d,1,0x50300a),pink=mat(0xff7ea9,1,0x481024),wall=mat(0x93a8bd,.8),white=mat(0xeaf5ff);
-    let particles=[],impactMarkers=[],arrows=[],curve=null,anim=0,drag=false,lastX=0,lastY=0,rx=0,ry=0;
+    let particles=[],impactMarkers=[],arrows=[],curve=null,anim=0,drag=false,lastX=0,lastY=0,rx=0,ry=0,currentPressure=101;
     function clear(){for(const o of [...root.children]){root.remove(o);o.traverse(x=>{x.geometry?.dispose();if(x.material&&!Array.isArray(x.material))x.material.dispose();});}particles=[];impactMarkers=[];arrows=[];curve=null;}
     function val(){return {T:+$("[data-kt-t]").value,M:+$("[data-kt-m]").value,N:+$("[data-kt-n]").value,V:+$("[data-kt-v]").value,P:+$("[data-kt-p]").value,d:+$("[data-kt-d]").value*1e-9,f:+$("[data-kt-f]").value};}
-    function box(v){const scale=Math.cbrt(v.V/.024);return {x:2.8*Math.cbrt(scale),y:2.1*Math.cbrt(scale),z:2.3*Math.cbrt(scale)};}
+    function box(v){const scale=Math.cbrt(v.V/.024);return {x:2.8*scale,y:2.1*scale,z:2.3*scale};}
     function add(geo,material,x=0,y=0,z=0){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);root.add(o);return o;}
     function wireBox(b){const g=new THREE.BoxGeometry(b.x*2,b.y*2,b.z*2);const e=new THREE.EdgesGeometry(g);const l=new THREE.LineSegments(e,new THREE.LineBasicMaterial({color:0x76cfe3,transparent:true,opacity:.75}));root.add(l);}
     function drawGas(v,topic){
@@ -79,7 +79,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if(topic==="rms"){for(let i=0;i<6;i++){const a=i*Math.PI/3;const start=new THREE.Vector3(0,0,0);const dir=new THREE.Vector3(Math.cos(a),Math.sin(a*.7),Math.sin(a)).normalize();const ar=new THREE.ArrowHelper(dir,start,1.2*Math.sqrt(v.T/300)*Math.sqrt(28/v.M),0xffc36d,.18,.12);root.add(ar);}}
     }
     function update(){
-      const v=val(),topic=$("[data-kt-topic]").value;
+      const v=val(),topic=$("[data-kt-topic]").value;currentPressure=v.P;
       $("[data-kt-t-o]").textContent=v.T+" K";$("[data-kt-m-o]").textContent=v.M+" g/mol";$("[data-kt-n-o]").textContent=v.N;$("[data-kt-v-o]").textContent=v.V.toFixed(3)+" m³";$("[data-kt-p-o]").textContent=v.P+" kPa";$("[data-kt-d-o]").textContent=(v.d*1e9).toFixed(2)+" nm";$("[data-kt-f-o]").textContent=v.f;
       const R=8.314462618,k=1.380649e-23,M=v.M/1000,m=M/6.02214076e23;
       const rms=Math.sqrt(3*R*v.T/M),avg=Math.sqrt(8*R*v.T/(Math.PI*M)),mp=Math.sqrt(2*R*v.T/M);
@@ -107,7 +107,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     let raf=0,last=0;
     function animate(now){raf=requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000||.016);last=now;anim+=dt;root.rotation.y+=(ry-root.rotation.y)*.06;root.rotation.x+=(rx-root.rotation.x)*.06;
       particles.forEach(p=>{const q=p.mesh.position;p.mesh.position.addScaledVector(p.dir,p.speed*dt*1.8);["x","y","z"].forEach(axis=>{const lim=p.b[axis];if(Math.abs(q[axis])>lim){q[axis]=Math.sign(q[axis])*lim;p.dir[axis]*=-1;}});});
-      arrows.forEach(a=>{a.setLength(.35+.15*Math.sin(anim*4),.12,.08);});renderer.render(scene,camera);}
+      arrows.forEach(a=>{a.setLength((.35+.15*Math.sin(anim*4))*Math.min(2.2,Math.max(.45,currentPressure/101)),.12,.08);});renderer.render(scene,camera);}
     update();resize();raf=requestAnimationFrame(animate);
     const cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.dispose();clear();};window.addEventListener("pagehide",cleanup,{once:true});
   }
