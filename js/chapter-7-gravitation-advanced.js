@@ -49,7 +49,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const defs={
     fieldlines:[["mass","Source mass",1,10,.5,5,"×10²⁴ kg"],["lines","Number of field lines",8,32,2,16,""],["radius","Test distance",1.1,4,.1,1.5,"×10⁶ km"]],
     graphs:[["mass","Source mass",1,10,.5,5,"×10²⁴ kg"]],
-    satellites:[["altitude","Geostationary altitude",20000,42000,500,35786,"km"],["period","Polar satellite period",1,12,.5,1.6,"h"]],
+    satellites:[["altitude","Geostationary altitude",30000,42000,250,35786,"km"],["polarAltitude","Polar satellite altitude",300,2000,50,600,"km"]],
     kepler:[["semi","Semi-major axis",1.2,3.5,.1,2,"× Earth radius"],["ecc","Eccentricity",0,.8,.02,.55,""],["angle","Sweep angle",15,150,5,45,"°"]],
     freefall:[["drop","Initial height",2,30,1,10,"m"],["height","Lift acceleration",0,9.8,.2,0,"m/s²"]],
     energy:[["satMass","Satellite mass",100,10000,100,1000,"kg"],["orbitRadius","Orbital radius",6600,42000,200,7000,"km"]]
@@ -89,7 +89,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const ball=(r,c,pos,parent=root)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,36,24),mat(c,c));o.position.copy(pos);parent.add(o);return o;};
   const drawLine=(pts,c=0x72dfff,opacity=.8,parent=root)=>{const g=new THREE.BufferGeometry().setFromPoints(pts);const o=new THREE.Line(g,new THREE.LineBasicMaterial({color:c,transparent:true,opacity}));parent.add(o);return o;};
   const clear=()=>{while(root.children.length){const o=root.children.pop();o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}};
-  let active={},phase=0,drag=false,last={x:0,y:0},rotation={x:0,y:0},reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let active={},phase=0,drag=false,last={x:0,y:0},rotation={x:0,y:0},sweepMesh=null,previousSweep=null,reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function buildFieldLines(){
     const M=state.v.mass*1e24,planet=ball(.65,0x2789ce,new THREE.Vector3());
     const glow=new THREE.Mesh(new THREE.SphereGeometry(.69,32,24),new THREE.MeshBasicMaterial({color:0x59cfff,wireframe:true,transparent:true,opacity:.12}));root.add(glow);
@@ -121,7 +121,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const a=state.v.semi,e=state.v.ecc;
     ball(.23,0xffbd63,new THREE.Vector3(-a*e,0,0));
     const pts=[];for(let i=0;i<=180;i++)pts.push(ellipsePoint(a,e,i/180*Math.PI*2));drawLine(pts,0x70dfff,.9);
-    active={planet:root.children[0],sat:ball(.12,0xffd27d,ellipsePoint(a,e,0))};
+    active={planet:root.children[0],sat:ball(.12,0xffd27d,ellipsePoint(a,e,0))};\n    previousSweep=ellipsePoint(a,e,0);\n    const wedgeGeo=new THREE.BufferGeometry();const wedgeMat=new THREE.MeshBasicMaterial({color:0xffc66f,transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false});sweepMesh=new THREE.Mesh(wedgeGeo,wedgeMat);root.add(sweepMesh);
     $(" [data-ga-caption]".trim()).textContent="The central mass is at one focus. The moving radius vector sweeps a highlighted sector; equal time intervals enclose equal areas.";
   }
   function buildFreefall(){
@@ -179,8 +179,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       return ["g = GM/r²  |  V = −GM/r","M = "+sci(M)+" kg; r = "+sci(r)+" m","g = "+sci(g)+" N/kg  |  V = "+sci(V)+" J/kg","Field magnitude follows 1/r²; potential magnitude follows 1/r."];
     }
     if(state.topic==="satellites"){
-      const rg=R0+v.altitude*1000,vg=Math.sqrt(MU/rg),Tg=2*Math.PI*Math.sqrt(rg**3/MU),rp=R0+600000,vp=Math.sqrt(MU/rp),Tp=2*Math.PI*Math.sqrt(rp**3/MU);
-      return ["v = √(GM/r)  |  T = 2π√(r³/GM)","Geostationary: r = "+fmt(rg/1000,0)+" km; polar example: h = 600 km","Geostationary T = "+fmt(Tg/3600,3)+" h; polar example T = "+fmt(Tp/3600,3)+" h","Geostationary must be equatorial, prograde and have a sidereal-day period (~23 h 56 min). The polar example is a low orbit."];
+      const rg=R0+v.altitude*1000,Tg=2*Math.PI*Math.sqrt(rg**3/MU),rp=R0+v.polarAltitude*1000,Tp=2*Math.PI*Math.sqrt(rp**3/MU);
+      return ["v = √(GM/r)  |  T = 2π√(r³/GM)","Geostationary: r = "+fmt(rg/1000,0)+" km; polar example: h = 600 km","Geostationary T = "+fmt(Tg/3600,3)+" h; polar T = "+fmt(Tp/3600,3)+" h","Geostationary must be equatorial, prograde and have a sidereal-day period (~23 h 56 min). The polar example is a low orbit."];
     }
     if(state.topic==="kepler"){
       const a=v.semi*R0,e=v.ecc,nu=v.angle*Math.PI/180;
@@ -202,13 +202,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     if(state.topic==="fieldlines"&&active.test)active.test.position.x=state.v.radius/1.5;
     if(state.topic==="satellites"&&active.geo&&active.polar){
       const rg=1.55+state.v.altitude/42000*.8;active.geo.position.set(Math.cos(phase*.35)*rg,0,Math.sin(phase*.35)*rg);
-      active.polar.position.set(Math.cos(phase*.35)*1.55,Math.sin(phase*.35)*1.55,0);
+      const rp=1.1+state.v.polarAltitude/2000*.65;active.polar.position.set(Math.cos(phase*.35)*rp,Math.sin(phase*.35)*rp,0);
     }
     if(state.topic==="kepler"&&active.sat){
       const a=state.v.semi,e=state.v.ecc;
       const mean=(phase*.012)%(Math.PI*2);let E=mean;
       for(let i=0;i<6;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E));
-      active.sat.position.copy(ellipsePoint(a,e,E));
+      const current=ellipsePoint(a,e,E);active.sat.position.copy(current);\n      if(sweepMesh&&previousSweep){const focus=new THREE.Vector3(-a*e,0,0);const tri=new THREE.BufferGeometry().setFromPoints([focus,previousSweep,current,focus]);sweepMesh.geometry.dispose();sweepMesh.geometry=tri;}\n      if(mean%(Math.PI/6)<.012)previousSweep=current.clone();
     }
     if(state.topic==="freefall"&&active.lift){
       const a=state.v.height/9.8;active.lift.position.y=-.4+Math.sin(phase*.04)*.08;
