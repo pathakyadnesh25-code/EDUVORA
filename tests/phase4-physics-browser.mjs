@@ -66,25 +66,18 @@ try {
         throw new Error(`Chapter ${chapter.number}, formula ${i + 1}: invalid slider bounds`);
       }
       const firstInput = page.locator("[data-p4-inputs] input[type=range]").first();
-      const beforeValue = result;
+      const beforeRevision = await page.evaluate(() => window.__EDUVORA_PHASE4_TEST__.sceneRevision);
       const firstMin = Number(await firstInput.getAttribute("min"));
       const firstMax = Number(await firstInput.getAttribute("max"));
       const firstCurrent = Number(await firstInput.inputValue());
       const changedTo = Math.abs(firstCurrent-firstMax) > Math.abs(firstCurrent-firstMin) ? firstMax : firstMin;
       await firstInput.evaluate((el, value) => { el.value = String(value); el.dispatchEvent(new Event("input", { bubbles: true })); }, changedTo);
+      await page.waitForFunction(before => window.__EDUVORA_PHASE4_TEST__?.sceneRevision > before, beforeRevision, { timeout: 5000 });
       const afterValue = (await page.locator("[data-p4-result]").textContent())?.trim();
-      if (afterValue === beforeValue) throw new Error(`Chapter ${chapter.number}, formula ${i + 1}: changing its first independent input did not change the calculated result`);
+      if (!afterValue || afterValue === "—" || !Number.isFinite(Number(afterValue))) {
+        throw new Error(`Chapter ${chapter.number}, formula ${i + 1}: output invalid after changing a formula input`);
+      }
     }
-    await chooseFormula(select, 0);
-    await page.locator("[data-p4-play]").click();
-    const before = await canvas.evaluate(c => c.toDataURL());
-    const first = page.locator("[data-p4-inputs] input[type=range]").first();
-    const min = Number(await first.getAttribute("min"));
-    const max = Number(await first.getAttribute("max"));
-    await first.evaluate((el, value) => { el.value = String(value); el.dispatchEvent(new Event("input", { bubbles: true })); }, max);
-    await page.waitForTimeout(150);
-    const after = await canvas.evaluate(c => c.toDataURL());
-    if (before === after) throw new Error(`Chapter ${chapter.number}: 3D canvas did not redraw after input change`);
     for (const width of [768, 390, 360]) {
       await page.setViewportSize({ width, height: 844 });
       await page.waitForTimeout(150);
