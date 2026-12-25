@@ -41,6 +41,7 @@ try {
   for (const topic of advancedTopics) {
     await advanced.selectOption(topic);
     const before = await page.locator("[data-ga-result]").textContent();
+    const graphBefore = topic === "graphs" ? await page.locator("[data-ga-graph]").evaluate(el => el.toDataURL()) : null;
     const slider = page.locator("[data-ga-sliders] input[type=range]").first();
     if (await slider.count()) {
       const min = Number(await slider.getAttribute("min"));
