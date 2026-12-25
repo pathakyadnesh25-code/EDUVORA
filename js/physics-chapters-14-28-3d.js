@@ -93,11 +93,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const line=(pts,color=0x67dcff,opacity=.9)=>{const g=new THREE.BufferGeometry().setFromPoints(pts);const o=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity}));root.add(o);return o;};
   const tube=(pts,r,color)=>{const curve=new THREE.CatmullRomCurve3(pts);const o=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(40,pts.length*2),r,7,false),mat(color));root.add(o);return o;};
   const ring=(r,color,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.025,8,72),mat(color));o.position.set(x,y,z);root.add(o);return o;};
-  let phase=0,rotating=true,drag=false,last={x:0,y:0},target={x:0,y:0},waveLine=null,acWave=null,emWaveE=null,emWaveB=null,currentElectrons=[],inductionMagnet=null,photoelectrons=[];
+  let phase=0,rotating=true,drag=false,last={x:0,y:0},target={x:0,y:0},waveLine=null,acWave=null,emWaveE=null,emWaveB=null,currentElectrons=[],inductionMagnet=null,photoelectrons=[],movingParticle=null;
   function clearRoot(){waveLine=null;acWave=null;emWaveE=null;emWaveB=null;while(root.children.length){const o=root.children[0];root.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose());}});}}
   function wavePoints(amplitude,wavelength,offset=0){const pts=[];for(let i=0;i<=120;i++){const x=-3.3+i/120*6.6;pts.push(new THREE.Vector3(x,amplitude*Math.sin((x+offset)*Math.PI*2/wavelength),0));}return pts;}
   function updateModel(){
-    clearRoot();currentElectrons=[];inductionMagnet=null;photoelectrons=[];const v=values;
+    clearRoot();currentElectrons=[];inductionMagnet=null;photoelectrons=[];movingParticle=null;const v=values;
     if(chapter.kind==="waves"){
       waveLine=line(wavePoints(v.A,v["λ"],phase*.35),0x66e6ff,1);line([new THREE.Vector3(-3.5,0,0),new THREE.Vector3(3.5,0,0)],0x8793c8,.45);
       for(let i=0;i<7;i++){const x=-3+i;ball(.08,0xffc66d,x,v.A*Math.sin((x+phase*.35)*Math.PI*2/v["λ"])+.04,.08);}
@@ -111,8 +111,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const pts=[[-2,-1.3],[2,-1.3],[2,1.3],[-2,1.3],[-2,-1.3]].map(p=>new THREE.Vector3(p[0],p[1],0));tube(pts,.045,0x7be4ff);ball(.32,0xffca70,-2,-1.3,.1);ball(.22,0x8a83ff,2,1.3,.1);
       for(let i=0;i<8;i++){const t=i/8;currentElectrons.push(ball(.07,0xfff0a3,-2+4*t,-1.3,.16));}
     }else if(chapter.kind==="moving"){
-      box(.16,3.8,.16,0xffc66d,0,0,0);for(let i=0;i<5;i++){const r=.45+v.r*.22+i*.25;const pts=[];for(let j=0;j<=100;j++){const a=j/100*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}tube(pts,.018,0x64dfff);}
-      const p=ball(.16,0xff7d9f,1.5,0,0.2);p.position.set(1.5,0,.2);
+      box(.16,3.8,.16,0xffc66d,0,0,0);for(let i=0;i<Math.max(3,Math.round(v.I));i++){const r=.45+v.r*.22+i*.25;const pts=[];for(let j=0;j<=100;j++){const a=j/100*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}tube(pts,.018,0x64dfff);}
+      movingParticle=ball(.16,0xff7d9f,1.5,0,0.2);movingParticle.position.set(1.5,0,.2);
     }else if(chapter.kind==="magnetism"){
       box(2.8,.62,.65,0xe85c79,-1.4,0,0);box(2.8,.62,.65,0x5c9fff,1.4,0,0);
       for(let k=0;k<Math.max(3,Math.round(v.m+2));k++){const r=v.r*.65+k*.18;const pts=[];for(let j=0;j<=100;j++){const a=j/100*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*(1.1+k*.1),.1));}tube(pts,.018,0x74e2ff);}
@@ -182,10 +182,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     if(!document.hidden){
       if(currentElectrons.length){currentElectrons.forEach((o,i)=>{const u=(phase*.08+i/currentElectrons.length)%1;if(u<.25)o.position.set(-2+u*16,-1.3,.16);else if(u<.5)o.position.set(2,-1.3+(u-.25)*10.4,.16);else if(u<.75)o.position.set(2-(u-.5)*16,1.3,.16);else o.position.set(-2,1.3-(u-.75)*10.4,.16);});}
       if(inductionMagnet)inductionMagnet.position.y=Math.sin(phase*.12)*.8;
+      if(movingParticle){const a=phase*.025*(values.v/3);movingParticle.position.set(Math.cos(a)*1.35,Math.sin(a)*1.35,.2);}
       if(photoelectrons.length)photoelectrons.forEach((o,i)=>{o.position.x=-.6+((phase*.05+i*.13)%1)*2.2;});
       if(rotating&&!matchMedia("(prefers-reduced-motion: reduce)").matches)phase+=.018*(chapter.kind==="waves"?values.f/1.5:chapter.kind==="induction"?values.rate/2:chapter.kind==="current"?Math.max(.2,values.V/values.R):1);
       if(waveLine){waveLine.geometry.setFromPoints(wavePoints(values.A,values["λ"],phase*.35));waveLine.geometry.computeBoundingSphere();}
-      if(acWave){const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05)*.8,0));}acWave.geometry.setFromPoints(pts);acWave.geometry.computeBoundingSphere();}
+      if(acWave){const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05*(values.f/50))*(values.V/15),0));}acWave.geometry.setFromPoints(pts);acWave.geometry.computeBoundingSphere();}
       if(emWaveE&&emWaveB){const e=[],b=[];for(let i=0;i<=120;i++){const x=-3+i/120*6,a=x*2.4+phase*.04;e.push(new THREE.Vector3(x,Math.sin(a)*.85,0));b.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}emWaveE.geometry.setFromPoints(e);emWaveB.geometry.setFromPoints(b);emWaveE.geometry.computeBoundingSphere();emWaveB.geometry.computeBoundingSphere();}
       root.rotation.x+=(target.x-root.rotation.x)*.06;root.rotation.y+=(target.y-root.rotation.y)*.06;renderer.render(scene,camera);
     }
