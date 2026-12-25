@@ -61,7 +61,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     function read(){return {A:+$("[data-osc-a]").value,m:+$("[data-osc-m]").value,k:+$("[data-osc-k]").value,L:+$("[data-osc-l]").value,g:+$("[data-osc-g]").value,phi:+$("[data-osc-p]").value*Math.PI/180,b:+$("[data-osc-b]").value,fd:+$("[data-osc-f]").value,k2:+$("[data-osc-k2]").value};}
     function coil(length,turns=12){const pts=[];for(let i=0;i<=turns*18;i++){const u=i/(turns*18),a=u*turns*Math.PI*2;pts.push(new THREE.Vector3(.16*Math.cos(a),-u*length,.16*Math.sin(a)));}return new THREE.CatmullRomCurve3(pts);}
     let springLine=null,energyBars=[];
-    function rebuildSpring(length){if(springLine){spring.remove(springLine);springLine.geometry.dispose();}springLine=new THREE.Mesh(new THREE.TubeGeometry(coil(length),240,.025,8,false),springMat);spring.add(springLine);}
+    let currentSpringLength=0;function rebuildSpring(length){if(springLine&&Math.abs(length-currentSpringLength)<.025)return;if(springLine){spring.remove(springLine);springLine.geometry.dispose();}currentSpringLength=length;springLine=new THREE.Mesh(new THREE.TubeGeometry(coil(length),240,.025,8,false),springMat);spring.add(springLine);}
     function rebuildEnergy(){energyGroup.clear();energyBars=[];for(let i=0;i<2;i++){const mesh=new THREE.Mesh(new THREE.BoxGeometry(.36,1,.18),i?pink:cyan);mesh.position.set(i?-.35:.35,-.8,0);energyGroup.add(mesh);energyBars.push(mesh);}const base=new THREE.Mesh(new THREE.BoxGeometry(1.2,.05,.25),dark);base.position.set(0,-1.32,0);energyGroup.add(base);}
     rebuildSpring(2);rebuildEnergy();
     function drawGraph(v,omega,topic){const c=$("[data-osc-graph]"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle="#10182c";ctx.fillRect(0,0,w,h);ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=1;for(let i=0;i<=8;i++){const x=i*w/8;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();ctx.strokeStyle="#67dff1";ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=w;i++){const t=i/w*2*Math.PI*2,x=i,y=h/2-v.A*Math.cos(2*Math.PI*2*i/w+v.phi)/1.7*h/2;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.fillStyle="#ffc36b";ctx.font="18px sans-serif";ctx.fillText("x(t) = A cos(ωt + φ)",18,25);}
@@ -97,7 +97,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }
     function setTopic(topic){$("[data-osc-topic]").value=topic;$("[data-osc-filter]").value=topic;lessonStep=0;lesson(topic);update();}
     $("[data-osc-topic]").addEventListener("change",e=>setTopic(e.target.value));$("[data-osc-filter]").addEventListener("change",e=>setTopic(e.target.value));
-    host.querySelectorAll(".ev3d-osc-controls input").forEach(el=>el.addEventListener("input",update));
+    host.querySelectorAll(".ev3d-osc-controls input").forEach(el=>el.addEventListener("input",refresh));
     host.querySelector("[data-ev3d-prev]").addEventListener("click",()=>{lessonStep=Math.max(0,lessonStep-1);lesson($("[data-osc-topic]").value);});
     host.querySelector("[data-ev3d-next]").addEventListener("click",()=>{lessonStep=Math.min(2,lessonStep+1);lesson($("[data-osc-topic]").value);});
     host.querySelector("[data-ev3d-lang]").addEventListener("click",e=>{language=language==="en"?"hi":"en";e.currentTarget.textContent=language==="en"?"हिन्दी":"English";lesson($("[data-osc-topic]").value);});
@@ -110,7 +110,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const ro=new ResizeObserver(resize);ro.observe(view);
     let raf=0,last=0;
     function animate(now){raf=requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000||.016);last=now;if(playing)time+=dt;root.rotation.x+=(rx-root.rotation.x)*.06;root.rotation.y+=(ry-root.rotation.y)*.06;update();renderer.render(scene,camera);}
-    lesson("spring");update();resize();raf=requestAnimationFrame(animate);
+    lesson("spring");refresh();resize();raf=requestAnimationFrame(animate);
     const cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});};
     window.addEventListener("pagehide",cleanup,{once:true});
   }
