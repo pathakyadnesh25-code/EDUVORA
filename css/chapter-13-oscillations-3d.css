@@ -1,0 +1,18 @@
+/* EDUVORA Chapter 13 — Oscillations interactive 3D lab */
+.ev3d-studio.ev3d-osc-theme{border-color:rgba(125,111,255,.42);background:linear-gradient(145deg,#17162f,#242044 58%,#142d43);box-shadow:0 22px 64px rgba(0,0,0,.32),0 0 38px rgba(125,111,255,.12)}
+.ev3d-studio.ev3d-osc-theme .ev3d-head{background:linear-gradient(90deg,rgba(133,111,255,.18),rgba(89,205,239,.08))}
+.ev3d-studio.ev3d-osc-theme .ev3d-kicker{color:#b8aaff}
+.ev3d-studio.ev3d-osc-theme .ev3d-viewport{min-height:480px;background:radial-gradient(ellipse at 50% 40%,#34315e,#1c2340 52%,#101827)}
+.ev3d-studio.ev3d-osc-theme .ev3d-viewport canvas{display:block;width:100%;height:480px;touch-action:pan-y}
+.ev3d-studio.ev3d-osc-theme .ev3d-side{background:linear-gradient(160deg,rgba(34,30,69,.98),rgba(20,39,66,.97))}
+.ev3d-studio.ev3d-osc-theme .ev3d-btn.primary{color:#17152f;background:linear-gradient(110deg,#b7a8ff,#8be2f4)}
+.ev3d-osc-controls{margin:16px 0;padding:20px;border:1px solid rgba(157,139,255,.25);border-radius:16px;background:rgba(8,12,29,.72);color:#f4f1ff}
+.ev3d-osc-intro{display:grid;gap:6px;margin-bottom:16px}.ev3d-osc-intro b{color:#c2b5ff;letter-spacing:.08em;font-size:.78rem}.ev3d-osc-intro span,.ev3d-osc-equation span,.ev3d-osc-equation em{color:#c2c4dc;font-size:.84rem;line-height:1.6}
+.ev3d-osc-field{display:grid;gap:7px;margin:10px 0;color:#d9d7ee;font-size:.85rem}.ev3d-osc-field select{width:100%;min-height:42px;padding:9px 12px;border-radius:9px;background:#171b35;color:#fff;border:1px solid #514b79}
+.ev3d-osc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:15px 0}
+.ev3d-osc-grid label{display:grid;gap:7px;padding:11px;border-radius:10px;background:rgba(255,255,255,.045);font-size:.82rem;color:#e5e1fa}
+.ev3d-osc-grid output{color:#b9e9ff;font-variant-numeric:tabular-nums}.ev3d-osc-grid input{width:100%;accent-color:#a998ff}
+.ev3d-osc-equation{display:grid;gap:8px;padding:16px;border:1px solid rgba(160,144,255,.3);border-radius:12px;background:rgba(130,110,255,.08)}
+.ev3d-osc-equation small{color:#c4b6ff;letter-spacing:.1em}.ev3d-osc-equation b{font-size:1.08rem}.ev3d-osc-equation strong{color:#8ce9db;font-size:1rem}.ev3d-osc-equation em{font-style:normal}
+.ev3d-osc-graph{margin-top:14px;padding:12px;border-radius:12px;background:#10182c}.ev3d-osc-graph b{display:block;margin-bottom:9px;color:#c6baff;font-size:.82rem}.ev3d-osc-graph canvas{display:block;width:100%;height:auto;border-radius:8px}
+@media(max-width:640px){.ev3d-osc-grid{grid-template-columns:1fr}.ev3d-osc-controls{padding:14px}.ev3d-studio.ev3d-osc-theme .ev3d-viewport,.ev3d-studio.ev3d-osc-theme .ev3d-viewport canvas{min-height:360px;height:360px}}
