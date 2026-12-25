@@ -92,12 +92,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   let active={},phase=0,drag=false,last={x:0,y:0},rotation={x:0,y:0},sweepMesh=null,previousSweep=null,reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function buildFieldLines(){
     const M=state.v.mass*1e24,planet=ball(.65,0x2789ce,new THREE.Vector3());
-    const glow=new THREE.Mesh(new THREE.SphereGeometry(.69,32,24),new THREE.MeshBasicMaterial({color:0x59cfff,wireframe:true,transparent:true,opacity:.12}));root.add(glow);
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(.69,32,24),new THREE.MeshBasicMaterial({color:0x59cfff,wireframe:true,transparent:true,opacity:.12}));root.add(glow);\n    const fieldOpacity=clamp(.22+state.v.mass/10*.62,.22,.84);
     const n=state.v.lines;
     for(let i=0;i<n;i++){
       const phi=i/n*Math.PI*2, pts=[];
       for(let j=0;j<=32;j++){const r=.72+j/32*2.2;pts.push(new THREE.Vector3(Math.cos(phi)*r,Math.sin(phi)*r*.7,Math.sin(phi*2)*.08));}
-      drawLine(pts,0x70dfff,.72);
+      drawLine(pts,0x70dfff,fieldOpacity);
       const a=phi, r=.95;const arrow=new THREE.ArrowHelper(new THREE.Vector3(-Math.cos(a),-Math.sin(a)*.7,0).normalize(),new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r*.7,0),.34,0xffc779,.13,.08);root.add(arrow);
     }
     const test=ball(.13,0xffd27d,new THREE.Vector3(state.v.radius/1.5,0,0));active={planet,test};
@@ -208,7 +208,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const a=state.v.semi,e=state.v.ecc;
       const mean=(phase*.012)%(Math.PI*2);let E=mean;
       for(let i=0;i<6;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E));
-      const current=ellipsePoint(a,e,E);active.sat.position.copy(current);\n      if(sweepMesh&&previousSweep){const focus=new THREE.Vector3(-a*e,0,0);const tri=new THREE.BufferGeometry().setFromPoints([focus,previousSweep,current,focus]);sweepMesh.geometry.dispose();sweepMesh.geometry=tri;}\n      if(mean%(Math.PI/6)<.012)previousSweep=current.clone();
+      const current=ellipsePoint(a,e,E);active.sat.position.copy(current);\n      if(sweepMesh&&previousSweep){const focus=new THREE.Vector3(-a*e,0,0);const tri=new THREE.BufferGeometry().setFromPoints([focus,previousSweep,current]);tri.setIndex([0,1,2]);tri.computeVertexNormals();sweepMesh.geometry.dispose();sweepMesh.geometry=tri;}\n      if(mean%(Math.PI/6)<.012)previousSweep=current.clone();
     }
     if(state.topic==="freefall"&&active.lift){
       const a=state.v.height/9.8;active.lift.position.y=-.4+Math.sin(phase*.04)*.08;
