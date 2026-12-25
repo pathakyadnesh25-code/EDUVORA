@@ -79,7 +79,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x071629);
   const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,3.4,9);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(640,420);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(640,420);renderer.domElement.style.width="100%";renderer.domElement.style.height="100%";
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   const canvasHost=$("[data-ga-canvas]");canvasHost.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xd7edff,0x17213a,2));
