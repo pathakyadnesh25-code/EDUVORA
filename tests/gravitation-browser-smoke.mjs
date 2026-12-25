@@ -21,7 +21,8 @@ try {
   const legacyTopics = await legacy.locator("option").evaluateAll(nodes => nodes.map(n => n.value));
   for (const topic of legacyTopics) {
     await legacy.selectOption(topic);
-    const before = await page.locator("[data-grav-result]").textContent();\n    const slider = page.locator("[data-grav-sliders] input[type=range]").first();
+    const before = await page.locator("[data-grav-result]").textContent();
+    const slider = page.locator("[data-grav-sliders] input[type=range]").first();
     if (await slider.count()) {
       const min = Number(await slider.getAttribute("min"));
       const max = Number(await slider.getAttribute("max"));
@@ -29,7 +30,8 @@ try {
       await slider.evaluate((el, value) => { el.value = String(value); el.dispatchEvent(new Event("input", { bubbles: true })); }, next);
     }
     const result = await page.locator("[data-grav-result]").textContent();
-    if (!result?.trim()) throw new Error("Legacy experiment did not produce a live result: " + topic);\n    if (before === result) throw new Error("Legacy result did not react to a changed value: " + topic);
+    if (!result?.trim()) throw new Error("Legacy experiment did not produce a live result: " + topic);
+    if (before === result) throw new Error("Legacy result did not react to a changed value: " + topic);
   }
 
   const advanced = page.locator("[data-ga-topic]");
@@ -37,7 +39,8 @@ try {
   if (advancedTopics.length !== 6) throw new Error("Expected six advanced experiments; found " + advancedTopics.length);
   for (const topic of advancedTopics) {
     await advanced.selectOption(topic);
-    const before = await page.locator("[data-ga-result]").textContent();\n    const slider = page.locator("[data-ga-sliders] input[type=range]").first();
+    const before = await page.locator("[data-ga-result]").textContent();
+    const slider = page.locator("[data-ga-sliders] input[type=range]").first();
     if (await slider.count()) {
       const min = Number(await slider.getAttribute("min"));
       const max = Number(await slider.getAttribute("max"));
@@ -46,7 +49,8 @@ try {
     }
     const formula = await page.locator("[data-ga-formula]").textContent();
     const result = await page.locator("[data-ga-result]").textContent();
-    if (!formula?.trim() || !result?.trim()) throw new Error("Advanced experiment missing formula/result: " + topic);\n    if (before === result) throw new Error("Advanced result did not react to a changed value: " + topic);
+    if (!formula?.trim() || !result?.trim()) throw new Error("Advanced experiment missing formula/result: " + topic);
+    if (before === result) throw new Error("Advanced result did not react to a changed value: " + topic);
     if (topic === "graphs" && await page.locator("[data-ga-graph]").evaluate(el => el.width <= 0)) throw new Error("Live graph canvas has no drawing surface.");
   }
 
