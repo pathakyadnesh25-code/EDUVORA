@@ -15,10 +15,11 @@ try {
     const page = await browser.newPage({ viewport: { width: 1365, height: 900 }, deviceScaleFactor: 1 });
     page.on("pageerror", e => errors.push(`chapter ${chapter.number}: ${e.message}`));
     page.on("console", m => { if (m.type() === "error" && !/favicon|supabase/i.test(m.text())) errors.push(`chapter ${chapter.number}: ${m.text()}`); });
-    const url = `http://127.0.0.1:4173/chapter.html?chapterNumber=${chapter.number}&chapterName=${encodeURIComponent(chapter.name)}&subjectName=Physics`;
+    const url = `http://127.0.0.1:4173/chapter.html?chapterNumber=${chapter.number}&chapterName=${encodeURIComponent(chapter.name)}&subjectName=Physics&physicsTest=1`;
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.locator('[data-learning-tab="formulas"]').evaluate(el => el.click());
     await page.waitForSelector("[data-phase4-lab] canvas", { timeout: 45000 });
+    await page.waitForFunction(() => window.__EDUVORA_PHASE4_TEST__?.formulas?.length === 20, { timeout: 30000 });
     const select = page.locator("[data-p4-select]");
     const options = await select.locator("option").count();
     if (options !== 20) throw new Error(`Chapter ${chapter.number}: expected 20 formulas, found ${options}`);
