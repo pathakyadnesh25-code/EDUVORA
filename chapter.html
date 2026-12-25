@@ -242,11 +242,13 @@
   <link rel="stylesheet" href="css/chapter-3d-studio.css">
   <link rel="stylesheet" href="css/chapter-6-rotational-motion-3d.css">
   <link rel="stylesheet" href="css/chapter-7-gravitation-3d.css">
-  <link rel="stylesheet" href="css/chapter-7-gravitation-advanced.css">\n  <link rel="stylesheet" href="css/chapter-8-mechanical-properties-solids-3d.css">
+  <link rel="stylesheet" href="css/chapter-7-gravitation-advanced.css">
+  <link rel="stylesheet" href="css/chapter-8-mechanical-properties-solids-3d.css">
   <link rel="stylesheet" href="css/chapter-9-mechanical-properties-fluids-3d.css">
   <link rel="stylesheet" href="css/chapter-10-thermal-properties-matter-3d.css">
   <link rel="stylesheet" href="css/chapter-11-thermodynamics-3d.css">
-  <link rel="stylesheet" href="css/chapter-12-kinetic-theory-3d.css">\n  <link rel="stylesheet" href="css/chapter-13-oscillations-3d.css">
+  <link rel="stylesheet" href="css/chapter-12-kinetic-theory-3d.css">
+  <link rel="stylesheet" href="css/chapter-13-oscillations-3d.css">
 </head>
 
 <body>
@@ -593,7 +595,9 @@
   <script src="js/chapter-9-mechanical-properties-fluids-content.js"></script>
   <script src="js/chapter-10-thermal-properties-matter-content.js"></script>
   <script src="js/chapter-11-thermodynamics-content.js"></script>
-  <script src="js/chapter-12-kinetic-theory-content.js"></script>\n  <script src="js/chapter-13-oscillations-content.js"></script>
+  <script src="js/chapter-12-kinetic-theory-content.js"></script>
+  <script src="js/chapter-13-oscillations-content.js"></script>
+  <script src="js/chapter-content-fallback.js"></script>
   <script src="js/tracker.js"></script>
 
   <!-- SUPPORTING MODULES -->
@@ -635,7 +639,8 @@
       const chapterTitle = (params.get("chapterName") || params.get("catalogChapter") || document.querySelector("[data-learning-chapter-title]")?.textContent || "").toLowerCase();
       const isThermodynamics = chapterTitle.includes("thermodynamics") || params.get("catalogChapter") === "thermodynamics" || (params.get("chapterNumber") === "11" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
       const isKineticTheory = chapterTitle.includes("kinetic theory") || params.get("catalogChapter") === "kinetic-theory" || (params.get("chapterNumber") === "12" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
-      const isOscillations = chapterTitle.includes("oscillation") || params.get("catalogChapter") === "oscillations" || (params.get("chapterNumber") === "13" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));\n      const defaultTab = requestedTab || ((isThermodynamics || isKineticTheory || isOscillations) ? "videos" : "");
+      const isOscillations = chapterTitle.includes("oscillation") || params.get("catalogChapter") === "oscillations" || (params.get("chapterNumber") === "13" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
+      const defaultTab = requestedTab || ((isThermodynamics || isKineticTheory || isOscillations) ? "videos" : "");
 
       if (defaultTab && Array.from(tabs).some(
         tab => tab.dataset.learningTab === defaultTab
@@ -679,6 +684,7 @@
   <script type="module" src="js/chapter-9-mechanical-properties-fluids-3d.js"></script>
   <script type="module" src="js/chapter-10-thermal-properties-matter-3d.js"></script>
   <script type="module" src="js/chapter-11-thermodynamics-3d.js"></script>
-  <script type="module" src="js/chapter-12-kinetic-theory-3d.js"></script>\n  <script type="module" src="js/chapter-13-oscillations-3d.js"></script>
+  <script type="module" src="js/chapter-12-kinetic-theory-3d.js"></script>
+  <script type="module" src="js/chapter-13-oscillations-3d.js"></script>
 </body>
 </html>
