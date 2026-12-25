@@ -165,7 +165,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       buildScene(f,p);
     }
     function selectFormula(i){selected=Math.max(0,Math.min(formulas.length-1,i));Object.keys(values).forEach(k=>delete values[k]);renderControls(formulas[selected]);}
-    $("[data-f3d-select]").addEventListener("change",e=>selectFormula(Number(e.target.value)));
+    $("#f3d-select").addEventListener("change",e=>selectFormula(Number(e.target.value)));
     $("[data-f3d-play]").addEventListener("click",e=>{running=!running;e.currentTarget.textContent=running?"Pause animation":"Play animation";});
     $("[data-f3d-reset]").addEventListener("click",()=>{Object.keys(values).forEach(k=>delete values[k]);rx=ry=0;camera.position.set(0,2.3,9);renderControls(formulas[selected]);});
     renderer.domElement.style.touchAction="none";
