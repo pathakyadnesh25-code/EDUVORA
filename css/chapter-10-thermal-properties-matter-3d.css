@@ -1,0 +1,13 @@
+/* EDUVORA Chapter 10 — Thermal Properties of Matter 3D lab */
+.ev3d-studio.ev3d-thermal-theme{border-color:rgba(255,155,91,.38);background:linear-gradient(145deg,#21152a,#332039 58%,#17213a);box-shadow:0 22px 64px rgba(0,0,0,.32),0 0 38px rgba(255,135,80,.08)}
+.ev3d-studio.ev3d-thermal-theme .ev3d-head{background:linear-gradient(90deg,rgba(255,132,79,.15),rgba(255,199,109,.1))}
+.ev3d-studio.ev3d-thermal-theme .ev3d-kicker{color:#ffc18a}
+.ev3d-studio.ev3d-thermal-theme .ev3d-viewport{min-height:480px;background:radial-gradient(ellipse at 50% 40%,#51334b,#292039 48%,#151527)}
+.ev3d-studio.ev3d-thermal-theme .ev3d-viewport canvas{display:block;width:100%;height:480px;touch-action:pan-y}
+.ev3d-studio.ev3d-thermal-theme .ev3d-side{background:linear-gradient(160deg,rgba(46,25,40,.98),rgba(25,28,66,.97))}
+.ev3d-studio.ev3d-thermal-theme .ev3d-btn.primary{color:#291522;background:linear-gradient(110deg,#ffb16f,#ffe09b)}
+.ev3d-thermal-controls .ev3d-fluid-intro b{color:#ffc18a}
+.ev3d-thermal-controls .ev3d-fluid-sliders input{accent-color:#ffad72}
+.ev3d-thermal-controls .ev3d-fluid-equation{border-color:rgba(255,175,113,.25)}
+.ev3d-thermal-controls .ev3d-fluid-equation small{color:#ffc18a}
+@media(max-width:760px){.ev3d-studio.ev3d-thermal-theme .ev3d-viewport,.ev3d-studio.ev3d-thermal-theme .ev3d-viewport canvas{min-height:430px;height:430px}}
