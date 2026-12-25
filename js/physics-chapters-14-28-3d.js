@@ -93,13 +93,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const line=(pts,color=0x67dcff,opacity=.9)=>{const g=new THREE.BufferGeometry().setFromPoints(pts);const o=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity}));root.add(o);return o;};
   const tube=(pts,r,color)=>{const curve=new THREE.CatmullRomCurve3(pts);const o=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(40,pts.length*2),r,7,false),mat(color));root.add(o);return o;};
   const ring=(r,color,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.025,8,72),mat(color));o.position.set(x,y,z);root.add(o);return o;};
-  let phase=0,rotating=true,drag=false,last={x:0,y:0},target={x:0,y:0};
-  function clearRoot(){while(root.children.length){const o=root.children[0];root.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose());}});}}
+  let phase=0,rotating=true,drag=false,last={x:0,y:0},target={x:0,y:0},waveLine=null,acWave=null,emWaveE=null,emWaveB=null;
+  function clearRoot(){waveLine=null;acWave=null;emWaveE=null;emWaveB=null;while(root.children.length){const o=root.children[0];root.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose());}});}}
   function wavePoints(amplitude,wavelength,offset=0){const pts=[];for(let i=0;i<=120;i++){const x=-3.3+i/120*6.6;pts.push(new THREE.Vector3(x,amplitude*Math.sin((x+offset)*Math.PI*2/wavelength),0));}return pts;}
   function updateModel(){
     clearRoot();const v=values;
     if(chapter.kind==="waves"){
-      tube(wavePoints(v.A,v["λ"],phase*.35),.045,0x66e6ff);line([new THREE.Vector3(-3.5,0,0),new THREE.Vector3(3.5,0,0)],0x8793c8,.45);
+      waveLine=line(wavePoints(v.A,v["λ"],phase*.35),0x66e6ff,1);line([new THREE.Vector3(-3.5,0,0),new THREE.Vector3(3.5,0,0)],0x8793c8,.45);
       for(let i=0;i<7;i++){const x=-3+i;ball(.08,0xffc66d,x,v.A*Math.sin((x+phase*.35)*Math.PI*2/v["λ"])+.04,.08);}
     }else if(chapter.kind==="charges"){
       ball(.38,v.q>=0?0xff6d8c:0x68dfff,0,0);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const pts=[];for(let j=0;j<=30;j++){const r=.55+j/30*(1.1+v.r*.35);pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}line(pts,v.q>=0?0xffa0b5:0x67dfff,.65);ball(.055,0xffd27a,Math.cos(a)*(1+v.r*.35),Math.sin(a)*(1+v.r*.35));}
@@ -121,9 +121,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       box(.42,2.4,.42,0xffbd6b,0,0,0);ring(1.15,0xffc66d);
     }else if(chapter.kind==="ac"){
       ring(1.45,0x6fe4ff);const angle=phase*.04;line([new THREE.Vector3(0,0,.2),new THREE.Vector3(Math.cos(angle)*1.45,Math.sin(angle)*1.45,.2)],0xffc66d,1);
-      const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05)*.8,0));}tube(pts,.025,0x9e8aff);
+      const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05)*.8,0));}acWave=line(pts,0x9e8aff,1);
     }else if(chapter.kind==="em"){
-      const pts1=[],pts2=[];for(let i=0;i<=120;i++){const x=-3+i/120*6;const a=x*2.4+phase*.04;pts1.push(new THREE.Vector3(x,Math.sin(a)*.85,0));pts2.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}tube(pts1,.045,0x65e2ff);tube(pts2,.045,0xff7fc2);line([new THREE.Vector3(-3.2,0,0),new THREE.Vector3(3.2,0,0)],0xa8b1d8,.45);
+      const pts1=[],pts2=[];for(let i=0;i<=120;i++){const x=-3+i/120*6;const a=x*2.4+phase*.04;pts1.push(new THREE.Vector3(x,Math.sin(a)*.85,0));pts2.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}emWaveE=line(pts1,0x65e2ff,1);emWaveB=line(pts2,0xff7fc2,1);line([new THREE.Vector3(-3.2,0,0),new THREE.Vector3(3.2,0,0)],0xa8b1d8,.45);
     }else if(chapter.kind==="optics"){
       box(.12,3.8,.12,0x8793c8,-2.7,0,0);const lens=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat(0x73dfff,true,.25));lens.scale.set(.22,1.55,.5);root.add(lens);
       const u=v.u,f=v.f,image=(f*u)/(u-f);const ix=Math.max(-3.4,Math.min(3.4,1.6+image*.18));
@@ -178,8 +178,18 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   renderer.domElement.addEventListener("pointerdown",e=>{drag=true;last={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);});
   renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;target.y+=(e.clientX-last.x)*.006;target.x+=(e.clientY-last.y)*.006;last={x:e.clientX,y:e.clientY};});
   ["pointerup","pointercancel","lostpointercapture"].forEach(n=>renderer.domElement.addEventListener(n,()=>drag=false));
-  function animate(){if(!document.hidden){if(rotating&&!matchMedia("(prefers-reduced-motion: reduce)").matches)phase+=.018;root.rotation.x+=(target.x-root.rotation.x)*.06;root.rotation.y+=(target.y-root.rotation.y)*.06;renderer.render(scene,camera);}requestAnimationFrame(animate);}
+  function animate(){
+    if(!document.hidden){
+      if(rotating&&!matchMedia("(prefers-reduced-motion: reduce)").matches)phase+=.018;
+      if(waveLine){waveLine.geometry.setFromPoints(wavePoints(values.A,values["λ"],phase*.35));waveLine.geometry.computeBoundingSphere();}
+      if(acWave){const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05)*.8,0));}acWave.geometry.setFromPoints(pts);acWave.geometry.computeBoundingSphere();}
+      if(emWaveE&&emWaveB){const e=[],b=[];for(let i=0;i<=120;i++){const x=-3+i/120*6,a=x*2.4+phase*.04;e.push(new THREE.Vector3(x,Math.sin(a)*.85,0));b.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}emWaveE.geometry.setFromPoints(e);emWaveB.geometry.setFromPoints(b);emWaveE.geometry.computeBoundingSphere();emWaveB.geometry.computeBoundingSphere();}
+      root.rotation.x+=(target.x-root.rotation.x)*.06;root.rotation.y+=(target.y-root.rotation.y)*.06;renderer.render(scene,camera);
+    }
+    requestAnimationFrame(animate);
+  }
   updateModel();updateEquations();resize();animate();
+  $("[data-ev3d-lang]")?.remove();$("[data-ev3d-prev]")?.remove();$("[data-ev3d-next]")?.remove();
   $("[data-ev3d-play]")?.addEventListener("click",e=>{rotating=!rotating;e.currentTarget.textContent=rotating?"Pause animation":"Play animation";});
   $("[data-ev3d-reset]")?.addEventListener("click",()=>{target={x:0,y:0};root.rotation.set(0,0,0);phase=0;});
   window.addEventListener("pagehide",()=>{observer.disconnect();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});},{once:true});
