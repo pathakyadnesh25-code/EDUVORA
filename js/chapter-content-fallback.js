@@ -197,9 +197,16 @@
         const target=$("[data-learning-notes]");
         if(target) target.innerHTML='<div class="learning-content-source">EDUVORA local chapter pack · '+escapeHTML(name)+' · Study notes</div>'+pack.notes.map(n=>card(n[0],n[1])).join("");
       }
-      if(!hasResources("formulas")) {
+      {
         const target=$("[data-learning-formulas]");
-        if(target) target.innerHTML='<div class="learning-content-source">EDUVORA local chapter pack · '+escapeHTML(name)+' · Formula sheet</div>'+pack.formulas.map(f=>card(f[0],'<div class="formula-card__expression"><code>'+escapeHTML(f[1])+'</code></div><p>'+escapeHTML(f[2])+'</p>',"formula-card")).join("");
+        if(target){
+          const existing=target.textContent||"";
+          const missing=pack.formulas.filter(f=>!existing.includes(f[1]));
+          if(missing.length){
+            if(!existing.trim())target.innerHTML='<div class="learning-content-source">EDUVORA local chapter pack · '+escapeHTML(name)+' · Formula sheet</div>';
+            target.insertAdjacentHTML("beforeend",missing.map(f=>card(f[0],'<div class="formula-card__expression"><code>'+escapeHTML(f[1])+'</code></div><p>'+escapeHTML(f[2])+'</p>',"formula-card")).join(""));
+          }
+        }
       }
       if(!hasResources("practice")) {
         const target=$("[data-learning-practice]");
