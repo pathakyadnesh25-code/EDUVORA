@@ -157,18 +157,18 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     ctx.clearRect(0,0,w,h);ctx.fillStyle="#0b1b2c";ctx.fillRect(0,0,w,h);
     ctx.strokeStyle="rgba(180,220,245,.13)";ctx.lineWidth=1;
     for(let i=0;i<=4;i++){const y=20+i*(h-45)/4;ctx.beginPath();ctx.moveTo(42,y);ctx.lineTo(w-12,y);ctx.stroke();}
-    ctx.fillStyle="#c6d8e8";ctx.font="11px sans-serif";ctx.fillText("Normalised value",5,13);ctx.fillText("Distance from centre →",w-155,h-7);
+    ctx.fillStyle="#c6d8e8";ctx.font="11px sans-serif";ctx.fillText("Scaled magnitude (M max)",5,13);ctx.fillText("Distance from centre →",w-155,h-7);
     const values=[];
     for(let i=0;i<=100;i++){const x=1+i/100*4;values.push(state.v.mass/(x*x));}
-    const max=values[0];
+    const max=10;
     const plot=(arr,color)=>{ctx.beginPath();arr.forEach((v,i)=>{const x=42+i/100*(w-58),y=20+(1-v/max)*(h-45);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();};
     if(state.topic==="graphs"){
       plot(values,"#69d8ff");
-      const potential=values.map((_,i)=>1/(1+i/100*4));plot(potential,"#ffc477");
+      const potential=values.map((_,i)=>state.v.mass/(1+i/100*4));plot(potential,"#ffc477");
       ctx.fillStyle="#69d8ff";ctx.fillText("g ∝ 1/r²",48,35);ctx.fillStyle="#ffc477";ctx.fillText("|V| ∝ 1/r",130,35);
       $("[data-ga-graph-title]").textContent="Outside a spherical body: field and potential magnitude";
     }else if(state.topic==="fieldlines"){
-      plot(values,"#69d8ff");$("[data-ga-graph-title]").textContent="Field strength decreases with distance (normalised)";
+      plot(values,"#69d8ff");$("[data-ga-graph-title]").textContent="Field strength decreases with distance (scaled to maximum source mass)";
     }else{
       ctx.fillStyle="#a8c5d8";ctx.fillText("The selected experiment is visualised in the 3D model and live equation above.",48,105);
       $("[data-ga-graph-title]").textContent="Concept visualisation";
