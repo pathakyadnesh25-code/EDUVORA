@@ -1,0 +1,15 @@
+/* EDUVORA Chapter 12 — Kinetic Theory 3D laboratory */
+.ev3d-studio.ev3d-kinetic-theme{border-color:rgba(105,220,194,.4);background:linear-gradient(145deg,#0d2630,#153b49 58%,#17243d);box-shadow:0 22px 64px rgba(0,0,0,.32),0 0 38px rgba(71,220,194,.1)}
+.ev3d-studio.ev3d-kinetic-theme .ev3d-head{background:linear-gradient(90deg,rgba(69,220,194,.16),rgba(76,171,255,.08))}
+.ev3d-studio.ev3d-kinetic-theme .ev3d-kicker{color:#8df0d7}
+.ev3d-studio.ev3d-kinetic-theme .ev3d-viewport{min-height:480px;background:radial-gradient(ellipse at 50% 40%,#285568,#1a3044 48%,#101827)}
+.ev3d-studio.ev3d-kinetic-theme .ev3d-viewport canvas{display:block;width:100%;height:480px;touch-action:pan-y}
+.ev3d-studio.ev3d-kinetic-theme .ev3d-side{background:linear-gradient(160deg,rgba(15,48,59,.98),rgba(25,34,66,.97))}
+.ev3d-studio.ev3d-kinetic-theme .ev3d-btn.primary{color:#102a32;background:linear-gradient(110deg,#80ecd2,#a7dcff)}
+.ev3d-kinetic-controls .ev3d-fluid-intro b{color:#8df0d7}
+.ev3d-kinetic-controls .ev3d-fluid-sliders input{accent-color:#68dfc3}
+.ev3d-kinetic-controls .ev3d-fluid-equation{border-color:rgba(104,223,195,.28)}
+.ev3d-kinetic-controls .ev3d-fluid-equation small{color:#8df0d7}
+.ev3d-kinetic-controls .ev3d-fluid-field select{width:100%;min-height:42px}
+.ev3d-kinetic-controls .ev3d-fluid-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.ev3d-kinetic-controls .ev3d-fluid-sliders{grid-template-columns:1fr}.ev3d-studio.ev3d-kinetic-theme .ev3d-viewport,.ev3d-studio.ev3d-kinetic-theme .ev3d-viewport canvas{min-height:360px;height:360px}}
