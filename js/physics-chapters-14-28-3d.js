@@ -20,7 +20,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
   const chapters=[
     {n:14,match:/\bwaves?\b|sound|wave motion/,kind:"waves",title:"Waves — Wave Motion & Superposition",desc:"See how amplitude, wavelength and frequency shape a travelling wave.",params:[["A","Amplitude",0.8,0.2,1.6,0.1,"m"],["λ","Wavelength",2.4,0.8,4.8,0.1,"m"],["f","Frequency",1.5,0.5,4,0.1,"Hz"]]},
-    {n:15,match:/electric charges|electric field|electrostatics|coulomb/,kind:"charges",title:"Electric Charges & Fields",desc:"Change the source charge and observation distance to see field strength and direction.",params:[["q","Source charge",2,0.5,5,0.5,"μC"],["r","Distance",1.5,0.5,4,0.1,"m"]]},
+    {n:15,match:/electric charges|electric field|electrostatics|coulomb/,kind:"charges",title:"Electric Charges & Fields",desc:"Change the source charge and observation distance to see field strength and direction.",params:[["q","Source charge",2,-5,5,0.5,"μC"],["r","Distance",1.5,0.5,4,0.1,"m"]]},
     {n:16,match:/electrostatic potential|capacitance|capacitor/,kind:"capacitor",title:"Electrostatic Potential & Capacitance",desc:"Adjust plate area, separation and voltage to observe a parallel-plate capacitor.",params:[["A","Plate area",2,0.5,5,0.1,"m²"],["d","Plate separation",1,0.3,2.5,0.1,"mm"],["V","Potential difference",12,2,30,1,"V"]]},
     {n:17,match:/current electricity|electric current|conductors|electric circuits/,kind:"current",title:"Current Electricity — Circuit Lab",desc:"Vary voltage and resistance; watch charge flow and power respond.",params:[["V","Battery voltage",12,2,24,1,"V"],["R","Resistance",6,1,20,1,"Ω"]]},
     {n:18,match:/moving charges|magnetic effects of electric current|lorentz|biot|ampere/,kind:"moving",title:"Moving Charges & Magnetism",desc:"Explore the magnetic field around a current-carrying wire and the force on a moving charge.",params:[["I","Current",4,0.5,10,0.5,"A"],["r","Radial distance",1,0.4,2.5,0.1,"cm"],["v","Particle speed",3,0.5,8,0.5,"×10⁶ m/s"]]},
@@ -93,7 +93,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const line=(pts,color=0x67dcff,opacity=.9)=>{const g=new THREE.BufferGeometry().setFromPoints(pts);const o=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity}));root.add(o);return o;};
   const tube=(pts,r,color)=>{const curve=new THREE.CatmullRomCurve3(pts);const o=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(40,pts.length*2),r,7,false),mat(color));root.add(o);return o;};
   const ring=(r,color,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.025,8,72),mat(color));o.position.set(x,y,z);root.add(o);return o;};
-  let phase=0,rotating=true,drag=false,last={x:0,y:0},target={x:0,y:0},waveLine=null,acWave=null,emWaveE=null,emWaveB=null;
+  let phase=0,rotating=true,drag=false,last={x:0,y:0},target={x:0,y:0},waveLine=null,acWave=null,emWaveE=null,emWaveB=null,currentElectrons=[],inductionMagnet=null,photoelectrons=[];
   function clearRoot(){waveLine=null;acWave=null;emWaveE=null;emWaveB=null;while(root.children.length){const o=root.children[0];root.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose());}});}}
   function wavePoints(amplitude,wavelength,offset=0){const pts=[];for(let i=0;i<=120;i++){const x=-3.3+i/120*6.6;pts.push(new THREE.Vector3(x,amplitude*Math.sin((x+offset)*Math.PI*2/wavelength),0));}return pts;}
   function updateModel(){
@@ -109,13 +109,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       for(let j=0;j<5;j++)line([new THREE.Vector3(-1.2,-1.4+j*.7,.2),new THREE.Vector3(1.2,-1.4+j*.7,.2)],0x78dfff,.5);
     }else if(chapter.kind==="current"){
       const pts=[[-2,-1.3],[2,-1.3],[2,1.3],[-2,1.3],[-2,-1.3]].map(p=>new THREE.Vector3(p[0],p[1],0));tube(pts,.045,0x7be4ff);ball(.32,0xffca70,-2,-1.3,.1);ball(.22,0x8a83ff,2,1.3,.1);
-      for(let i=0;i<8;i++){const t=i/8;ball(.07,0xfff0a3,-2+4*t,-1.3,.16);}
+      for(let i=0;i<8;i++){const t=i/8;currentElectrons.push(ball(.07,0xfff0a3,-2+4*t,-1.3,.16));}
     }else if(chapter.kind==="moving"){
-      box(.16,3.8,.16,0xffc66d,0,0,0);for(let i=0;i<5;i++){const r=.55+i*.34;const pts=[];for(let j=0;j<=100;j++){const a=j/100*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}tube(pts,.018,0x64dfff);}
+      box(.16,3.8,.16,0xffc66d,0,0,0);for(let i=0;i<5;i++){const r=.45+v.r*.22+i*.25;const pts=[];for(let j=0;j<=100;j++){const a=j/100*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}tube(pts,.018,0x64dfff);}
       const p=ball(.16,0xff7d9f,1.5,0,0.2);p.position.set(1.5,0,.2);
     }else if(chapter.kind==="magnetism"){
       box(2.8,.62,.65,0xe85c79,-1.4,0,0);box(2.8,.62,.65,0x5c9fff,1.4,0,0);
-      for(let k=0;k<5;k++){const r=1.4+k*.28;const pts=[];for(let j=0;j<=100;j++){const a=j/100*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*(1.1+k*.1),.1));}tube(pts,.018,0x74e2ff);}
+      for(let k=0;k<Math.max(3,Math.round(v.m+2));k++){const r=v.r*.65+k*.18;const pts=[];for(let j=0;j<=100;j++){const a=j/100*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*(1.1+k*.1),.1));}tube(pts,.018,0x74e2ff);}
     }else if(chapter.kind==="induction"){
       for(let i=0;i<9;i++){const tor=new THREE.Mesh(new THREE.TorusGeometry(.85,.035,8,48),mat(0x72dfff));tor.position.y=-1.6+i*.4;root.add(tor);}
       box(.42,2.4,.42,0xffbd6b,0,0,0);ring(1.15,0xffc66d);
@@ -123,7 +123,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ring(1.45,0x6fe4ff);const angle=phase*.04;line([new THREE.Vector3(0,0,.2),new THREE.Vector3(Math.cos(angle)*1.45,Math.sin(angle)*1.45,.2)],0xffc66d,1);
       const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05)*.8,0));}acWave=line(pts,0x9e8aff,1);
     }else if(chapter.kind==="em"){
-      const pts1=[],pts2=[];for(let i=0;i<=120;i++){const x=-3+i/120*6;const a=x*2.4+phase*.04;pts1.push(new THREE.Vector3(x,Math.sin(a)*.85,0));pts2.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}emWaveE=line(pts1,0x65e2ff,1);emWaveB=line(pts2,0xff7fc2,1);line([new THREE.Vector3(-3.2,0,0),new THREE.Vector3(3.2,0,0)],0xa8b1d8,.45);
+      const pts1=[],pts2=[];for(let i=0;i<=120;i++){const x=-3+i/120*6;const a=x*(2.4*v.f/3)+phase*.04;pts1.push(new THREE.Vector3(x,Math.sin(a)*.85,0));pts2.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}emWaveE=line(pts1,0x65e2ff,1);emWaveB=line(pts2,0xff7fc2,1);line([new THREE.Vector3(-3.2,0,0),new THREE.Vector3(3.2,0,0)],0xa8b1d8,.45);
     }else if(chapter.kind==="optics"){
       box(.12,3.8,.12,0x8793c8,-2.7,0,0);const lens=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat(0x73dfff,true,.25));lens.scale.set(.22,1.55,.5);root.add(lens);
       const u=v.u,f=v.f,image=(f*u)/(u-f);const ix=Math.max(-3.4,Math.min(3.4,1.6+image*.18));
@@ -132,19 +132,19 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ball(.13,0xffc66d,-2.7,.75);ball(.15,0x9b8aff,ix,-.55);
     }else if(chapter.kind==="waveoptics"){
       box(.12,2.5,.12,0x9aa7d6,-2.1,0,0);box(.12,.7,.12,0xffc66d,-2.1,.6,0);box(.12,.7,.12,0xffc66d,-2.1,-.6,0);
-      for(let k=0;k<2;k++){const pts=[];for(let i=0;i<=80;i++){const a=i/80*Math.PI*2;pts.push(new THREE.Vector3(-1.8+Math.cos(a)*(.35+i*.012),Math.sin(a)*(.35+i*.012)+(k?-.6:.6),0));}tube(pts,.018,k?0xff83c6:0x69ddff);}
+      const slitGap=.25+v.d*.35,fringeScale=(v["λ"]/550)*(v.D/2);for(let k=0;k<2;k++){const pts=[];for(let i=0;i<=80;i++){const a=i/80*Math.PI*2;pts.push(new THREE.Vector3(-1.8+Math.cos(a)*(.25+i*.012*fringeScale),Math.sin(a)*(.25+i*.012*fringeScale)+(k?-slitGap:slitGap),0));}tube(pts,.018,k?0xff83c6:0x69ddff);}
       box(.1,3,.12,0x8f82ff,2.5,0,0);for(let i=0;i<9;i++)ball(.055,0xffd16f,2.35,-1.5+i*.37,.1);
     }else if(chapter.kind==="dual"){
       box(.12,2.5,.12,0xff9e6b,-2,0,0);box(.12,2.5,.12,0x70dfff,2,0,0);
       for(let i=0;i<5;i++){const y=-1+i*.5;line([new THREE.Vector3(-1.8,y,0),new THREE.Vector3(1.7,y+.2,0)],0xffd36c,.75);ball(.07,0x9a8aff,-1.2,y,.1);}
       ball(.22,0xffc66d,-2,0,.2);
     }else if(chapter.kind==="atoms"){
-      ball(.48,0xff758f,0,0,0);for(let i=0;i<3;i++){const r=.9+i*.48;const pts=[];for(let j=0;j<=120;j++){const a=j/120*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r*.55,Math.sin(a)*r*.45));}tube(pts,.025,i===0?0x72e6ff:0x9d8bff);ball(.09,0xffd36c,r,0,0);}
+      ball(.28+v.Z*.05,0xff758f,0,0,0);for(let i=0;i<Math.max(1,Math.round(v.n));i++){const r=.65+(.25*i)+(v.n/v.Z)*.12;const pts=[];for(let j=0;j<=120;j++){const a=j/120*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r*.55,Math.sin(a)*r*.45));}tube(pts,.025,i===0?0x72e6ff:0x9d8bff);ball(.09,0xffd36c,r,0,0);}
     }else if(chapter.kind==="nuclei"){
       for(let i=0;i<25;i++){const a=i*2.4,r=.18*Math.sqrt(i);ball(.13,i%2?0x69cfff:0xff7e9b,Math.cos(a)*r,Math.sin(a)*r,Math.sin(a*1.7)*.25);}
       for(let i=0;i<4;i++){const r=1.2+i*.35;ring(r,0x9c8bff);}
     }else if(chapter.kind==="semi"){
-      box(1.8,2.8,.7,0x659bff,-1,0,0);box(1.8,2.8,.7,0xff8b9f,1,0,0);line([new THREE.Vector3(0,-1.7,0),new THREE.Vector3(0,1.7,0)],0xffe2a0,1);
+      const depletion=.18+v.V*.55+(v.T-300)*.002;box(1.65,2.8,.7,0x659bff,-.825-depletion/2,0,0);box(1.65,2.8,.7,0xff8b9f,.825+depletion/2,0,0);box(depletion,2.65,.35,0xffe2a0,0,0,.05).material.transparent=true;root.children[root.children.length-1].material.opacity=.18;line([new THREE.Vector3(0,-1.7,0),new THREE.Vector3(0,1.7,0)],0xffe2a0,1);
       for(let i=0;i<9;i++){const y=-1.2+i*.3;ball(.075,i%2?0xffd36c:0x7fe8ff,-.5,y,.45);ball(.075,0xffd36c,.5,y,.45);}
     }
     root.rotation.set(0,0,0);
@@ -154,7 +154,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const v=values;let rows=[];
     switch(chapter.kind){
       case"waves":rows=[["Wave speed","v = fλ",fmt(v.f*v["λ"])+" m/s"],["Displacement","y = A sin(kx − ωt)","A = "+fmt(v.A)+" m"]];break;
-      case"charges":rows=[["Electric field","E = k|q| / r²",fmt(8.99*v.q/(v.r*v.r))+" × 10³ N/C"],["Force on test charge","F = q₀E","Direction: "+(v.q>=0?"away from +q":"towards −q")]];break;
+      case"charges":rows=[["Electric field","E = k|q| / r²",fmt(8.99*Math.abs(v.q)/(v.r*v.r))+" × 10³ N/C"],["Force on test charge","F = q₀E","Direction: "+(v.q>=0?"away from +q":"towards −q")]];break;
       case"capacitor":{const C=8.854e-12*v.A/(v.d/1000);rows=[["Capacitance","C = ε₀A/d",fmt(C*1e9)+" nF"],["Stored charge","Q = CV",fmt(C*v.V*1e9)+" nC"]];break;}
       case"current":{const I=v.V/v.R;rows=[["Ohm’s law","I = V/R",fmt(I)+" A"],["Electric power","P = VI",fmt(v.V*I)+" W"]];break;}
       case"moving":{const B=2e-7*v.I/(v.r/100);const F=1.6e-19*(v.v*1e6)*B;rows=[["Field near long wire","B = μ₀I / 2πr",fmt(B*1e6)+" μT"],["Magnetic force","F = qvB (90°)",F.toExponential(2)+" N"]];break;}
@@ -180,7 +180,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   ["pointerup","pointercancel","lostpointercapture"].forEach(n=>renderer.domElement.addEventListener(n,()=>drag=false));
   function animate(){
     if(!document.hidden){
-      if(rotating&&!matchMedia("(prefers-reduced-motion: reduce)").matches)phase+=.018;
+      if(rotating&&!matchMedia("(prefers-reduced-motion: reduce)").matches)phase+=.018*(chapter.kind==="waves"?values.f/1.5:chapter.kind==="induction"?values.rate/2:chapter.kind==="current"?Math.max(.2,values.V/values.R):1);
       if(waveLine){waveLine.geometry.setFromPoints(wavePoints(values.A,values["λ"],phase*.35));waveLine.geometry.computeBoundingSphere();}
       if(acWave){const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05)*.8,0));}acWave.geometry.setFromPoints(pts);acWave.geometry.computeBoundingSphere();}
       if(emWaveE&&emWaveB){const e=[],b=[];for(let i=0;i<=120;i++){const x=-3+i/120*6,a=x*2.4+phase*.04;e.push(new THREE.Vector3(x,Math.sin(a)*.85,0));b.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}emWaveE.geometry.setFromPoints(e);emWaveB.geometry.setFromPoints(b);emWaveE.geometry.computeBoundingSphere();emWaveB.geometry.computeBoundingSphere();}
