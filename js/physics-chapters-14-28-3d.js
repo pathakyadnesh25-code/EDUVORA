@@ -35,7 +35,14 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     {n:27,match:/\bnuclei\b|radioactivity|nuclear physics|binding energy|radioactive decay/,kind:"nuclei",title:"Nuclei — Radioactive Decay & Binding Energy",desc:"Change half-life and elapsed time to observe the remaining undecayed nuclei.",params:[["T","Half-life",4,1,10,0.5,"s"],["t","Elapsed time",6,0,20,0.5,"s"],["Δm","Mass defect",0.02,0.005,0.05,0.001,"u"]]},
     {n:28,match:/semiconductor|semiconductors|diode|transistor|logic gates/,kind:"semi",title:"Semiconductor Electronics — PN Junction",desc:"Adjust forward bias and temperature to see carrier motion and diode response.",params:[["V","Forward bias",0.55,0,0.9,0.025,"V"],["T","Temperature",300,250,400,5,"K"]]}
   ];
-  let chapter=chapters.find(c=>c.match.test(raw+" "+slug));
+  const chapterContext=raw+" "+slug;
+  // Prefer specific chapter names before broad words such as "waves" and "optics".
+  let chapter;
+  if(/electromagnetic waves|em spectrum/.test(chapterContext)) chapter=chapters.find(c=>c.n===22);
+  else if(/wave optics|interference|diffraction|young.?s double/.test(chapterContext)) chapter=chapters.find(c=>c.n===24);
+  else if(/electrostatic potential|capacitance|capacitor/.test(chapterContext)) chapter=chapters.find(c=>c.n===16);
+  else if(/ray optics|optical instruments|refraction|lenses|mirrors|\\boptics\\b/.test(chapterContext) && !/wave optics/.test(chapterContext)) chapter=chapters.find(c=>c.n===23);
+  else chapter=chapters.find(c=>c.match.test(chapterContext));
   if(!chapter && number>=14 && number<=28 && /physics/.test(subject)) chapter=chapters.find(c=>c.n===number);
   if(!chapter) return;
   if(host.dataset.initialized && host.dataset.initialized!=="true") return;
@@ -87,7 +94,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const tube=(pts,r,color)=>{const curve=new THREE.CatmullRomCurve3(pts);const o=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(40,pts.length*2),r,7,false),mat(color));root.add(o);return o;};
   const ring=(r,color,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.025,8,72),mat(color));o.position.set(x,y,z);root.add(o);return o;};
   let phase=0,rotating=true,drag=false,last={x:0,y:0},target={x:0,y:0};
-  function clearRoot(){while(root.children.length){const o=root.children.pop();o.traverse?.(n=>{n.geometry?.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose());}});}}
+  function clearRoot(){while(root.children.length){const o=root.children[0];root.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose());}});}}
   function wavePoints(amplitude,wavelength,offset=0){const pts=[];for(let i=0;i<=120;i++){const x=-3.3+i/120*6.6;pts.push(new THREE.Vector3(x,amplitude*Math.sin((x+offset)*Math.PI*2/wavelength),0));}return pts;}
   function updateModel(){
     clearRoot();const v=values;
@@ -155,7 +162,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       case"induction":{const emf=v.N*.01*v.B*v.rate;rows=[["Induced emf","|ε| = N A B (dθ/dt)",fmt(emf)+" V"],["Faraday’s law","ε = −N dΦB/dt","Lenz’s law: opposes flux change"]];break;}
       case"ac":{const w=2*Math.PI*v.f;rows=[["Angular frequency","ω = 2πf",fmt(w)+" rad/s"],["RMS voltage","Vᵣₘₛ = V₀/√2",fmt(v.V/Math.SQRT2)+" V"],["Instantaneous voltage","v = V₀ sin(ωt)","Peak = "+fmt(v.V)+" V"]];break;}
       case"em":{const f=v.f*1e14;rows=[["Wave relation","c = fλ",fmt(3e8/f*1e9)+" nm"],["Photon energy","E = hf",fmt(6.626e-34*f/1.602e-19)+" eV"]];break;}
-      case"optics":{const image=v.f*v.u/(v.u-v.f);rows=[["Lens formula","1/f = 1/v − 1/u","v = "+fmt(image)+" cm"],["Magnification","m = v/u",fmt(-image/v.u)+" ×"]];break;}
+      case"optics":{const image=v.f*v.u/(v.u-v.f);rows=[["Lens formula","1/f = 1/u + 1/v","v = "+fmt(image)+" cm"],["Magnification","m = v/u",fmt(-image/v.u)+" ×"]];break;}
       case"waveoptics":{const beta=v["λ"]*1e-9*v.D/(v.d*1e-3);rows=[["Fringe width","β = λD/d",fmt(beta*1e3)+" mm"],["Path difference","Δ = d sin θ","Bright: Δ = nλ · Dark: (n+½)λ"]];break;}
       case"dual":{const E=4.136e-15*v.f*1e14;rows=[["Photon energy","E = hf",fmt(E)+" eV"],["Maximum kinetic energy","Kmax = hf − φ",fmt(Math.max(0,E-v["φ"]))+" eV"],["Threshold frequency","f₀ = φ/h",fmt(v["φ"]/4.136e-15/1e14)+" × 10¹⁴ Hz"]];break;}
       case"atoms":{const E=-13.6*v.Z*v.Z/(v.n*v.n);rows=[["Bohr energy","Eₙ = −13.6 Z²/n²",fmt(E)+" eV"],["Orbit radius","rₙ = a₀n²/Z",fmt(.0529*v.n*v.n/v.Z)+" nm"]];break;}
