@@ -24,6 +24,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   if (/motion[-\s]+in[-\s]+a[-\s]+straight[-\s]+line|straight[-\s]+line|motion[-\s]+in[-\s]+a[-\s]+plane/.test(context) || (chapterNumber === "2" && /physics/i.test(subject)) || (chapterNumber === "3" && /physics/i.test(subject))) return;
   if (/laws?[-\s]+of[-\s]+motion|newton/.test(context) || (chapterNumber === "4" && /physics/i.test(subject))) return;
   if (/work,?\s*energy|work[-\s]+energy|power/.test(context) || (chapterNumber === "5" && /physics/i.test(subject))) return;
+  if (/system of particles|rotational motion|centre of mass|center of mass|moment of inertia/.test(context) || (chapterNumber === "6" && /physics/i.test(subject))) return;
   host.dataset.initialized = "true";
 
   const lessons = {
