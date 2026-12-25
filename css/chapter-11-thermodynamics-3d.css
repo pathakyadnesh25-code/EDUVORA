@@ -1,0 +1,12 @@
+/* EDUVORA Chapter 11 — Thermodynamics 3D lab */
+.ev3d-studio.ev3d-thermo-theme{border-color:rgba(96,190,255,.38);background:linear-gradient(145deg,#101c35,#1d3150 58%,#17213a);box-shadow:0 22px 64px rgba(0,0,0,.32),0 0 38px rgba(76,171,255,.09)}
+.ev3d-studio.ev3d-thermo-theme .ev3d-head{background:linear-gradient(90deg,rgba(68,157,255,.16),rgba(80,225,221,.08))}
+.ev3d-studio.ev3d-thermo-theme .ev3d-kicker{color:#8edaff}
+.ev3d-studio.ev3d-thermo-theme .ev3d-viewport{min-height:480px;background:radial-gradient(ellipse at 50% 40%,#284b6b,#1c2944 48%,#101827)}
+.ev3d-studio.ev3d-thermo-theme .ev3d-viewport canvas{display:block;width:100%;height:480px;touch-action:pan-y}
+.ev3d-studio.ev3d-thermo-theme .ev3d-side{background:linear-gradient(160deg,rgba(19,43,70,.98),rgba(25,28,66,.97))}
+.ev3d-studio.ev3d-thermo-theme .ev3d-btn.primary{color:#10243a;background:linear-gradient(110deg,#80d5ff,#a7f1e6)}
+.ev3d-thermo-controls .ev3d-fluid-intro b{color:#8edaff}
+.ev3d-thermo-controls .ev3d-fluid-sliders input{accent-color:#68c8f5}
+.ev3d-thermo-controls .ev3d-fluid-equation{border-color:rgba(104,200,245,.28)}
+.ev3d-thermo-controls .ev3d-fluid-equation small{color:#8edaff}
