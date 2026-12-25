@@ -97,6 +97,7 @@ function calc(f,v){
   if(n.includes("angular displacement"))return {x:v.omega0*v.t+.5*v.alpha*v.t*v.t,u:"rad"};
   if(n.includes("rotational dynamics"))return {x:v.I*v.alpha,u:"N·m"};
   if(n.includes("rotational kinetic"))return {x:.5*v.I*v.omega*v.omega,u:"J"};
+  if(n.includes("angular momentum")&&f.index===4)return {x:v.m*v.r*v.v,u:"kg·m²/s"};
   if(n.includes("angular momentum"))return {x:v.I*v.omega,u:"kg·m²/s"};
   if(n.includes("rotational work"))return {x:v.tau*v.theta,u:"J"};
   if(n.includes("rotational power"))return {x:v.tau*v.omega,u:"W"};
@@ -132,6 +133,7 @@ function calc(f,v){
   if(n.includes("extension due"))return {x:v.rho*g*v.L*v.L/(2*v.Y),u:"m"};
   if(n.includes("extension"))return {x:v.F*v.L/(v.A*v.Y),u:"m"};
   if(n.includes("longitudinal strain")||n.includes("lateral strain"))return {x:v.dL/v.L,u:""};
+  if(n.includes("energy density"))return {x:.5*v.Y*Math.pow(v.dL/v.L,2),u:"J/m³"};
   if(n.includes("energy"))return {x:.5*v.F*v.dL,u:"J"};
   if(n.includes("stress")||n.includes("breaking"))return {x:v.F/v.A,u:"Pa"};
   return {x:v.dL/v.L,u:""};
