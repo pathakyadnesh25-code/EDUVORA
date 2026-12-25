@@ -49,6 +49,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   host.dataset.initialized="physics-"+chapter.n;
 
   const canvasHost=$("[data-ev3d-canvas]");
+  canvasHost.style.touchAction="none";
+  canvasHost.setAttribute("aria-label","Interactive 3D model. Drag to rotate; use the mouse wheel to zoom.");
   if(!canvasHost) return;
   const title=$("[data-ev3d-title]"),explain=$("[data-ev3d-explanation]"),key=$("[data-ev3d-keypoint]"),count=$("[data-ev3d-count]"),progress=$("[data-ev3d-progress]");
   $("[data-ev3d-main-title]").textContent=chapter.title;
@@ -150,6 +152,54 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     root.rotation.set(0,0,0);
   }
 
+  // Complete chapter-wise formula reference for the JEE Main Physics sequence.
+  const formulaBank = {
+    waves: [
+      ["Wave equation","y = A sin(kx − ωt + φ)"],["Wave number","k = 2π/λ"],["Angular frequency","ω = 2πf = 2π/T"],["Wave speed","v = fλ = ω/k"],["String wave speed","v = √(T/μ)"],["Average string-wave power","P = ½μω²A²v"],["Intensity","I = P/A"],["Sound level","β = 10 log₁₀(I/I₀) dB"],["Beat frequency","fbeat = |f₁ − f₂|"],["Doppler effect","f′ = f(v ± vo)/(v ∓ vs)"],["Open pipe harmonics","fn = nv/(2L)"],["Closed pipe harmonics","fn = (2n−1)v/(4L)"],["String harmonics","fn = nv/(2L)"],["Sound speed in gas","v = √(γRT/M)"],["Phase difference","Δφ = 2πΔx/λ = 2πΔt/T"]
+    ],
+    charges: [
+      ["Coulomb law","F = (1/4πε₀)|q₁q₂|/r²"],["Electric field","E = F/q₀"],["Point-charge field","E = (1/4πε₀)|q|/r²"],["Superposition","E⃗ = ΣE⃗i"],["Dipole moment","p = q(2a)"],["Axial dipole field (far)","E = (1/4πε₀)2p/r³"],["Equatorial dipole field (far)","E = (1/4πε₀)p/r³"],["Dipole torque","τ = pE sinθ"],["Dipole potential energy","U = −pE cosθ"],["Electric flux","ΦE = EA cosθ"],["Gauss law","∮E⃗·dA⃗ = qencl/ε₀"],["Infinite line charge","E = λ/(2πε₀r)"],["Infinite sheet","E = σ/(2ε₀)"],["Spherical shell outside","E = (1/4πε₀)Q/r²"],["Spherical shell inside","E = 0"]
+    ],
+    capacitor: [
+      ["Potential difference","V = W/q"],["Point-charge potential","V = (1/4πε₀)q/r"],["Potential superposition","V = Σ(1/4πε₀)qi/ri"],["Field-potential relation","E = −dV/dr"],["Dipole potential (far)","V = (1/4πε₀)p cosθ/r²"],["Capacitance","C = Q/V"],["Parallel plate","C = ε₀A/d"],["Dielectric-filled","C = Kε₀A/d"],["Parallel combination","Ceq = C₁ + C₂ + …"],["Series combination","1/Ceq = 1/C₁ + 1/C₂ + …"],["Stored energy","U = ½CV² = Q²/(2C) = ½QV"],["Energy density","u = ½ε₀E²"],["Dielectric constant","K = C/C₀"],["Isolated capacitor with dielectric","C′ = KC; V′ = V/K"],["Force between plates","F = ½ε₀AE²"]
+    ],
+    current: [
+      ["Current","I = dq/dt"],["Drift velocity","vd = I/(neA)"],["Current density","J = I/A = nevd"],["Ohm law","V = IR"],["Resistance","R = ρL/A"],["Conductivity","σ = 1/ρ"],["Temperature dependence","R = R₀[1 + αΔT]"],["Series resistors","Req = R₁ + R₂ + …"],["Parallel resistors","1/Req = 1/R₁ + 1/R₂ + …"],["Power","P = VI = I²R = V²/R"],["Joule heat","H = I²Rt"],["Cell terminal voltage","V = ℰ − Ir"],["Cells in series","ℰeq = nℰ; req = nr"],["Wheatstone bridge","P/Q = R/S"],["Potentiometer","ℰ₁/ℰ₂ = l₁/l₂"]
+    ],
+    moving: [
+      ["Lorentz force","F⃗ = q(E⃗ + v⃗×B⃗)"],["Magnetic force","F = qvB sinθ"],["Force on wire","F = BIL sinθ"],["Biot–Savart law","dB = (μ₀/4π)I dl sinθ/r²"],["Long straight wire","B = μ₀I/(2πr)"],["Circular loop centre","B = μ₀NI/(2R)"],["Long solenoid","B = μ₀nI"],["Ampere law","∮B⃗·dl⃗ = μ₀Iencl"],["Orbit radius","r = mv/(|q|B)"],["Cyclotron frequency","f = |q|B/(2πm)"],["Velocity selector","v = E/B"],["Coil torque","τ = NIAB sinθ"],["Magnetic moment","μ = NIA"],["Parallel-wire force","F/L = μ₀I₁I₂/(2πd)"],["Magnetic flux","ΦB = BA cosθ"]
+    ],
+    magnetism: [
+      ["Axial dipole field (far)","B = (μ₀/4π)2m/r³"],["Equatorial dipole field","B = (μ₀/4π)m/r³"],["Magnetic moment","m = pole strength × magnetic length"],["Dipole torque","τ = mB sinθ"],["Potential energy","U = −mB cosθ"],["Dipole potential","Vm = (μ₀/4π)m cosθ/r²"],["Horizontal component","BH = B cosδ"],["Vertical component","BV = B sinδ"],["Dip angle","tanδ = BV/BH"],["Susceptibility","χm = M/H"],["Relative permeability","μr = 1 + χm"],["Magnetisation","M = magnetic moment/volume"],["Curie law","χ = C/T"]
+    ],
+    induction: [
+      ["Magnetic flux","ΦB = BA cosθ"],["Faraday law","ℰ = −N dΦB/dt"],["Motional emf","ℰ = Blv"],["Induced current","I = ℰ/R"],["Self-induction","ℰ = −L dI/dt"],["Solenoid inductance","L = μ₀N²A/l"],["Inductor energy","U = ½LI²"],["Magnetic energy density","u = B²/(2μ₀)"],["Mutual induction","ℰ₂ = −M dI₁/dt"],["RL time constant","τ = L/R"],["Current growth","I = I₀(1 − e^(−t/τ))"],["Current decay","I = I₀e^(−t/τ)"],["Lenz law","Induced current opposes flux change"],["Flux linkage","NΦB = LI"]
+    ],
+    ac: [
+      ["AC voltage","v = V₀ sinωt"],["AC current","i = I₀ sin(ωt − φ)"],["Angular frequency","ω = 2πf"],["RMS voltage","Vrms = V₀/√2"],["RMS current","Irms = I₀/√2"],["Inductive reactance","XL = ωL"],["Capacitive reactance","XC = 1/(ωC)"],["RLC impedance","Z = √[R² + (XL − XC)²]"],["Current amplitude","I₀ = V₀/Z"],["Phase angle","tanφ = (XL − XC)/R"],["Average power","P = VrmsIrms cosφ"],["Resonance","ω₀ = 1/√(LC)"],["Quality factor","Q = ω₀L/R"],["Transformer ratio","Vs/Vp = Ns/Np"],["Generator emf","ℰ = NBAω sinωt"]
+    ],
+    em: [
+      ["Wave speed","c = 1/√(μ₀ε₀)"],["Wave relation","c = fλ"],["Field ratio","E₀/B₀ = c"],["Electric energy density","uE = ½ε₀E²"],["Magnetic energy density","uB = B²/(2μ₀)"],["Total energy density","u = ε₀E² = B²/μ₀"],["Intensity","I = ½cε₀E₀²"],["Pressure (absorber)","p = I/c"],["Pressure (reflector)","p = 2I/c"],["Photon energy","E = hf = hc/λ"],["Photon momentum","p = h/λ = E/c"],["Displacement current","Id = ε₀ dΦE/dt"]
+    ],
+    optics: [
+      ["Mirror formula","1/f = 1/v + 1/u"],["Mirror focal length","f = R/2"],["Mirror magnification","m = −v/u"],["Snell law","n₁ sin i = n₂ sin r"],["Refractive index","n = c/v"],["Apparent depth","n = real depth/apparent depth"],["Critical angle","sin C = n₂/n₁"],["Total internal reflection","i > C"],["Spherical refracting surface","n₂/v − n₁/u = (n₂ − n₁)/R"],["Thin lens formula","1/f = 1/v − 1/u"],["Lens maker","1/f = (n − 1)(1/R₁ − 1/R₂)"],["Lens magnification","m = v/u"],["Lens power","P = 1/f (f in metres)"],["Lenses in contact","1/F = 1/f₁ + 1/f₂"],["Prism at minimum deviation","n = sin[(A + δm)/2]/sin(A/2)"],["Simple microscope","M = 1 + D/f"],["Astronomical telescope","M = fo/fe"]
+    ],
+    waveoptics: [
+      ["Path difference","Δ = d sinθ"],["Phase difference","φ = 2πΔ/λ"],["Constructive interference","Δ = nλ"],["Destructive interference","Δ = (n + ½)λ"],["Fringe width","β = λD/d"],["Bright fringe position","yn = nλD/d"],["Dark fringe position","yn = (n + ½)λD/d"],["Interference intensity","I = I₁ + I₂ + 2√(I₁I₂)cosφ"],["Equal intensities","I = 4I₀cos²(φ/2)"],["Single-slit minima","a sinθ = nλ"],["Central maximum width","2λ/a"],["Malus law","I = I₀cos²θ"],["Brewster law","tan ip = n₂/n₁"],["Resolving power (microscope)","RP = 2μ sinα/λ"]
+    ],
+    dual: [
+      ["Photon energy","E = hf = hc/λ"],["Einstein equation","Kmax = hf − φ"],["Stopping potential","eVs = Kmax"],["Threshold frequency","f₀ = φ/h"],["Threshold wavelength","λ₀ = hc/φ"],["de Broglie wavelength","λ = h/p = h/mv"],["Electron accelerated by V","λ = h/√(2meV)"],["Compton shift","Δλ = h/(mec)(1 − cosθ)"],["Photon momentum","p = h/λ"],["Work function","φ = hf₀"],["Photoelectric current","I ∝ light intensity (above threshold)"]
+    ],
+    atoms: [
+      ["Bohr quantisation","mvr = nh/(2π)"],["Bohr radius","rn = a₀n²/Z"],["Bohr energy","En = −13.6Z²/n² eV"],["Electron speed","vn = 2.18×10⁶Z/n m s⁻¹"],["Transition energy","hf = Ei − Ef"],["Rydberg formula","1/λ = RZ²(1/nf² − 1/ni²)"],["Ground-state ionisation","Eion = 13.6Z² eV"],["Closest approach","rmin = (1/4πε₀)(Zze²/E)"],["de Broglie standing wave","2πrn = nλ"],["Series limit","1/λlimit = RZ²/nf²"]
+    ],
+    nuclei: [
+      ["Nuclear radius","R = R₀A^(1/3)"],["Mass defect","Δm = Zmp + (A−Z)mn − M"],["Binding energy","BE = Δmc²"],["Binding energy per nucleon","BE/A"],["Decay law","N = N₀e^(−λt)"],["Activity","A = λN"],["Half-life","T½ = 0.693/λ"],["Mean life","τ = 1/λ"],["Half-life form","N = N₀(½)^(t/T½)"],["Q value","Q = (mi − mf)c²"],["Mass conversion","1 u = 931.5 MeV/c²"],["Nuclear density","ρ ≈ constant"]
+    ],
+    semi: [
+      ["Conductivity","σ = neμe + peμh"],["Resistivity","ρ = 1/σ"],["Diode equation","I = I₀(e^(V/ηVT) − 1)"],["Thermal voltage","VT = kT/e"],["Mass action law","ni² = np"],["Forward bias","P-side to +, N-side to −"],["Reverse bias","P-side to −, N-side to +"],["Half-wave ripple frequency","fout = fin"],["Full-wave ripple frequency","fout = 2fin"],["Transistor current","IE = IB + IC"],["CB current gain","α = IC/IE"],["CE current gain","β = IC/IB"],["Gain relation","β = α/(1 − α)"],["OR gate","Y = A + B"],["AND gate","Y = A·B"],["NOT gate","Y = Ā"]
+    ]
+  };
   function equations(){
     const v=values;let rows=[];
     switch(chapter.kind){
@@ -170,7 +220,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       case"semi":{const VT=8.617e-5*v.T;const current=1e-12*(Math.exp(Math.min(30,v.V/(.026* v.T/300)))-1);rows=[["Diode equation","I = Iₛ(eᵛ/ηVᵀ − 1)",current.toExponential(2)+" A (η≈1)"],["Thermal voltage","Vᵀ = kT/q",fmt(VT*1000)+" mV"]];break;}
     }
     outputs.replaceChildren();
+    const liveTitle=document.createElement("h3");liveTitle.className="ev3d-formula-section-title";liveTitle.textContent="LIVE CALCULATIONS — UPDATE WITH THE CONTROLS";outputs.append(liveTitle);
     rows.forEach(([label,formula,result])=>{const row=document.createElement("div");row.className="ev3d-physics-equation";const l=document.createElement("small");l.textContent=label;const f=document.createElement("b");f.textContent=formula;const r=document.createElement("strong");r.textContent=result;row.append(l,f,r);outputs.append(row);});
+    const bankTitle=document.createElement("h3");bankTitle.className="ev3d-formula-section-title";bankTitle.textContent="COMPLETE CHAPTER FORMULA BANK · "+(formulaBank[chapter.kind]?.length||0)+" FORMULAS";outputs.append(bankTitle);
+    (formulaBank[chapter.kind]||[]).forEach(([label,formula],i)=>{const row=document.createElement("div");row.className="ev3d-physics-equation ev3d-formula-reference";const l=document.createElement("small");l.textContent=(i+1)+". "+label;const f=document.createElement("b");f.textContent=formula;row.append(l,f);outputs.append(row);});
   }
   function updateEquations(){equations();}
   function resize(){const w=canvasHost.clientWidth||640,h=canvasHost.clientHeight||300;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
@@ -178,6 +231,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   renderer.domElement.addEventListener("pointerdown",e=>{drag=true;last={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);});
   renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;target.y+=(e.clientX-last.x)*.006;target.x+=(e.clientY-last.y)*.006;last={x:e.clientX,y:e.clientY};});
   ["pointerup","pointercancel","lostpointercapture"].forEach(n=>renderer.domElement.addEventListener(n,()=>drag=false));
+  renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();camera.position.z=Math.max(4.5,Math.min(14,camera.position.z+e.deltaY*.008));},{passive:false});
   function animate(){
     if(!document.hidden){
       if(currentElectrons.length){currentElectrons.forEach((o,i)=>{const u=(phase*.08+i/currentElectrons.length)%1;if(u<.25)o.position.set(-2+u*16,-1.3,.16);else if(u<.5)o.position.set(2,-1.3+(u-.25)*10.4,.16);else if(u<.75)o.position.set(2-(u-.5)*16,1.3,.16);else o.position.set(-2,1.3-(u-.75)*10.4,.16);});}
@@ -188,7 +242,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if(waveLine){waveLine.geometry.setFromPoints(wavePoints(values.A,values["λ"],phase*.35));waveLine.geometry.computeBoundingSphere();}
       if(acWave){const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05*(values.f/50))*(values.V/15),0));}acWave.geometry.setFromPoints(pts);acWave.geometry.computeBoundingSphere();}
       if(emWaveE&&emWaveB){const e=[],b=[];for(let i=0;i<=120;i++){const x=-3+i/120*6,a=x*(2.4*values.f/3)+phase*.04;e.push(new THREE.Vector3(x,Math.sin(a)*.85,0));b.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}emWaveE.geometry.setFromPoints(e);emWaveB.geometry.setFromPoints(b);emWaveE.geometry.computeBoundingSphere();emWaveB.geometry.computeBoundingSphere();}
-      root.rotation.x+=(target.x-root.rotation.x)*.06;root.rotation.y+=(target.y-root.rotation.y)*.06;renderer.render(scene,camera);
+      root.rotation.x+=(target.x-root.rotation.x)*.06;root.rotation.y+=(target.y-root.rotation.y)*.06;if(rotating&&!drag)root.rotation.y+=.0015;renderer.render(scene,camera);
     }
     requestAnimationFrame(animate);
   }
