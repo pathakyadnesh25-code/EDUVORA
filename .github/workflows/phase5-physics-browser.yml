@@ -1,0 +1,39 @@
+name: Phase 5 physics browser validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - "chapter.html"
+      - "js/physics-formula-experiments-21-28.js"
+      - "tests/phase5-physics-browser.mjs"
+      - ".github/workflows/phase5-physics-browser.yml"
+  workflow_dispatch:
+jobs:
+  phase5-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check module and test syntax
+        run: |
+          node --input-type=module --check < js/physics-formula-experiments-21-28.js
+          node --check tests/phase5-physics-browser.mjs
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start static site
+        run: |
+          python3 -m http.server 4173 --directory . > /tmp/eduvora-http.log 2>&1 &
+          echo $! > /tmp/eduvora-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS "http://127.0.0.1:4173/chapter.html" > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/eduvora-http.log
+          exit 1
+      - name: Test all 160 formulas and responsive 3D layouts
+        run: node tests/phase5-physics-browser.mjs
