@@ -509,7 +509,7 @@
         }
       );
 
-      return questions.filter(question => Boolean(question.exam_year) && Number(question.exam_year) >= 2019 && Boolean(question.source_name));
+      return questions.filter(question => Boolean(question.exam_year) && Number(question.exam_year) >= 2002 && Number(question.exam_year) <= new Date().getFullYear() && Boolean(question.source_name));
     },
 
     async loadVideos(chapterId) {
