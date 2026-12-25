@@ -50,6 +50,7 @@ try {
       const afterValue = (await page.locator("[data-p4-result]").textContent())?.trim();
       if (afterValue === beforeValue) throw new Error(`Chapter ${chapter.number}, formula ${i + 1}: changing its first independent input did not change the calculated result`);
     }
+    await select.selectOption("0");
     await page.locator("[data-p4-play]").click();
     const before = await canvas.evaluate(c => c.toDataURL());
     const first = page.locator("[data-p4-inputs] input[type=range]").first();
