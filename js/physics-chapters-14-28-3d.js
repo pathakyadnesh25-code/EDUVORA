@@ -97,16 +97,16 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function clearRoot(){waveLine=null;acWave=null;emWaveE=null;emWaveB=null;while(root.children.length){const o=root.children[0];root.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose());}});}}
   function wavePoints(amplitude,wavelength,offset=0){const pts=[];for(let i=0;i<=120;i++){const x=-3.3+i/120*6.6;pts.push(new THREE.Vector3(x,amplitude*Math.sin((x+offset)*Math.PI*2/wavelength),0));}return pts;}
   function updateModel(){
-    clearRoot();const v=values;
+    clearRoot();currentElectrons=[];inductionMagnet=null;photoelectrons=[];const v=values;
     if(chapter.kind==="waves"){
       waveLine=line(wavePoints(v.A,v["λ"],phase*.35),0x66e6ff,1);line([new THREE.Vector3(-3.5,0,0),new THREE.Vector3(3.5,0,0)],0x8793c8,.45);
       for(let i=0;i<7;i++){const x=-3+i;ball(.08,0xffc66d,x,v.A*Math.sin((x+phase*.35)*Math.PI*2/v["λ"])+.04,.08);}
     }else if(chapter.kind==="charges"){
       ball(.38,v.q>=0?0xff6d8c:0x68dfff,0,0);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const pts=[];for(let j=0;j<=30;j++){const r=.55+j/30*(1.1+v.r*.35);pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}line(pts,v.q>=0?0xffa0b5:0x67dfff,.65);ball(.055,0xffd27a,Math.cos(a)*(1+v.r*.35),Math.sin(a)*(1+v.r*.35));}
     }else if(chapter.kind==="capacitor"){
-      box(.12,3,.18,0x72dfff,-1.35,0,0);box(.12,3,.18,0xff8ba8,1.35,0,0);
-      for(let i=0;i<7;i++)for(let j=0;j<4;j++)ball(.045,0xffd36c,-.95+i*.31,-1.15+j*.75,.15);
-      for(let j=0;j<5;j++)line([new THREE.Vector3(-1.2,-1.4+j*.7,.2),new THREE.Vector3(1.2,-1.4+j*.7,.2)],0x78dfff,.5);
+      const gap=.55+v.d*.42,plateHeight=2.2+v.A*.18;box(.12,plateHeight,.18,0x72dfff,-gap,0,0);box(.12,plateHeight,.18,0xff8ba8,gap,0,0);
+      for(let i=0;i<Math.max(4,Math.round(v.A*2));i++)for(let j=0;j<4;j++)ball(.04+v.V*.0008,0xffd36c,-gap*.75+i*(gap*1.5/Math.max(3,Math.round(v.A*2)-1)),-1.15+j*.75,.15);
+      for(let j=0;j<5;j++)line([new THREE.Vector3(-gap,-1.4+j*.7,.2),new THREE.Vector3(gap,-1.4+j*.7,.2)],0x78dfff,.5);
     }else if(chapter.kind==="current"){
       const pts=[[-2,-1.3],[2,-1.3],[2,1.3],[-2,1.3],[-2,-1.3]].map(p=>new THREE.Vector3(p[0],p[1],0));tube(pts,.045,0x7be4ff);ball(.32,0xffca70,-2,-1.3,.1);ball(.22,0x8a83ff,2,1.3,.1);
       for(let i=0;i<8;i++){const t=i/8;currentElectrons.push(ball(.07,0xfff0a3,-2+4*t,-1.3,.16));}
@@ -117,8 +117,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       box(2.8,.62,.65,0xe85c79,-1.4,0,0);box(2.8,.62,.65,0x5c9fff,1.4,0,0);
       for(let k=0;k<Math.max(3,Math.round(v.m+2));k++){const r=v.r*.65+k*.18;const pts=[];for(let j=0;j<=100;j++){const a=j/100*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*(1.1+k*.1),.1));}tube(pts,.018,0x74e2ff);}
     }else if(chapter.kind==="induction"){
-      for(let i=0;i<9;i++){const tor=new THREE.Mesh(new THREE.TorusGeometry(.85,.035,8,48),mat(0x72dfff));tor.position.y=-1.6+i*.4;root.add(tor);}
-      box(.42,2.4,.42,0xffbd6b,0,0,0);ring(1.15,0xffc66d);
+      for(let i=0;i<Math.max(4,Math.min(12,Math.round(v.N/25)));i++){const tor=new THREE.Mesh(new THREE.TorusGeometry(.65+v.B*.35,.025,8,48),mat(0x72dfff));tor.position.y=-1.5+i*(3/Math.max(3,Math.round(v.N/25)-1));root.add(tor);}
+      inductionMagnet=box(.42,2.1,.42,0xffbd6b,0,0,0);ring(1.05+v.B*.2,0xffc66d);
     }else if(chapter.kind==="ac"){
       ring(1.45,0x6fe4ff);const angle=phase*.04;line([new THREE.Vector3(0,0,.2),new THREE.Vector3(Math.cos(angle)*1.45,Math.sin(angle)*1.45,.2)],0xffc66d,1);
       const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05)*.8,0));}acWave=line(pts,0x9e8aff,1);
@@ -137,12 +137,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }else if(chapter.kind==="dual"){
       box(.12,2.5,.12,0xff9e6b,-2,0,0);box(.12,2.5,.12,0x70dfff,2,0,0);
       for(let i=0;i<5;i++){const y=-1+i*.5;line([new THREE.Vector3(-1.8,y,0),new THREE.Vector3(1.7,y+.2,0)],0xffd36c,.75);ball(.07,0x9a8aff,-1.2,y,.1);}
-      ball(.22,0xffc66d,-2,0,.2);
+      ball(.22,0xffc66d,-2,0,.2);const photonEnergy=4.136e-15*v.f*1e14;if(photonEnergy>v["φ"]){for(let i=0;i<Math.min(8,Math.ceil(photonEnergy-v["φ"]));i++)photoelectrons.push(ball(.08,0x75eaff,-.6,-.8+i*.22,.2));}
     }else if(chapter.kind==="atoms"){
       ball(.28+v.Z*.05,0xff758f,0,0,0);for(let i=0;i<Math.max(1,Math.round(v.n));i++){const r=.65+(.25*i)+(v.n/v.Z)*.12;const pts=[];for(let j=0;j<=120;j++){const a=j/120*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r*.55,Math.sin(a)*r*.45));}tube(pts,.025,i===0?0x72e6ff:0x9d8bff);ball(.09,0xffd36c,r,0,0);}
     }else if(chapter.kind==="nuclei"){
-      for(let i=0;i<25;i++){const a=i*2.4,r=.18*Math.sqrt(i);ball(.13,i%2?0x69cfff:0xff7e9b,Math.cos(a)*r,Math.sin(a)*r,Math.sin(a*1.7)*.25);}
-      for(let i=0;i<4;i++){const r=1.2+i*.35;ring(r,0x9c8bff);}
+      const remaining=Math.max(1,Math.round(25*Math.pow(2,-v.t/v.T)));for(let i=0;i<remaining;i++){const a=i*2.4,r=.18*Math.sqrt(i);ball(.13,i%2?0x69cfff:0xff7e9b,Math.cos(a)*r,Math.sin(a)*r,Math.sin(a*1.7)*.25);}
+      for(let i=0;i<4;i++){const r=1.2+i*.35+v["Δm"]*4;ring(r,0x9c8bff);}
     }else if(chapter.kind==="semi"){
       const depletion=.18+v.V*.55+(v.T-300)*.002;box(1.65,2.8,.7,0x659bff,-.825-depletion/2,0,0);box(1.65,2.8,.7,0xff8b9f,.825+depletion/2,0,0);box(depletion,2.65,.35,0xffe2a0,0,0,.05).material.transparent=true;root.children[root.children.length-1].material.opacity=.18;line([new THREE.Vector3(0,-1.7,0),new THREE.Vector3(0,1.7,0)],0xffe2a0,1);
       for(let i=0;i<9;i++){const y=-1.2+i*.3;ball(.075,i%2?0xffd36c:0x7fe8ff,-.5,y,.45);ball(.075,0xffd36c,.5,y,.45);}
@@ -180,6 +180,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   ["pointerup","pointercancel","lostpointercapture"].forEach(n=>renderer.domElement.addEventListener(n,()=>drag=false));
   function animate(){
     if(!document.hidden){
+      if(currentElectrons.length){currentElectrons.forEach((o,i)=>{const u=(phase*.08+i/currentElectrons.length)%1;if(u<.25)o.position.set(-2+u*16,-1.3,.16);else if(u<.5)o.position.set(2,-1.3+(u-.25)*10.4,.16);else if(u<.75)o.position.set(2-(u-.5)*16,1.3,.16);else o.position.set(-2,1.3-(u-.75)*10.4,.16);});}
+      if(inductionMagnet)inductionMagnet.position.y=Math.sin(phase*.12)*.8;
+      if(photoelectrons.length)photoelectrons.forEach((o,i)=>{o.position.x=-.6+((phase*.05+i*.13)%1)*2.2;});
       if(rotating&&!matchMedia("(prefers-reduced-motion: reduce)").matches)phase+=.018*(chapter.kind==="waves"?values.f/1.5:chapter.kind==="induction"?values.rate/2:chapter.kind==="current"?Math.max(.2,values.V/values.R):1);
       if(waveLine){waveLine.geometry.setFromPoints(wavePoints(values.A,values["λ"],phase*.35));waveLine.geometry.computeBoundingSphere();}
       if(acWave){const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05)*.8,0));}acWave.geometry.setFromPoints(pts);acWave.geometry.computeBoundingSphere();}
