@@ -45,7 +45,7 @@ try {
     const first = page.locator("[data-p4-inputs] input[type=range]").first();
     const min = Number(await first.getAttribute("min"));
     const max = Number(await first.getAttribute("max"));
-    await first.evaluate((el, value) => { el.value = String(value); el.dispatchEvent(new Event("input", { bubbles: true })); }, min === Number(first) ? max : max);
+    await first.evaluate((el, value) => { el.value = String(value); el.dispatchEvent(new Event("input", { bubbles: true })); }, max);
     const after = await canvas.evaluate(c => c.toDataURL());
     if (before === after) throw new Error(`Chapter ${chapter.number}: 3D canvas did not redraw after input change`);
     for (const width of [768, 390, 360]) {
