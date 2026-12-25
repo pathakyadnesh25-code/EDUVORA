@@ -14,6 +14,13 @@ const referenceValues = {
   19: [0.2,3.2e-6,1.6e-6,0.7071067812,-0.7071067812,397787.3577,200,0.5,1.2,0.0003769911184,0.3535533906,0.3535533906,0.75,0.3535533906,0.2,3.2e-6,1.6e-6,0.0003333333333,0.0005,8],
   20: [0.08660254038,-2,-2,1,0.5,2.4,-2,5,-1,1,99471.83943,5,-1,0.1,1.517089341,0.7357588823,84.14709848,100,5.403023059,5]
 };
+async function chooseFormula(select, index) {
+  await select.evaluate((el, value) => {
+    el.value = String(value);
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }, index);
+}
+
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"] });
 const errors = [];
 const report = [];
@@ -47,7 +54,7 @@ try {
       return c && c.width > 0 && c.height > 0 && c.getBoundingClientRect().width > 0;
     }, { timeout: 30000 });
     for (let i = 0; i < options; i++) {
-      await select.selectOption(String(i));
+      await chooseFormula(select, i);
       const equation = (await page.locator("[data-p4-equation]").textContent())?.trim();
       const result = (await page.locator("[data-p4-result]").textContent())?.trim();
       const sliderCount = await page.locator("[data-p4-inputs] input[type=range]").count();
@@ -68,7 +75,7 @@ try {
       const afterValue = (await page.locator("[data-p4-result]").textContent())?.trim();
       if (afterValue === beforeValue) throw new Error(`Chapter ${chapter.number}, formula ${i + 1}: changing its first independent input did not change the calculated result`);
     }
-    await select.selectOption("0");
+    await chooseFormula(select, 0);
     await page.locator("[data-p4-play]").click();
     const before = await canvas.evaluate(c => c.toDataURL());
     const first = page.locator("[data-p4-inputs] input[type=range]").first();
