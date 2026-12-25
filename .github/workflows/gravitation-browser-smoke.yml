@@ -19,6 +19,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < js/chapter-7-gravitation-3d.js
+          node --input-type=module --check < js/chapter-7-gravitation-advanced.js
+          node --check tests/gravitation-browser-smoke.mjs
       - name: Install Playwright
         run: npm install --no-save playwright
       - name: Install Chromium
