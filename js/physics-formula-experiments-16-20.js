@@ -45,32 +45,7 @@ const activeControls=()=>{const keys=formulaControlKeys[chapter.n][selected];ret
 const defaults=()=>Object.fromEntries(controlsByChapter[chapter.n].map(a=>[a[0],a[2]]));
 function fmt(x){if(!Number.isFinite(x))return "—";return Math.abs(x)>1e5||Math.abs(x)>0&&Math.abs(x)<1e-4?x.toExponential(3):Number(x.toPrecision(5)).toString();}
 function compute(f,v){const i=selected,k=8.9875517923e9,mu0=4*Math.PI*1e-7,eps0=8.8541878128e-12,rad=v.theta*Math.PI/180;
-if(chapter.n===16){
-if(selected<=4){
-const sep=norm(v.r,.05,3),chargeRadius=Math.max(.1,Math.min(.34,.12+Math.abs(v.q)*.012));
-if(selected===4){
-const angle=v.theta*Math.PI/180,dx=Math.cos(angle)*sep,dy=Math.sin(angle)*sep;
-const positive=addSphere(chargeRadius,0xff6262,-dx, -dy,0),negative=addSphere(chargeRadius,0x5a9eff,dx,dy,0);
-for(let n=0;n<12;n++){const a=n*Math.PI/6;const mid=[0,0,0],p1=[-dx,-dy,0],p2=[dx,dy,0];addLine([p1,[Math.cos(a)*sep*.25,Math.sin(a)*sep*.25,0],p2],0x72dcff);}
-animators.push(t=>{positive.position.z=Math.sin(t)*.04;negative.position.z=-Math.sin(t)*.04;});
-}else{
-const q1=addSphere(chargeRadius,v.q>=0?0xff6262:0x5a9eff,-sep*.5,0,0);
-const q2=addSphere(Math.max(.1,.12+Math.abs(v.q2||v.q)*.012),(selected===1?(v.q2>=0?0xff6262:0x5a9eff):0x72dcff),sep*.5,0,0);
-for(let n=0;n<16;n++){const a=n*Math.PI/8;const radius=.45+sep*.35;addLine([[-sep*.5,0,0],[Math.cos(a)*radius,Math.sin(a)*radius,0]],0x72dcff);}
-animators.push(t=>{q1.position.y=Math.sin(t*2)*.04;q2.position.y=-Math.sin(t*2)*.04;});
-}
-}else{
-const gap=norm(v.d,.001,.1),area=norm(v.A,.01,2),field=Math.max(.1,Math.min(4,Math.abs(v.V)/Math.max(.001,v.d)/1000)),plate=addBox(2.8,.08,2.2,0x7a8fbd,0,.45,0),lower=addBox(2.8,.08,2.2,0x7a8fbd,0,-.45,0);
-plate.scale.set(area,1,area);lower.scale.set(area,1,area);plate.position.y=gap*.42;lower.position.y=-gap*.42;
-for(let j=0;j<7;j++)addLine([[-1.1*area,-gap*.42,((j/6)-.5)*1.6*area],[1.1*area,-gap*.42,((j/6)-.5)*1.6*area]],0x58dfff);
-for(let i=0;i<Math.max(3,Math.min(14,Math.round(5+field*2)));i++){const x=(-1.1+i*.31)*area;addLine([[x,-gap*.42,0],[x,gap*.42,0]],0xffd36b);}
-if(selected===7){const dielectric=addBox(1.8,gap*.55,1.3,0x9b7bff,0,0,0);dielectric.material.transparent=true;dielectric.material.opacity=.35;}
-if(selected===9||selected===10){for(let j=0;j<2;j++){const x=j===0?-1.7:1.7;addBox(.65,.12,.9,0x8b9fc8,x,.1,0);addBox(.65,.12,.9,0x8b9fc8,x,-.1,0);addLine([[x,.1,0],[x,-.1,0]],0xffd36b);}}
-const charge=addSphere(Math.max(.08,Math.min(.34,.12+Math.abs(v.q)*.012)),v.q>=0?0xff6262:0x5a9eff,-2,.2,0);
-addRing(norm(v.r,.05,3),0x7ce8ff,1.7,0,0);
-animators.push(t=>{charge.position.y=.2+Math.sin(t*2)*.08;plate.position.y=gap*.42+Math.sin(t)*.025;});
-}
-}
+if(chapter.n===16){const q=v.q*1e-6;if(i===0)return [k*q/v.r,"V"];if(i===1)return [k*q*(v.q2*1e-6)/v.r,"J"];if(i===2)return [v.W/(v.q*1e-6),"V"];if(i===3)return [v.V/v.d,"V/m"];if(i===4)return [k*v.p*Math.cos(rad)/(v.r*v.r),"V"];if(i===5)return [v.q/v.V,"μF (q in μC)"];if(i===6)return [eps0*v.A/v.d*1e6,"μF"];if(i===7)return [v.K*eps0*v.A/v.d*1e6,"μF"];if(i===8)return [4*Math.PI*eps0*v.r*1e6,"μF"];if(i===9)return [v.C1+v.C2,"μF"];if(i===10)return [v.C1*v.C2/(v.C1+v.C2),"μF"];if(i===11)return [v.C1*v.V,"μC"];if(i===12)return [.5*v.C1*1e-6*v.V*v.V,"J"];if(i===13)return [v.q*v.q/(2*v.C1),"μJ"];if(i===14)return [.5*eps0*Math.pow(v.V/v.d,2),"J/m³"];if(i===15)return [v.C/v.C0,""];if(i===16)return [v.V/v.d,"V/m"];if(i===17)return [.5*eps0*v.A*Math.pow(v.V/v.d,2),"N"];if(i===18)return [.5*v.q*1e-6*v.V,"J"];return [v.q,"μC"];}
 if(chapter.n===17){if(i===0)return [v.Q/v.t,"A"];if(i===1)return [v.I/(1e28*1.602176634e-19*v.A),"m/s (n = 10²⁸ m⁻³ assumed)"];if(i===2)return [v.I/v.A,"A/m²"];if(i===3)return [v.I*v.R,"V"];if(i===4)return [v.rho*v.L/v.A,"Ω"];if(i===19)return [v.R*v.A/v.L,"Ω·m"];if(i===5)return [1/v.rho,"S/m"];if(i===6)return [v.R0*(1+v.alpha*v.deltaT),"Ω"];if(i===7)return [v.V*v.I,"W"];if(i===8)return [v.I*v.I*v.R*v.t,"J"];if(i===9)return [v.R1+v.R2,"Ω"];if(i===10)return [v.R1*v.R2/(v.R1+v.R2),"Ω"];if(i===11)return [v.emf-v.I*v.r,"V"];if(i===12)return [v.emf+v.emf2,"V"];if(i===13)return [v.I1-v.I2-v.I3,"A (junction sum; zero at balance)"];if(i===14)return [v.emf-v.I*v.R,"V (single loop)"];if(i===15)return [v.Pbridge/v.Qbridge-v.Rbridge/v.Sbridge,"dimensionless balance residual"];if(i===16)return [v.X/v.R-v.l/(100-v.l),"dimensionless balance residual"];if(i===17)return [v.eps1/v.eps2-v.l1/v.l2,"dimensionless ratio residual"];if(i===18)return [v.R*(v.l1-v.l2)/v.l2,"Ω"];return [v.R*v.A/v.L,"Ω·m"];}
 if(chapter.n===18){const q=v.q*1e-6,vel=v.v*1e6;if(i===0)return [Math.abs(q)*vel*v.B*Math.sin(rad),"N"];if(i===1)return [v.B*v.I*v.L*Math.sin(rad),"N"];if(i===2)return [v.m*1e-27*vel/(Math.max(1e-30,Math.abs(q)*v.B)),"m"];if(i===3)return [Math.abs(q)*1e-6*v.B/(v.m*1e-27),"rad/s"];if(i===4)return [2*Math.PI*v.m*1e-27/(Math.max(1e-30,Math.abs(q)*1e-6*v.B)),"s"];if(i===5)return [mu0/(4*Math.PI)*v.I*v.dl*Math.sin(rad)/(v.r*v.r),"T"];if(i===6)return [mu0*v.I/(2*Math.PI*v.r),"T"];if(i===7)return [mu0*v.N*v.I/(2*v.r),"T"];if(i===8)return [mu0*v.n*v.I,"T"];if(i===9)return [mu0*v.I,"T·m"];if(i===10)return [v.N*v.I*v.Aloop*v.B*Math.sin(rad),"N·m"];if(i===11)return [v.N*v.I*v.Aloop,"A·m²"];if(i===12)return [-v.N*v.I*v.Aloop*v.B*Math.cos(rad),"J"];if(i===13)return [v.E/v.B,"m/s"];if(i===14)return [mu0*v.I1*v.I2/(2*Math.PI*v.d),"N/m"];if(i===15)return [v.N*v.Aloop*v.B/v.k,"rad/A"];if(i===16)return [v.Ig*v.G/(v.I-v.Ig),"Ω"];if(i===17)return [v.V/v.Ig-v.G,"Ω"];if(i===18)return [v.B*v.Aloop*Math.cos(rad),"Wb"];return [.5*v.m*1e-27*vel*vel,"J"];}
 if(chapter.n===19){if(i===0||i===14)return [v.poleStrength*(2*v.halfLength),"A·m²"];if(i===19)return [v.N*v.I*v.Aloop,"A·m²"];if(i===1||i===15)return [mu0/(4*Math.PI)*2*v.mu/Math.pow(v.r,3),"T"];if(i===2||i===16)return [mu0/(4*Math.PI)*v.mu/Math.pow(v.r,3),"T"];if(i===3)return [v.mu*v.B*Math.sin(rad),"N·m"];if(i===4)return [-v.mu*v.B*Math.cos(rad),"J"];if(i===5)return [v.B/mu0-v.M,"A/m"];if(i===6)return [v.moment/v.volume,"A/m"];if(i===7)return [v.M/v.H,""];if(i===8)return [1+v.chi,""];if(i===9)return [mu0*(v.H+v.M),"T"];if(i===10||i===13)return [v.B*Math.cos(rad),"T"];if(i===11)return [v.B*Math.sin(rad),"T"];if(i===12)return [v.BV/v.BH,""];if(i===17)return [v.CurieC/v.T,""];return [v.CurieC/(v.T-v.TC),""];}
@@ -95,6 +70,32 @@ function addRing(r,color,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.TorusGeom
 function drawModel(v){disposeScene();const specs=controlsByChapter[chapter.n];root.scale.setScalar(1);addBox(7,.08,4,0x26365b,0,-1.6,0);
 const norm=(x,min,max)=>Math.max(.35,Math.min(2.6,(x-min)/(max-min)*2.25+.35));
 if(chapter.n===16){const gap=norm(v.d,.001,.1),area=norm(v.A,.01,2),field=Math.max(.1,Math.min(4,Math.abs(v.V)/Math.max(.001,v.d)/1000)),plate=addBox(2.8,.08,2.2,0x7a8fbd,0,.45,0),lower=addBox(2.8,.08,2.2,0x7a8fbd,0,-.45,0);plate.scale.set(area,1,area);lower.scale.set(area,1,area);plate.position.y=gap*.42;lower.position.y=-gap*.42;for(let j=0;j<7;j++)addLine([[-1.1*area,-gap*.42,((j/6)-.5)*1.6*area],[1.1*area,-gap*.42,((j/6)-.5)*1.6*area]],0x58dfff);for(let i=0;i<Math.max(3,Math.min(14,Math.round(5+field*2)));i++){const x=(-1.1+i*.31)*area;const line=addLine([[x,-gap*.42,0],[x,gap*.42,0]],0xffd36b);line.scale.setScalar(1);}const charge=addSphere(Math.max(.08,Math.min(.34,.12+Math.abs(v.q)*.012)),v.q>=0?0xff6262:0x5a9eff,-2,.2,0);addRing(norm(v.r,.05,3),0x7ce8ff,1.7,0,0);animators.push(t=>{charge.position.y=.2+Math.sin(t*2)*.08;plate.position.y=gap*.42+Math.sin(t)*.025;});}
+if(chapter.n===16){
+if(selected<=4){
+const sep=norm(v.r,.05,3),chargeRadius=Math.max(.1,Math.min(.34,.12+Math.abs(v.q)*.012));
+if(selected===4){
+const angle=v.theta*Math.PI/180,dx=Math.cos(angle)*sep,dy=Math.sin(angle)*sep;
+const positive=addSphere(chargeRadius,0xff6262,-dx,-dy,0),negative=addSphere(chargeRadius,0x5a9eff,dx,dy,0);
+for(let n=0;n<12;n++){const a=n*Math.PI/6;addLine([[-dx,-dy,0],[Math.cos(a)*sep*.25,Math.sin(a)*sep*.25,0],[dx,dy,0]],0x72dcff);}
+animators.push(t=>{positive.position.z=Math.sin(t)*.04;negative.position.z=-Math.sin(t)*.04;});
+}else{
+const q1=addSphere(chargeRadius,v.q>=0?0xff6262:0x5a9eff,-sep*.5,0,0);
+const q2=addSphere(Math.max(.1,.12+Math.abs(v.q2||v.q)*.012),(selected===1?(v.q2>=0?0xff6262:0x5a9eff):0x72dcff),sep*.5,0,0);
+for(let n=0;n<16;n++){const a=n*Math.PI/8,radius=.45+sep*.35;addLine([[-sep*.5,0,0],[Math.cos(a)*radius,Math.sin(a)*radius,0]],0x72dcff);}
+animators.push(t=>{q1.position.y=Math.sin(t*2)*.04;q2.position.y=-Math.sin(t*2)*.04;});
+}
+}else{
+const gap=norm(v.d,.001,.1),area=norm(v.A,.01,2),field=Math.max(.1,Math.min(4,Math.abs(v.V)/Math.max(.001,v.d)/1000)),plate=addBox(2.8,.08,2.2,0x7a8fbd,0,.45,0),lower=addBox(2.8,.08,2.2,0x7a8fbd,0,-.45,0);
+plate.scale.set(area,1,area);lower.scale.set(area,1,area);plate.position.y=gap*.42;lower.position.y=-gap*.42;
+for(let j=0;j<7;j++)addLine([[-1.1*area,-gap*.42,((j/6)-.5)*1.6*area],[1.1*area,-gap*.42,((j/6)-.5)*1.6*area]],0x58dfff);
+for(let j=0;j<Math.max(3,Math.min(14,Math.round(5+field*2)));j++){const x=(-1.1+j*.31)*area;addLine([[x,-gap*.42,0],[x,gap*.42,0]],0xffd36b);}
+if(selected===7){const dielectric=addBox(1.8,gap*.55,1.3,0x9b7bff,0,0,0);dielectric.material.transparent=true;dielectric.material.opacity=.35;}
+if(selected===9||selected===10){for(let j=0;j<2;j++){const x=j===0?-1.7:1.7;addBox(.65,.12,.9,0x8b9fc8,x,.1,0);addBox(.65,.12,.9,0x8b9fc8,x,-.1,0);addLine([[x,.1,0],[x,-.1,0]],0xffd36b);}}
+const charge=addSphere(Math.max(.08,Math.min(.34,.12+Math.abs(v.q)*.012)),v.q>=0?0xff6262:0x5a9eff,-2,.2,0);
+addRing(norm(v.r,.05,3),0x7ce8ff,1.7,0,0);
+animators.push(t=>{charge.position.y=.2+Math.sin(t*2)*.08;plate.position.y=gap*.42+Math.sin(t)*.025;});
+}
+}
 if(chapter.n===17){
 if(selected===9||selected===10){
 const series=selected===9,r1=norm(v.R1,.1,100),r2=norm(v.R2,.1,100);
