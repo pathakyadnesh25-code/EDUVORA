@@ -374,20 +374,26 @@
         this.state.subjectId =
           chapter.subject_id || this.state.subjectId;
 
-        const [notes, formulas, practice, pyqs, videos] =
-          await Promise.all([
-            this.loadNotes(chapterId),
-            this.loadFormulas(chapterId),
-            this.loadPracticeQuestions(chapterId),
-            this.loadPYQs(chapterId),
-            this.loadVideos(chapterId)
-          ]);
-
-        this.state.notes = notes;
-        this.state.formulas = formulas;
-        this.state.practiceQuestions = practice;
-        this.state.pyqs = pyqs;
-        this.state.videos = videos;
+        // Load each resource category independently. A schema/RLS error in one
+        // table must never hide valid notes, formulas, practice questions or videos.
+        const resourceJobs = await Promise.allSettled([
+          this.loadNotes(chapterId),
+          this.loadFormulas(chapterId),
+          this.loadPracticeQuestions(chapterId),
+          this.loadPYQs(chapterId),
+          this.loadVideos(chapterId)
+        ]);
+        const resourceNames = ["notes", "formulas", "practice", "PYQs", "videos"];
+        const resourceKeys = ["notes", "formulas", "practiceQuestions", "pyqs", "videos"];
+        resourceJobs.forEach((job, index) => {
+          this.state[resourceKeys[index]] = job.status === "fulfilled" && Array.isArray(job.value) ? job.value : [];
+          if (job.status === "rejected") {
+            console.error("[EDUVORA Learning] " + resourceNames[index] + " could not be loaded:", job.reason?.message || job.reason);
+          }
+        });
+        this.state.resourceLoadErrors = resourceJobs
+          .map((job, index) => job.status === "rejected" ? resourceNames[index] + ": " + (job.reason?.message || "query failed") : null)
+          .filter(Boolean);
         await this.loadCompletedResources(chapterId);
         await this.loadChapterCompletion(chapterId);
 
@@ -529,6 +535,9 @@
       this.renderPYQs();
       this.renderVideos();
       this.renderCounts();
+      if (Array.isArray(this.state.resourceLoadErrors) && this.state.resourceLoadErrors.length) {
+        console.warn("[EDUVORA Learning] Some resource categories are unavailable:", this.state.resourceLoadErrors.join(" | "));
+      }
       this.updateProgress();
       const completionButton = document.querySelector("[data-learning-mark-complete]");
       if (completionButton) {
