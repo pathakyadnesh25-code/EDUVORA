@@ -113,7 +113,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if(n.includes("error")||n.includes("measurement")||n.includes("least count"))return "The measured bar, uncertainty band and scale marks update as the measurement and resolution change.";
       return "The selected formula owns this experiment. Change each input to see the live numerical output and the corresponding geometric scale, direction or motion update.";
     }
+    let sceneRevision = 0;
     function buildScene(f,p){
+      sceneRevision++;
       disposeRoot(); const c=chapters.findIndex(x=>x[0]===slug),n=f.name.toLowerCase();
       const intensity=Math.max(.15,Math.min(3,(Math.abs(p.v??p.x??p.a??p.m??1)/10)));
       const ground=box(7,.08,4,0x26365b,0,-1.55,0);ground.material.roughness=.9;
@@ -175,6 +177,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();camera.position.z=Math.max(4.5,Math.min(15,camera.position.z+e.deltaY*.008));},{passive:false});
     const resize=()=>{const w=canvasHost.clientWidth||640,h=canvasHost.clientHeight||380;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};new ResizeObserver(resize).observe(canvasHost);
     function frame(){requestAnimationFrame(frame);if(document.hidden)return;if(running)tick+=.016;root.rotation.x+=(rx-root.rotation.x)*.06;root.rotation.y+=(ry-root.rotation.y)*.06;movers.forEach(fn=>fn(tick));renderer.render(scene,camera);}
+    if(params.get("physicsTest")==="1")window.__EDUVORA_PHASE1_TEST__={get sceneRevision(){return sceneRevision;}};
     selectFormula(0);resize();frame();
     window.addEventListener("pagehide",()=>{renderer.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});},{once:true});
   }
