@@ -270,3 +270,36 @@
   .ev3d-wep-formula strong{font-size:.9rem}
   .ev3d-wep-controls{padding:12px}
 }
+
+
+/* Compact, above-the-fold 3D lesson layout — shared by every chapter. */
+.learning-panel[data-learning-panel="videos"]{padding:14px!important}
+.learning-panel[data-learning-panel="videos"]>h2{font-size:1.12rem!important;margin:0 0 4px!important}
+.learning-panel[data-learning-panel="videos"]>.learning-description{font-size:.76rem!important;line-height:1.35!important;margin:0 0 8px!important}
+.ev3d-studio{margin:8px 0 12px!important;border-radius:14px!important}
+.ev3d-head{padding:10px 14px!important}
+.ev3d-head h3{font-size:.98rem!important}
+.ev3d-layout{grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr)!important;min-height:0!important}
+.ev3d-viewport,.ev3d-canvas{height:300px!important;min-height:300px!important;max-height:300px!important}
+.ev3d-viewport canvas,.ev3d-canvas canvas{height:300px!important;min-height:300px!important;max-height:300px!important}
+.ev3d-side{padding:12px!important;gap:8px!important}
+.ev3d-side h4{font-size:.92rem!important}
+.ev3d-explain{font-size:.76rem!important;line-height:1.45!important;min-height:0!important}
+.ev3d-keypoint{padding:8px!important;font-size:.7rem!important;line-height:1.4!important}
+.ev3d-controls{gap:6px!important;display:flex!important;flex-wrap:wrap!important}
+.ev3d-btn{padding:7px 9px!important;font-size:.7rem!important}
+.ev3d-foot{padding:7px 12px!important;font-size:.64rem!important}
+@media(max-width:760px){
+ .learning-panel[data-learning-panel="videos"]{padding:10px!important}
+ .ev3d-head{padding:9px 11px!important}
+ .ev3d-layout{grid-template-columns:minmax(0,1fr)!important}
+ .ev3d-viewport,.ev3d-canvas{height:230px!important;min-height:230px!important;max-height:230px!important}
+ .ev3d-viewport canvas,.ev3d-canvas canvas{height:230px!important;min-height:230px!important;max-height:230px!important}
+ .ev3d-side{padding:10px!important;gap:7px!important}
+ .ev3d-explain{font-size:.73rem!important}
+ .ev3d-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ev3d-btn{min-height:36px!important}
+}
+@media(max-height:700px) and (min-width:761px){
+ .ev3d-viewport,.ev3d-canvas,.ev3d-viewport canvas,.ev3d-canvas canvas{height:250px!important;min-height:250px!important;max-height:250px!important}
+}
