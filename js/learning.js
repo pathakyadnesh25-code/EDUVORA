@@ -725,7 +725,7 @@
         this.renderEmpty(
           container,
           pyqLoadError
-            ? "PYQs could not be loaded from Supabase: " + pyqLoadError.replace(/^PYQs:\\s*/, "") + ". Check the questions table permissions and schema."
+            ? "PYQs could not be loaded from Supabase: " + pyqLoadError.replace(/^PYQs:\s*/, "") + ". Check the questions table permissions and schema."
             : "No PYQ records are currently stored for this chapter in Supabase. The chapter page is connected, but the authentic question import has not populated this chapter yet."
         );
         return;
