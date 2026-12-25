@@ -25,6 +25,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   if (/laws?[-\s]+of[-\s]+motion|newton/.test(context) || (chapterNumber === "4" && /physics/i.test(subject))) return;
   if (/work,?\s*energy|work[-\s]+energy|power/.test(context) || (chapterNumber === "5" && /physics/i.test(subject))) return;
   if (/system of particles|rotational motion|centre of mass|center of mass|moment of inertia/.test(context) || (chapterNumber === "6" && /physics/i.test(subject))) return;
+  // Chapter 10 has its own formula-driven Thermal Properties of Matter lab.
+  if (context.includes("thermal properties of matter") || context.includes("thermal properties") || context.includes("heat and temperature") || chapterSlug === "thermal-properties-of-matter" || (chapterNumber === "10" && /physics/i.test(subject))) return;
   // Chapter 09 has its own formula-driven Mechanical Properties of Fluids lab.
   if (context.includes("mechanical properties of fluids") || context.includes("properties of fluids") || context.includes("fluid mechanics") || chapterSlug === "mechanical-properties-of-fluids" || (chapterNumber === "9" && /physics/i.test(subject))) return;
   // Chapter 08 has its own formula-driven Mechanical Properties of Solids lab.
