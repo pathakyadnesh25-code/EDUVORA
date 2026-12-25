@@ -63,7 +63,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     function drawGas(v,topic){
       const b=box(v);wireBox(b);
       const radius=.045+Math.min(.045,Math.sqrt(v.T/1200)*.035);
-      for(let i=0;i<v.N;i++){
+      const visibleCount=Math.max(10,Math.min(120,Math.round(v.N*(v.P/101)*(300/v.T)*(.024/v.V))));
+      for(let i=0;i<visibleCount;i++){
         const m=add(new THREE.SphereGeometry(radius,12,10),i%7===0?gold:(i%5===0?pink:cyan));
         m.position.set((Math.random()-.5)*b.x*1.8,(Math.random()-.5)*b.y*1.8,(Math.random()-.5)*b.z*1.8);
         const speed=Math.sqrt(v.T/300)*Math.sqrt(28/v.M);
@@ -75,8 +76,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
         const wallPanel=add(new THREE.BoxGeometry(.08,b.y*1.6,b.z*1.6),wall,b.x,0,0);
       }
       if(topic==="meanfree"){
-        const linePts=[];for(let i=0;i<5;i++){const x=-b.x+i*b.x*.45;linePts.push(new THREE.Vector3(x,0,0));}
+        const lambda=1.380649e-23*v.T/(Math.sqrt(2)*Math.PI*v.d*v.d*v.P*1000);
+        const relative=Math.max(.18,Math.min(1.35,lambda/68e-9));
+        const span=b.x*1.55*relative;
+        const linePts=[new THREE.Vector3(-span,0,0),new THREE.Vector3(span,0,0)];
         const g=new THREE.BufferGeometry().setFromPoints(linePts);root.add(new THREE.Line(g,makeLineMaterial(0xffd07c,{dashSize:.12,gapSize:.08})));
+        add(new THREE.SphereGeometry(.09,12,10),gold,-span,0,0);
+        add(new THREE.SphereGeometry(.09,12,10),pink,span,0,0);
       }
     }
     function drawDistribution(v){
@@ -101,7 +107,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if(topic==="rms"){for(let i=0;i<6;i++){const a=i*Math.PI/3;const start=new THREE.Vector3(0,0,0);const dir=new THREE.Vector3(Math.cos(a),Math.sin(a*.7),Math.sin(a)).normalize();const ar=new THREE.ArrowHelper(dir,start,1.2*Math.sqrt(v.T/300)*Math.sqrt(28/v.M),0xffc36d,.18,.12);root.add(ar);}}
     }
     function update(){
-      const v=val(),topic=$("[data-kt-topic]").value;currentPressure=v.P;
+      const v=val(),topic=$("[data-kt-topic]").value;currentPressure=v.P;renderLesson(topic);
       $("[data-kt-t-o]").textContent=v.T+" K";$("[data-kt-m-o]").textContent=v.M+" g/mol";$("[data-kt-n-o]").textContent=v.N;$("[data-kt-v-o]").textContent=v.V.toFixed(3)+" m³";$("[data-kt-p-o]").textContent=v.P+" kPa";$("[data-kt-d-o]").textContent=(v.d*1e9).toFixed(2)+" nm";$("[data-kt-f-o]").textContent=v.f;
       const R=8.314462618,k=1.380649e-23,M=v.M/1000,m=M/6.02214076e23;
       const rms=Math.sqrt(3*R*v.T/M),avg=Math.sqrt(8*R*v.T/(Math.PI*M)),mp=Math.sqrt(2*R*v.T/M);
