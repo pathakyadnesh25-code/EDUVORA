@@ -47,6 +47,8 @@ try{
   await select.selectOption("0");
   const canvas=page.locator("[data-phase5-lab] canvas");
   await page.waitForFunction(()=>{const c=document.querySelector("[data-phase5-lab] canvas");return c&&c.width>0&&c.height>0&&c.getBoundingClientRect().width>0;},{timeout:30000});
+  await page.locator("[data-p5-play]").click();
+  await page.waitForTimeout(150);
   const before=await canvas.evaluate(c=>c.toDataURL());
   const first=page.locator("[data-p5-controls] input[type=range]").first();
   if(await first.count()){const min=Number(await first.getAttribute("min")),max=Number(await first.getAttribute("max"));await first.evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event("input",{bubbles:true}));},max);await page.waitForTimeout(150);}
