@@ -110,3 +110,7 @@
 @media (prefers-reduced-motion: reduce) {
   .learning-panel, .learning-note, .formula-card, .question-card { scroll-behavior: auto; transition: none; }
 }
+
+
+/* Authentic PYQ paper metadata: compact date / weekday / year / shift line. */
+.question-pyq-details{display:block;flex-basis:100%;width:100%;margin-top:3px;color:var(--text-muted,#a9a4bd);font-size:.68rem;line-height:1.35;font-weight:500;letter-spacing:.015em}
