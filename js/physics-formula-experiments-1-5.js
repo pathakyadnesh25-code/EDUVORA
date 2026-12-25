@@ -101,7 +101,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if(n.includes("least count"))return {v:p.x/Math.max(1,p.factor),unit:"m"};
       if(n.includes("dimension"))return {v:p.factor,unit:"dimension index"};
       if(n.includes("average")&&n.includes("speed"))return {v:p.x/Math.max(.001,p.dx),unit:"m/s"};
-      return {v:p.x??p.a??p.m,unit:"model units"};
+      return {v:NaN,unit:"Formula-specific calculator mapping pending"};
     }
     function meaning(f,p){
       const n=f.name.toLowerCase();
