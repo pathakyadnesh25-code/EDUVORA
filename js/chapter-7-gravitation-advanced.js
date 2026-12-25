@@ -51,7 +51,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     graphs:[["mass","Source mass",1,10,.5,5,"×10²⁴ kg"]],
     satellites:[["altitude","Geostationary altitude",30000,42000,250,35786,"km"],["polarAltitude","Polar satellite altitude",300,2000,50,600,"km"]],
     kepler:[["semi","Semi-major axis",1.2,3.5,.1,2,"× Earth radius"],["ecc","Eccentricity",0,.8,.02,.55,""],["angle","Sweep angle",15,150,5,45,"°"]],
-    freefall:[["drop","Initial height",2,30,1,10,"m"],["height","Lift acceleration",0,9.8,.2,0,"m/s²"]],
+    freefall:[["acceleration","Lift downward acceleration",0,9.81,.1,0,"m/s²"]],
     energy:[["satMass","Satellite mass",100,10000,100,1000,"kg"],["orbitRadius","Orbital radius",6600,42000,200,7000,"km"]]
   };
   const topicMeta={
@@ -190,7 +190,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       return ["dA/dt = L/(2m) = constant  |  T² ∝ a³","a = "+sci(a)+" m; e = "+fmt(e,2)+"; r(ν) = "+sci(r)+" m","Areal velocity = "+sci(areal)+" m²/s (per unit test mass)","Equal areas are swept in equal times because angular momentum is conserved. Kepler's third law uses semi-major axis a."];
     }
     if(state.topic==="freefall"){
-      const m=60,g=9.81,a=v.height,N=m*(g-a);
+      const m=60,g=9.81,a=v.acceleration,N=m*(g-a);
       return ["N = m(g − a)","Assumed person mass = 60 kg; downward acceleration = "+fmt(a,2)+" m/s²","Apparent weight N = "+fmt(N,2)+" N","At a = g, N = 0: apparent weightlessness. Gravitational acceleration is still approximately 9.81 m/s² downward."];
     }
     const m=v.satMass,r=v.orbitRadius*1000,K=MU*m/(2*r),U=-MU*m/r,E=-MU*m/(2*r),BE=Math.abs(E),speed=Math.sqrt(MU/r);
@@ -211,7 +211,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const current=ellipsePoint(a,e,E);active.sat.position.copy(current);\n      if(sweepMesh&&previousSweep){const focus=new THREE.Vector3(-a*e,0,0);const tri=new THREE.BufferGeometry().setFromPoints([focus,previousSweep,current]);tri.setIndex([0,1,2]);tri.computeVertexNormals();sweepMesh.geometry.dispose();sweepMesh.geometry=tri;}\n      if(mean%(Math.PI/6)<.012)previousSweep=current.clone();
     }
     if(state.topic==="freefall"&&active.lift){
-      const a=state.v.height/9.8;active.lift.position.y=-.4+Math.sin(phase*.04)*.08;
+      const a=state.v.acceleration/9.81;active.lift.position.y=-.45+Math.sin(phase*.025)*.42;
       active.person.position.y=-.45;
       active.lift.rotation.z=a*.015;
     }
@@ -233,7 +233,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     tabButton?.click();
     const target=document.querySelector('[data-learning-panel="'+tab+'"]');
     if(target){
-      const candidates=[...target.querySelectorAll("article,li,.resource-card,.resource-item,h3,h4,strong")];
+      const candidates=[...target.querySelectorAll(":scope > *,article,li,.resource-card,.resource-item,.learning-resource-card,h3,h4,strong")];
       const match=candidates.find(el=>(el.textContent||"").toLowerCase().includes(needle.toLowerCase()));
       (match||target).scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
       if(match){match.classList.add("grav-related-highlight");setTimeout(()=>match.classList.remove("grav-related-highlight"),1800);}
