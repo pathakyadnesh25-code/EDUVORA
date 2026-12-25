@@ -16,3 +16,12 @@
 .ev3d-osc-equation small{color:#c4b6ff;letter-spacing:.1em}.ev3d-osc-equation b{font-size:1.08rem}.ev3d-osc-equation strong{color:#8ce9db;font-size:1rem}.ev3d-osc-equation em{font-style:normal}
 .ev3d-osc-graph{margin-top:14px;padding:12px;border-radius:12px;background:#10182c}.ev3d-osc-graph b{display:block;margin-bottom:9px;color:#c6baff;font-size:.82rem}.ev3d-osc-graph canvas{display:block;width:100%;height:auto;border-radius:8px}
 @media(max-width:640px){.ev3d-osc-grid{grid-template-columns:1fr}.ev3d-osc-controls{padding:14px}.ev3d-studio.ev3d-osc-theme .ev3d-viewport,.ev3d-studio.ev3d-osc-theme .ev3d-viewport canvas{min-height:360px;height:360px}}
+
+
+/* Keep oscillation scene at the same compact dimensions as every chapter. */
+.ev3d-studio.ev3d-osc-theme .ev3d-viewport{height:300px!important;min-height:300px!important;max-height:300px!important}
+.ev3d-studio.ev3d-osc-theme .ev3d-viewport canvas{height:300px!important;min-height:300px!important;max-height:300px!important}
+@media(max-width:760px){
+ .ev3d-studio.ev3d-osc-theme .ev3d-viewport,
+ .ev3d-studio.ev3d-osc-theme .ev3d-viewport canvas{height:230px!important;min-height:230px!important;max-height:230px!important}
+}
