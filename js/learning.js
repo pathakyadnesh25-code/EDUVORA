@@ -718,9 +718,15 @@
       if (!container) return;
 
       if (!this.state.pyqs.length) {
+        const pyqLoadError = Array.isArray(this.state.resourceLoadErrors)
+          ? this.state.resourceLoadErrors.find(message => message.startsWith("PYQs:"))
+          : null;
+
         this.renderEmpty(
           container,
-          "No verified authentic PYQs are available for this chapter yet."
+          pyqLoadError
+            ? "PYQs could not be loaded from Supabase: " + pyqLoadError.replace(/^PYQs:\\s*/, "") + ". Check the questions table permissions and schema."
+            : "No PYQ records are currently stored for this chapter in Supabase. The chapter page is connected, but the authentic question import has not populated this chapter yet."
         );
         return;
       }
