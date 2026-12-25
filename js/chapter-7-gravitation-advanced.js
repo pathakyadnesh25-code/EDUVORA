@@ -56,10 +56,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   };
   const topicMeta={
     fieldlines:["Field lines of a point mass","g = GM/r²","Field-line density represents field strength qualitatively. Increasing source mass strengthens the field; the direction is always towards the mass.","Field and field intensity"],
-    graphs:["Field and potential against distance","g(r) = GM/r²  |  V(r) = −GM/r","Outside a spherical body, field magnitude falls as 1/r² while potential approaches zero as −1/r. The graph uses the selected source mass.","Gravitational field and potential"],
+    graphs:["Field and potential against distance","g = GM/r²  |  V = −GM/r","Outside a spherical body, field magnitude falls as 1/r² while potential approaches zero as −1/r. The graph uses the selected source mass.","Gravitational field and potential"],
     satellites:["Geostationary and polar satellites","T = 2π√(r³/GM)","A geostationary orbit is circular, equatorial, prograde and has a sidereal-day period. Polar satellites pass over high latitudes; their period depends on orbital radius.","Earth satellites and orbital time period"],
-    kepler:["Kepler's second law","dA/dt = constant  |  T² ∝ a³","The radius vector sweeps equal areas in equal times. The elliptical orbit shown is schematic; the sweep wedge uses equal time intervals, not equal angular intervals.","Kepler's laws of planetary motion"],
-    freefall:["Apparent weight in free fall","N = m(g − a)","For a freely falling lift a = g, so normal reaction N = 0. Gravity remains present; apparent weight is zero.","Weightlessness"],
+    kepler:["Kepler's second law","T² ∝ r³  |  dA/dt = constant","The radius vector sweeps equal areas in equal times. The elliptical orbit shown is schematic; the sweep wedge uses equal time intervals, not equal angular intervals.","Kepler's laws of planetary motion"],
+    freefall:["Apparent weight in free fall","g = GM/r²","For a freely falling lift a = g, so normal reaction N = 0. Gravity remains present; apparent weight is zero.","Weightlessness"],
     energy:["Energy of a circular satellite orbit","K = GMm/(2r), U = −GMm/r, E = −GMm/(2r)","Binding energy is the positive energy required to take a bound circular-orbit satellite to infinity with zero final speed: BE = |E|.","Energy and binding energy of satellites"]
   };
   function sliderMarkup(){
