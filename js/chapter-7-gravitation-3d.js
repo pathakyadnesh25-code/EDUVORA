@@ -80,7 +80,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x071526,.035);
   const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,3.4,10);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(640,460);renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(640,460);renderer.domElement.style.width="100%";renderer.domElement.style.height="100%";renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.domElement.className="ev3d-grav-canvas";renderer.domElement.setAttribute("aria-label","Interactive 3D gravitation model. Drag to rotate.");
   viewport.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xc9e8ff,0x17223b,2));
