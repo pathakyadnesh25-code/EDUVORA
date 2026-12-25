@@ -34,7 +34,7 @@ const chapters = [
 const phaseConfig = {
   1: { select:"#f3d-select", inputs:"[data-f3d-inputs]", result:"[data-f3d-result]", equation:"[data-f3d-equation]", canvas:"[data-f3d-canvas] canvas", play:"[data-f3d-play]", api:"__EDUVORA_PHASE1_TEST__", lab:"[data-formula-3d-lab]" },
   2: { select:"#f3d-p2-select", inputs:"[data-p2-inputs]", result:"[data-p2-result]", equation:"[data-p2-equation]", canvas:"[data-p2-canvas] canvas", play:"[data-p2-play]", api:"__EDUVORA_PHASE2_TEST__", lab:"[data-formula-3d-lab]" },
-  3: { select:"[data-p3-select]", inputs:"[data-p3-inputs]", result:"[data-p3-result]", equation:"[data-p3-equation]", canvas:"[data-p3-canvas] canvas", play:"[data-p3-play]", api:"__EDUVORA_PHASE3_TEST__", lab:"[data-phase3-lab]" },
+  3: { select:"[data-p3-select]", inputs:"[data-p3-inputs]", result:"[data-p3-result]", equation:"[data-p3-equation]", canvas:"[data-p3-view] canvas", play:"[data-p3-play]", api:"__EDUVORA_PHASE3_TEST__", lab:"[data-phase3-lab]" },
   4: { select:"[data-p4-select]", inputs:"[data-p4-inputs]", result:"[data-p4-result]", equation:"[data-p4-equation]", canvas:"[data-p4-view] canvas", play:"[data-p4-play]", api:"__EDUVORA_PHASE4_TEST__", lab:"[data-phase4-lab]" },
   5: { select:"[data-p5-select]", inputs:"[data-p5-controls]", result:"[data-p5-result]", equation:"[data-p5-equation]", canvas:"[data-p5-canvas] canvas", play:"[data-p5-play]", api:"__EDUVORA_PHASE5_TEST__", lab:"[data-phase5-lab]" }
 };
