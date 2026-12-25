@@ -1,0 +1,37 @@
+name: Gravitation browser smoke tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "chapter.html"
+      - "js/chapter-7-gravitation-*.js"
+      - "css/chapter-7-gravitation-*.css"
+      - "tests/gravitation-browser-smoke.mjs"
+      - ".github/workflows/gravitation-browser-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: |
+          python3 -m http.server 4173 --directory . > /tmp/eduvora-http.log 2>&1 &
+          echo $! > /tmp/eduvora-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS "http://127.0.0.1:4173/chapter.html" > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/eduvora-http.log
+          exit 1
+      - name: Test all Gravitation experiments and mobile layout
+        run: node tests/gravitation-browser-smoke.mjs
