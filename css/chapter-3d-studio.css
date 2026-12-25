@@ -315,3 +315,9 @@
 .ev3d-physics-equation{display:grid;gap:4px;min-width:0;padding:8px;border:1px solid rgba(120,218,255,.16);border-radius:9px;background:rgba(22,31,61,.55)}
 .ev3d-physics-equation small{font-size:.62rem;color:#aeb8d9}.ev3d-physics-equation b{font-size:.76rem;color:#fff;overflow-wrap:anywhere}.ev3d-physics-equation strong{font-size:.7rem;color:#83edcf;overflow-wrap:anywhere}
 @media(max-width:760px){.ev3d-physics-controls,.ev3d-physics-equations{grid-template-columns:1fr}.ev3d-physics-lab{padding:9px}.ev3d-physics-field{padding:7px}}
+
+/* Complete chapter formula banks: clear hierarchy and readable equations. */
+.ev3d-formula-section-title{grid-column:1/-1;margin:12px 0 2px;padding:9px 10px;border-left:3px solid #9b86ff;border-radius:5px;background:rgba(139,116,255,.10);color:#d9d0ff;font-size:.72rem;letter-spacing:.045em;line-height:1.45}
+.ev3d-formula-reference{background:rgba(13,20,44,.62);border-color:rgba(155,134,255,.17)}
+.ev3d-formula-reference b{font-size:.78rem;line-height:1.5;font-weight:650}
+@media(max-width:760px){.ev3d-formula-section-title{font-size:.68rem}.ev3d-formula-reference{padding:9px}}
