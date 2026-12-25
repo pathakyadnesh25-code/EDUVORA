@@ -28,6 +28,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   if(lessonTitle) lessonTitle.textContent="Explore gravity by changing the values";
   if(lessonText) lessonText.textContent="Choose an experiment, adjust its variables and watch the 3D model, equation and numerical answer respond instantly.";
   if(lessonKey) lessonKey.textContent="All calculations use SI units. Earth and spherical-body scenes are simplified learning models.";
+  const foot=$(".ev3d-foot");
+  if(foot) foot.textContent="Nine interactive Gravitation experiments · Change values to update the 3D model and live calculation · Drag the scene to explore.";
 
   const experiments=[
     ["force","Newton’s universal law","F = Gm₁m₂ / r²"],
