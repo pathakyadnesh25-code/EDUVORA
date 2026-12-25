@@ -240,7 +240,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }
   }
   $("[data-ga-notes]").addEventListener("click",()=>openResource("notes",topicMeta[state.topic][3]));
-  $("[data-ga-formulas]").addEventListener("click",()=>openResource("formulas",topicMeta[state.topic][1].split("|")[0].trim().split(" ")[0]));
+  $("[data-ga-formulas]").addEventListener("click",()=>openResource("formulas",topicMeta[state.topic][1].split("|")[0].trim()));
   const canvas=renderer.domElement;
   canvas.addEventListener("pointerdown",e=>{drag=true;last={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{if(!drag)return;rotation.y+=(e.clientX-last.x)*.006;rotation.x=clamp(rotation.x+(e.clientY-last.y)*.006,-1,1);last={x:e.clientX,y:e.clientY};});
