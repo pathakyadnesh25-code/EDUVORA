@@ -45,7 +45,7 @@ try {
     if (await slider.count()) {
       const min = Number(await slider.getAttribute("min"));
       const max = Number(await slider.getAttribute("max"));
-      const next = min < max ? Math.min(max, min + (max - min) * 0.35) : min;
+      const next = max;
       await slider.evaluate((el, value) => { el.value = String(value); el.dispatchEvent(new Event("input", { bubbles: true })); }, next);
     }
     const formula = await page.locator("[data-ga-formula]").textContent();
