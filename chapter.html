@@ -630,11 +630,14 @@
       // Allow direct linking to a resource tab.
       const params = new URLSearchParams(window.location.search);
       const requestedTab = params.get("tab");
+      const chapterTitle = (params.get("chapterName") || params.get("catalogChapter") || document.querySelector("[data-learning-chapter-title]")?.textContent || "").toLowerCase();
+      const isThermodynamics = chapterTitle.includes("thermodynamics") || params.get("catalogChapter") === "thermodynamics" || (params.get("chapterNumber") === "11" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
+      const defaultTab = requestedTab || (isThermodynamics ? "videos" : "");
 
-      if (requestedTab && Array.from(tabs).some(
-        tab => tab.dataset.learningTab === requestedTab
+      if (defaultTab && Array.from(tabs).some(
+        tab => tab.dataset.learningTab === defaultTab
       )) {
-        activateTab(requestedTab);
+        activateTab(defaultTab);
       }
 
       // Read chapter context from the URL.
