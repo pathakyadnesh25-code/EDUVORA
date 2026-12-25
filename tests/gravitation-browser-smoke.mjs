@@ -4,7 +4,8 @@ const base = process.env.EDUVORA_TEST_URL || "http://127.0.0.1:4173/chapter.html
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
 const pageErrors = [];
-page.on("pageerror", error => pageErrors.push(error.message));\npage.on("console", message => { if (message.type() === "error") pageErrors.push("console: " + message.text()); });
+page.on("pageerror", error => pageErrors.push(error.message));
+page.on("console", message => { if (message.type() === "error") pageErrors.push("console: " + message.text()); });
 
 try {
   await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
