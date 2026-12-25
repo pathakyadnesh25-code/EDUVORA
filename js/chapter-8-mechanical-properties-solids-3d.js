@@ -120,7 +120,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const cylinder=(r1,r2,h,material,pos,parent=world)=>{const m=add(new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,32),material),parent);m.position.set(...pos);return m;};
     const line=(pts,color=0xffffff,opacity=.9)=>{const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p)));const m=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity}));world.add(m);objects.push(m);return m;};
     const arrow=(origin,dir,len,color=0xffbd69)=>{const m=new THREE.ArrowHelper(new THREE.Vector3(...dir).normalize(),new THREE.Vector3(...origin),Math.max(.08,len),color,.22,.12);world.add(m);objects.push(m);return m;};
-    function clear(){objects.forEach(o=>{world.remove(o);o.traverse?.(c=>{c.geometry?.dispose();if(c.material&&!Array.isArray(c.material))c.material.dispose();});o.geometry?.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose();});objects=[];active={};}
+    function clear(){
+      objects.forEach(o=>{
+        world.remove(o);
+        o.traverse?.(child=>{ if(child.geometry) child.geometry.dispose(); });
+        if(o.geometry) o.geometry.dispose();
+      });
+      objects=[];
+      active={};
+    }
     function getValues(){return {
       F:+$("[data-s-f]").value,A:+$("[data-s-a]").value*1e-6,L:+$("[data-s-l]").value,Y:+$("[data-s-y]").value*1e9,
       dP:+$("[data-s-p]").value*1e6,vol:+$("[data-s-v]").value/100,
