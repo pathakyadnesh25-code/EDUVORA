@@ -92,7 +92,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   let active={},phase=0,drag=false,last={x:0,y:0},rotation={x:0,y:0},sweepMesh=null,previousSweep=null,reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function buildFieldLines(){
     const M=state.v.mass*1e24,planet=ball(.65,0x2789ce,new THREE.Vector3());
-    const glow=new THREE.Mesh(new THREE.SphereGeometry(.69,32,24),new THREE.MeshBasicMaterial({color:0x59cfff,wireframe:true,transparent:true,opacity:.12}));root.add(glow);\n    const fieldOpacity=clamp(.22+state.v.mass/10*.62,.22,.84);
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(.69,32,24),new THREE.MeshBasicMaterial({color:0x59cfff,wireframe:true,transparent:true,opacity:.12}));root.add(glow);
+    const fieldOpacity=clamp(.22+state.v.mass/10*.62,.22,.84);
     const n=state.v.lines;
     for(let i=0;i<n;i++){
       const phi=i/n*Math.PI*2, pts=[];
@@ -121,7 +122,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const a=state.v.semi,e=state.v.ecc;
     ball(.23,0xffbd63,new THREE.Vector3(-a*e,0,0));
     const pts=[];for(let i=0;i<=180;i++)pts.push(ellipsePoint(a,e,i/180*Math.PI*2));drawLine(pts,0x70dfff,.9);
-    active={planet:root.children[0],sat:ball(.12,0xffd27d,ellipsePoint(a,e,0))};\n    previousSweep=ellipsePoint(a,e,0);\n    const wedgeGeo=new THREE.BufferGeometry();const wedgeMat=new THREE.MeshBasicMaterial({color:0xffc66f,transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false});sweepMesh=new THREE.Mesh(wedgeGeo,wedgeMat);root.add(sweepMesh);
+    active={planet:root.children[0],sat:ball(.12,0xffd27d,ellipsePoint(a,e,0))};
+    previousSweep=ellipsePoint(a,e,0);
+    const wedgeGeo=new THREE.BufferGeometry();const wedgeMat=new THREE.MeshBasicMaterial({color:0xffc66f,transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false});sweepMesh=new THREE.Mesh(wedgeGeo,wedgeMat);root.add(sweepMesh);
     $(" [data-ga-caption]".trim()).textContent="The central mass is at one focus. The moving radius vector sweeps a highlighted sector; equal time intervals enclose equal areas.";
   }
   function buildFreefall(){
@@ -208,7 +211,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const a=state.v.semi,e=state.v.ecc;
       const mean=(phase*.012)%(Math.PI*2);let E=mean;
       for(let i=0;i<6;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E));
-      const current=ellipsePoint(a,e,E);active.sat.position.copy(current);\n      if(sweepMesh&&previousSweep){const focus=new THREE.Vector3(-a*e,0,0);const tri=new THREE.BufferGeometry().setFromPoints([focus,previousSweep,current]);tri.setIndex([0,1,2]);tri.computeVertexNormals();sweepMesh.geometry.dispose();sweepMesh.geometry=tri;}\n      if(mean%(Math.PI/6)<.012)previousSweep=current.clone();
+      const current=ellipsePoint(a,e,E);active.sat.position.copy(current);
+      if(sweepMesh&&previousSweep){const focus=new THREE.Vector3(-a*e,0,0);const tri=new THREE.BufferGeometry().setFromPoints([focus,previousSweep,current]);tri.setIndex([0,1,2]);tri.computeVertexNormals();sweepMesh.geometry.dispose();sweepMesh.geometry=tri;}
+      if(mean%(Math.PI/6)<.012)previousSweep=current.clone();
     }
     if(state.topic==="freefall"&&active.lift){
       const a=state.v.acceleration/9.81;active.lift.position.y=-.45+Math.sin(phase*.025)*.42;
