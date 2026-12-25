@@ -59,7 +59,9 @@ try {
   await page.waitForTimeout(500);
   const mobile = await page.locator(".grav-advanced").evaluate(el => ({ client: el.clientWidth, scroll: el.scrollWidth, canvas: el.querySelector("canvas")?.getBoundingClientRect().width }));
   if (mobile.scroll > mobile.client + 2) throw new Error("Advanced Gravitation lab overflows horizontally on mobile: " + JSON.stringify(mobile));
-  if (!mobile.canvas || mobile.canvas <= 0) throw new Error("3D canvas is not visible at mobile width.");
+  if (!mobile.canvas || mobile.canvas <= 0) throw new Error("Advanced 3D canvas is not visible at mobile width.");
+  const legacyMobile = await page.locator(".ev3d-viewport").evaluate(el => ({ client: el.clientWidth, canvas: el.querySelector("canvas")?.getBoundingClientRect().width }));
+  if (!legacyMobile.canvas || legacyMobile.canvas > legacyMobile.client + 2) throw new Error("Original Gravitation canvas is not responsive on mobile: " + JSON.stringify(legacyMobile));
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
   console.log(JSON.stringify({ status: "passed", legacyExperiments: legacyTopics, advancedExperiments: advancedTopics, mobile }, null, 2));
 } finally {
