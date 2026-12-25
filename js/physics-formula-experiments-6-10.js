@@ -46,15 +46,15 @@ function cfg(f){
  if(c===1)return [{k:"M",l:"Central mass",v:5.972,min:.1,max:20,step:.01,u:"×10²⁴ kg"},{k:"m",l:"Orbiting mass",v:1000,min:1,max:10000,step:10,u:"kg"},{k:"r",l:"Orbital radius",v:7,min:1,max:30,step:.1,u:"×10⁶ m"},{k:"R",l:"Planet radius",v:6.371,min:1,max:10,step:.01,u:"×10⁶ m"}];
  if(c===2)return [{k:"F",l:"Applied force",v:100,min:0,max:1000,step:1,u:"N"},{k:"A",l:"Cross-sectional area",v:.01,min:.001,max:.1,step:.001,u:"m²"},{k:"L",l:"Original length",v:2,min:.1,max:10,step:.1,u:"m"},{k:"Y",l:"Young modulus",v:2e9,min:1e8,max:2e10,step:1e8,u:"Pa"},{k:"dL",l:"Extension",v:.001,min:0,max:.02,step:.0001,u:"m"}];
  if(c===3){
-  if(n.includes("pascal")||n.includes("hydraulic"))return [{k:"F",l:"Input force",v:50,min:0,max:500,step:1,u:"N"},{k:"A1",l:"Small piston area",v:.01,min:.001,max:.1,step:.001,u:"m²"},{k:"A2",l:"Large piston area",v:.1,min:.002,max:.5,step:.001,u:"m²"}];
-  if(n.includes("surface tension")||n.includes("bubble")||n.includes("drop")||n.includes("capillary"))return [{k:"T",l:"Surface tension",v:.07,min:.001,max:.2,step:.001,u:"N/m"},{k:"r",l:"Radius",v:.01,min:.001,max:.1,step:.001,u:"m"},{k:"theta",l:"Contact angle",v:20,min:0,max:180,step:1,u:"°"},{k:"rho",l:"Fluid density",v:1000,min:100,max:2000,step:10,u:"kg/m³"}];
-  return [{k:"rho",l:"Fluid density",v:1000,min:100,max:2000,step:10,u:"kg/m³"},{k:"h",l:"Depth / height",v:2,min:0,max:10,step:.1,u:"m"},{k:"A",l:"Area / flow section",v:.02,min:.001,max:.2,step:.001,u:"m²"},{k:"v",l:"Flow speed",v:2,min:0,max:20,step:.1,u:"m/s"},{k:"r",l:"Object / tube radius",v:.01,min:.001,max:.1,step:.001,u:"m"},{k:"eta",l:"Dynamic viscosity",v:.001,min:.0001,max:.1,step:.0001,u:"Pa·s"}];
+  if(n.includes("pascal")||n.includes("hydraulic"))return [{k:"F",l:"Input force",v:50,min:0,max:500,step:1,u:"N"},{k:"A1",l:"Small piston area",v:.01,min:.001,max:.1,step:.001,u:"m²"},{k:"A2",l:"Large piston area",v:.1,min:.002,max:.5,step:.001,u:"m²"},{k:"d1",l:"Input piston displacement",v:.1,min:.001,max:1,step:.001,u:"m"}];
+  if(n.includes("surface tension"))return [{k:"F",l:"Surface force",v:.07,min:0,max:2,step:.001,u:"N"},{k:"L",l:"Contact-line length",v:1,min:.001,max:5,step:.001,u:"m"}];\n  if(n.includes("bubble")||n.includes("drop")||n.includes("capillary"))return [{k:"T",l:"Surface tension",v:.07,min:.001,max:.2,step:.001,u:"N/m"},{k:"r",l:"Radius / tube radius",v:.01,min:.001,max:.1,step:.001,u:"m"},{k:"theta",l:"Contact angle",v:20,min:0,max:180,step:1,u:"°"},{k:"rho",l:"Fluid density",v:1000,min:100,max:2000,step:10,u:"kg/m³"}];
+  if(n==="pressure")return [{k:"F",l:"Normal force",v:100,min:0,max:10000,step:10,u:"N"},{k:"A",l:"Surface area",v:.02,min:.001,max:2,step:.001,u:"m²"}];\n  return [{k:"rho",l:"Fluid density",v:1000,min:100,max:2000,step:10,u:"kg/m³"},{k:"h",l:"Depth / height",v:2,min:0,max:10,step:.1,u:"m"},{k:"A",l:"Area / flow section",v:.02,min:.001,max:.2,step:.001,u:"m²"},{k:"v",l:"Flow speed",v:2,min:0,max:20,step:.1,u:"m/s"},{k:"r",l:"Object / tube radius",v:.01,min:.001,max:.1,step:.001,u:"m"},{k:"eta",l:"Dynamic viscosity",v:.001,min:.0001,max:.1,step:.0001,u:"Pa·s"},{k:"m",l:"Object mass",v:2,min:.01,max:100,step:.01,u:"kg"},{k:"V",l:"Displaced volume",v:.001,min:.00001,max:.1,step:.00001,u:"m³"},{k:"F",l:"Applied force",v:100,min:0,max:10000,step:10,u:"N"},{k:"L",l:"Length / flow gradient",v:1,min:.001,max:10,step:.001,u:"m"}];
  }
- if(n.includes("temperature conversion")||n.includes("fahrenheit"))return [{k:"temp",l:"Temperature",v:25,min:-100,max:500,step:1,u:"°C"}];
+ if(n.includes("temperature conversion")||n.includes("fahrenheit"))return [{k:"temp",l:"Temperature",v:25,min:-100,max:500,step:1,u:"°C"}];\n if(n.includes("cooling"))return [{k:"T",l:"Body temperature",v:80,min:0,max:500,step:1,u:"K"},{k:"Ts",l:"Surrounding temperature",v:300,min:0,max:500,step:1,u:"K"},{k:"k",l:"Cooling constant",v:.05,min:.001,max:1,step:.001,u:"s⁻¹"},{k:"t",l:"Elapsed time",v:5,min:0,max:100,step:.1,u:"s"}];
  if(n.includes("wien"))return [{k:"T",l:"Absolute temperature",v:5800,min:100,max:20000,step:10,u:"K"}];
  if(n.includes("radiation")||n.includes("stefan"))return [{k:"T",l:"Surface temperature",v:500,min:100,max:2000,step:10,u:"K"},{k:"Ts",l:"Surrounding temperature",v:300,min:50,max:1500,step:10,u:"K"},{k:"A",l:"Surface area",v:1,min:.01,max:10,step:.01,u:"m²"},{k:"eps",l:"Emissivity",v:.9,min:0,max:1,step:.01,u:""}];
  if(n.includes("conduction")||n.includes("thermal resistance"))return [{k:"k",l:"Conductivity",v:1,min:.01,max:400,step:.1,u:"W/mK"},{k:"A",l:"Area",v:1,min:.01,max:10,step:.01,u:"m²"},{k:"dT",l:"Temperature difference",v:50,min:0,max:300,step:1,u:"K"},{k:"L",l:"Thickness / length",v:.1,min:.001,max:2,step:.001,u:"m"}];
- if(n.includes("heat")||n.includes("calorimetry")||n.includes("latent")||n.includes("thermal energy"))return [{k:"m",l:"Mass",v:1,min:.01,max:20,step:.01,u:"kg"},{k:"c",l:"Specific heat",v:4200,min:100,max:10000,step:10,u:"J/kgK"},{k:"dT",l:"Temperature change",v:20,min:-100,max:300,step:1,u:"K"},{k:"Lh",l:"Latent heat",v:334000,min:1000,max:1000000,step:1000,u:"J/kg"}];
+ if(n.includes("heat capacity"))return [{k:"m",l:"Mass",v:1,min:.01,max:20,step:.01,u:"kg"},{k:"c",l:"Specific heat",v:4200,min:100,max:10000,step:10,u:"J/kgK"}];\n if(n.includes("heat")||n.includes("calorimetry")||n.includes("latent")||n.includes("thermal energy"))return [{k:"m",l:"Mass",v:1,min:.01,max:20,step:.01,u:"kg"},{k:"c",l:"Specific heat",v:4200,min:100,max:10000,step:10,u:"J/kgK"},{k:"dT",l:"Temperature change",v:20,min:-100,max:300,step:1,u:"K"},{k:"Lh",l:"Latent heat",v:334000,min:1000,max:1000000,step:1000,u:"J/kg"}];
  return [{k:"alpha",l:"Expansion coefficient",v:1.2e-5,min:1e-7,max:.001,step:1e-7,u:"K⁻¹"},{k:"L",l:"Initial length",v:2,min:.1,max:10,step:.1,u:"m"},{k:"dT",l:"Temperature change",v:50,min:-100,max:500,step:1,u:"K"},{k:"m",l:"Mass / initial amount",v:2,min:.1,max:20,step:.1,u:"kg"}];
 }
 function calc(f,v){
@@ -76,7 +76,7 @@ function calc(f,v){
  }
  if(slug==="gravitation"){
   const M=v.M*1e24,m=v.m,r=v.r*1e6,R=v.R*1e6;
-  if(n.includes("field")||n.includes("g at")||n.includes("acceleration"))return {x:n.includes("depth")?9.81*(1-(v.h||1)/v.R):G*M/(r*r),u:"m/s²"};
+  if(n.includes("field")||n.includes("g at")||n.includes("acceleration"))return {x:n.includes("depth")?9.81*(1-(v.d||0)/v.R):G*M/(n.includes("height")?Math.pow(v.R*1e6+v.h*1e6,2):r*r),u:"m/s²"};
   if(n.includes("potential energy change"))return {x:G*M*m*(1/(R+v.h*1e6)-1/r),u:"J"};
   if(n.includes("potential energy")||n.includes("binding energy")||n.includes("total energy")||n.includes("orbital kinetic"))return {x:(n.includes("kinetic")?1:-1)*G*M*m/(2*r),u:"J"};
   if(n.includes("potential"))return {x:-G*M/r,u:"J/kg"};
@@ -99,13 +99,13 @@ function calc(f,v){
   if(n.includes("buoyant"))return {x:v.rho*g*v.A*v.h,u:"N"};
   if(n.includes("apparent"))return {x:v.m*g-v.rho*g*v.A*v.h,u:"N"};
   if(n.includes("floating"))return {x:v.rho/1000,u:"fraction"};
-  if(n.includes("continuity"))return {x:v.A*v.v,u:"m³/s"};
+  if(n.includes("mass continuity"))return {x:v.rho*v.A*v.v,u:"kg/s"};\n  if(n.includes("continuity")||n.includes("volume flow"))return {x:v.A*v.v,u:"m³/s"};
   if(n.includes("bernoulli"))return {x:101325+.5*v.rho*v.v*v.v+v.rho*g*v.h,u:"Pa (reference pressure included)"};
   if(n.includes("torricelli"))return {x:Math.sqrt(2*g*v.h),u:"m/s"};
   if(n.includes("viscous"))return {x:v.eta*v.A*v.v/Math.max(.001,v.h),u:"N"};
   if(n.includes("stokes"))return {x:6*Math.PI*v.eta*v.r*v.v,u:"N"};
   if(n.includes("terminal"))return {x:2*v.r*v.r*(2500-v.rho)*g/(9*v.eta),u:"m/s (sphere density fixed at 2500 kg/m³)"};
-  if(n.includes("surface tension"))return {x:v.T*v.v,u:"N"};
+  if(n.includes("surface tension"))return {x:v.F/v.L,u:"N/m"};
   if(n.includes("bubble"))return {x:4*v.T/v.r,u:"Pa"};
   if(n.includes("drop"))return {x:2*v.T/v.r,u:"Pa"};
   if(n.includes("capillary"))return {x:2*v.T*Math.cos(v.theta*Math.PI/180)/(v.rho*g*v.r),u:"m"};
