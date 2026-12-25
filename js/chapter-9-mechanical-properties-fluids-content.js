@@ -57,7 +57,7 @@
     {q:"A hydraulic press has piston areas 2 cm² and 50 cm². An input force of 40 N is applied to the smaller piston. Ideal output force is:",o:["80 N","400 N","1000 N","2000 N"],a:2,e:"F₂ = F₁(A₂/A₁) = 40 × 50/2 = 1000 N."},
     {q:"A body displaces 2 × 10⁻³ m³ of water. Take ρ = 1000 kg m⁻³ and g = 10 m s⁻². Buoyant force is:",o:["2 N","10 N","20 N","200 N"],a:2,e:"FB = ρgV = 1000 × 10 × 0.002 = 20 N."},
     {q:"Water flows through a pipe whose area becomes one-fourth. If the initial speed is 2 m/s, the new speed is:",o:["0.5 m/s","2 m/s","4 m/s","8 m/s"],a:3,e:"A₁v₁ = A₂v₂ and A₂ = A₁/4, so v₂ = 4v₁ = 8 m/s."},
-    {q:"In ideal horizontal flow, speed increases from 2 m/s to 4 m/s. For water of density 1000 kg/m³, P₂−P₁ equals:",o:["−2 kPa","−4 kPa","+4 kPa","+6 kPa"],a:1,e:"P₂−P₁ = ½ρ(v₁²−v₂²) = 500(4−16) = −6000 Pa = −6 kPa. Correction: the numerical result is −6 kPa; select the matching option."},
+    {q:"In ideal horizontal flow, speed increases from 2 m/s to 4 m/s. For water of density 1000 kg/m³, P₂−P₁ equals:",o:["−2 kPa","−6 kPa","+4 kPa","+6 kPa"],a:1,e:"P₂−P₁ = ½ρ(v₁²−v₂²) = 500(4−16) = −6000 Pa = −6 kPa."},
     {q:"The ideal speed of efflux from a hole 1.25 m below a large tank's surface (g = 10 m/s²) is:",o:["2.5 m/s","5 m/s","10 m/s","25 m/s"],a:1,e:"v = √(2gh) = √(2 × 10 × 1.25) = √25 = 5 m/s."},
     {q:"If the radius of a small sphere falling in a viscous fluid is doubled, terminal speed becomes (all else unchanged):",o:["2 times","4 times","8 times","Half"],a:1,e:"Stokes terminal speed is proportional to r², so doubling r makes speed four times."},
     {q:"The excess pressure inside a soap bubble of radius r and surface tension T is:",o:["T/r","2T/r","3T/r","4T/r"],a:3,e:"A soap bubble has two surfaces, giving ΔP = 4T/r."},
