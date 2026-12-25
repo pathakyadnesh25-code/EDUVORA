@@ -120,7 +120,30 @@ for(let i=0;i<count;i++){const e=addSphere(.055,0x71e6ff,-1.8+(i%8)*.5,((i%3)-1)
 addBox(.65,.8,.65,0x4b73ac,-2.5,-.8,0);addBox(.65,.8,.65,0x4b73ac,2.5,-.8,0);for(let j=0;j<7;j++)addLine([[-1.8,-.5+j*.16,0],[1.8,-.5+j*.16,0]],0x7ce8ff);
 }
 }
-if(chapter.n===18){const derivedRadius=selected===2?(v.m*1e-27*v.v*1e6)/(Math.max(1e-30,Math.abs(v.q*1e-6)*v.B)):v.r,radius=norm(derivedRadius,.0001,3),gyro=Math.max(.2,Math.min(4,Math.abs(v.q*1e-6)*v.B/Math.max(1e-30,v.m*1e-27)*1e-3)),coil=addRing(radius,0x79dfff);for(let i=0;i<Math.max(6,Math.min(18,Math.round(6+v.B*4)));i++){const a=i*Math.PI*2/Math.max(6,Math.min(18,Math.round(6+v.B*4)));addLine([[Math.cos(a)*radius,Math.sin(a)*radius,-.2],[Math.cos(a)*radius,Math.sin(a)*radius,.2]],0xffc56c);}const particle=addSphere(.14,0xff6e78,radius,0,0);const path=[];for(let i=0;i<=100;i++){const a=i*Math.PI*4/100;path.push([radius*Math.cos(a),radius*Math.sin(a),0]);}addLine(path,0x8c8aff);animators.push(t=>{const a=t*gyro;particle.position.set(radius*Math.cos(a),radius*Math.sin(a),0);coil.rotation.z=t*.12;});}
+if(chapter.n===18){
+if(selected===8){
+for(let i=0;i<16;i++){const x=-1.8+i*.24,ring=addRing(.62,0x79dfff,x,0,0);ring.rotation.y=Math.PI/2;}
+for(let j=0;j<5;j++)addLine([[-1.8,-.55+j*.27,0],[1.8,-.55+j*.27,0]],0x7ce8ff);
+animators.push(t=>{root.rotation.y+=Math.sin(t)*.0005;});
+}else if(selected===14){
+const separation=norm(v.d,.01,2);const w1=addBox(.12,3,.12,0xe4b66b,-separation/2,0,0),w2=addBox(.12,3,.12,0x9a83ff,separation/2,0,0);
+for(let j=0;j<7;j++){const y=-1.2+j*.4;addLine([[-separation/2,y,0],[separation/2,y,0]],0x72dcff);}
+const sameDirection=Math.sign(v.I1)===Math.sign(v.I2);animators.push(t=>{w1.position.x=-separation/2+(sameDirection?.04:-.04)*Math.sin(t);w2.position.x=separation/2-(sameDirection?.04:-.04)*Math.sin(t);});
+}else if(selected===15||selected===16||selected===17){
+const coil=addRing(.85,0x79dfff);for(let j=0;j<8;j++){const a=j*Math.PI/4;addLine([[Math.cos(a)*.85,Math.sin(a)*.85,0],[Math.cos(a)*1.1,Math.sin(a)*1.1,0]],0x72dcff);}
+const needle=addBox(.08,.08,1.5,0xffd36b,0,0,0);const reading=compute(chapter.formulas[selected],v)[0],deflection=Math.max(-1.1,Math.min(1.1,reading*.001));needle.rotation.z=deflection;
+animators.push(t=>{needle.rotation.z=deflection+Math.sin(t)*.015;});
+}else if(selected===1){
+addBox(3,.16,.16,0xe4b66b,0,0,0);for(let j=0;j<7;j++)addLine([[-1.5,-1+j*.3,0],[1.5,-1+j*.3,0]],0x72dcff);const force=addLine([[0,0,0],[0,Math.sign(Math.sin(v.theta*Math.PI/180))*1.2,0]],0xffd36b);force.scale.setScalar(Math.max(.2,Math.abs(v.B*v.I*v.L)));
+}else if(selected===13){
+for(let j=-3;j<=3;j++){addLine([[-1.8,j*.3,0],[1.8,j*.3,0]],0xffd36b);addLine([[j*.3,-1.2,0],[j*.3,1.2,0]],0x72dcff);}
+const particle=addSphere(.14,0xff6e78,-1.5,0,0);animators.push(t=>{particle.position.x=-1.5+((t*.35)%3);});
+}else{
+const derivedRadius=selected===2?(v.m*1e-27*v.v*1e6)/(Math.max(1e-30,Math.abs(v.q*1e-6)*v.B)):v.r,radius=norm(derivedRadius,.0001,3),gyro=Math.max(.2,Math.min(4,Math.abs(v.q*1e-6)*v.B/Math.max(1e-30,v.m*1e-27)*1e-3)),coil=addRing(radius,0x79dfff);
+for(let i=0;i<Math.max(6,Math.min(18,Math.round(6+v.B*4)));i++){const a=i*Math.PI*2/Math.max(6,Math.min(18,Math.round(6+v.B*4)));addLine([[Math.cos(a)*radius,Math.sin(a)*radius,-.2],[Math.cos(a)*radius,Math.sin(a)*radius,.2]],0xffc56c);}
+const particle=addSphere(.14,0xff6e78,radius,0,0),path=[];for(let i=0;i<=100;i++){const a=i*Math.PI*4/100;path.push([radius*Math.cos(a),radius*Math.sin(a),0]);}addLine(path,0x8c8aff);animators.push(t=>{const a=t*gyro;particle.position.set(radius*Math.cos(a),radius*Math.sin(a),0);coil.rotation.z=t*.12;});
+}
+}
 if(chapter.n===19){const magnitude=selected===6?norm(v.M,1,1000):norm(v.mu,.1,10),dip=addBox(.38,1.7,.45,v.mu>=0?0xff6565:0x5e91ff,0,0,0);dip.scale.set(magnitude, magnitude, 1);dip.rotation.z=v.theta*Math.PI/180;const pole1=addSphere(.18*magnitude,0xff6262,0,.9*magnitude,0),pole2=addSphere(.18*magnitude,0x5e91ff,0,-.9*magnitude,0);for(let i=0;i<Math.max(5,Math.min(16,Math.round(5+magnitude*3)));i++){const x=-1.5+i*.37;addLine([[x*magnitude,.9*magnitude,0],[x*.7*magnitude,0,Math.sin(i)*.18*magnitude],[x*magnitude,-.9*magnitude,0]],0x72dcff);}animators.push(t=>{dip.rotation.y=t*.2;pole1.scale.setScalar(1+Math.abs(v.mu)*.005);});}
 if(chapter.n===20){const coil=addRing(norm(v.A,.01,2),0x74dcff);coil.rotation.x=v.theta*Math.PI/180;for(let i=0;i<7;i++){const tor=new THREE.Mesh(new THREE.TorusGeometry(.75+i*.08,.025,8,64),material(0x8b81ff));tor.rotation.x=Math.PI/2;tor.position.z=(i-3)*.1;root.add(tor);}const magnet=addBox(.45,.45,1.5,0xff7777,-1,0,0);const needle=addBox(.08,.08,1.2,0xffd36b,1,0,0);const induced=Math.max(.1,Math.min(2,Math.abs(v.dPhi/Math.max(.001,v.dt))));magnet.scale.setScalar(Math.max(.7,Math.min(1.8,v.B*1.5)));animators.push(t=>{magnet.position.x=-1+Math.sin(t*Math.max(.2,v.omega,v.v))*.65;needle.rotation.y=Math.sin(t)*Math.min(1.2,induced*.25);coil.rotation.z=t*.18;});}
 }
