@@ -114,7 +114,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});};
     window.addEventListener("pagehide",cleanup,{once:true});
   }
-  function schedule(){init();if(!host.dataset.initialized)requestAnimationFrame(schedule);}
+  function schedule(){init();}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});else schedule();
   if(titleNode)new MutationObserver(()=>{if(!host.dataset.initialized)init();}).observe(titleNode,{childList:true,subtree:true,characterData:true});
 })();
