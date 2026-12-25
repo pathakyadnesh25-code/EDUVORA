@@ -79,7 +79,7 @@ function cfg(f){
  if(n.includes("temperature conversion")||n.includes("fahrenheit"))return [{k:"temp",l:"Temperature",v:25,min:-100,max:500,step:1,u:"°C"}];
  if(n.includes("apparent expansion"))return [{k:"gammaLiquid",l:"Liquid volume coefficient",v:2.1e-4,min:1e-7,max:.001,step:1e-7,u:"K⁻¹"},{k:"gammaVessel",l:"Vessel volume coefficient",v:3e-5,min:1e-7,max:.001,step:1e-7,u:"K⁻¹"}];
  if(n.includes("thermal energy in stages"))return [{k:"Q1",l:"Heat in stage 1",v:10000,min:0,max:100000,step:100,u:"J"},{k:"Q2",l:"Heat in stage 2",v:5000,min:0,max:100000,step:100,u:"J"}];
- if(n.includes("cooling"))return [{k:"T",l:"Body temperature",v:350,min:0,max:1000,step:1,u:"K"},{k:"T0",l:"Initial excess temperature",v:80,min:0,max:500,step:1,u:"K"},{k:"Ts",l:"Surrounding temperature",v:300,min:0,max:500,step:1,u:"K"},{k:"k",l:"Cooling constant",v:.05,min:.001,max:1,step:.001,u:"s⁻¹"},{k:"t",l:"Elapsed time",v:5,min:0,max:100,step:.1,u:"s"}];
+ if(n.includes("cooling"))return [{k:"T",l:"Body temperature",v:350,min:0,max:1000,step:1,u:"K"},{k:"T0",l:"Initial body temperature",v:380,min:0,max:1000,step:1,u:"K"},{k:"Ts",l:"Surrounding temperature",v:300,min:0,max:1000,step:1,u:"K"},{k:"k",l:"Cooling constant",v:.05,min:.001,max:1,step:.001,u:"s⁻¹"},{k:"t",l:"Elapsed time",v:5,min:0,max:100,step:.1,u:"s"}];
  if(n.includes("wien"))return [{k:"T",l:"Absolute temperature",v:5800,min:100,max:20000,step:10,u:"K"}];
  if(n.includes("radiation")||n.includes("stefan"))return [{k:"T",l:"Surface temperature",v:500,min:100,max:2000,step:10,u:"K"},{k:"Ts",l:"Surrounding temperature",v:300,min:50,max:1500,step:10,u:"K"},{k:"A",l:"Surface area",v:1,min:.01,max:10,step:.01,u:"m²"},{k:"eps",l:"Emissivity",v:.9,min:0,max:1,step:.01,u:""}];
  if(n.includes("conduction")||n.includes("thermal resistance"))return [{k:"k",l:"Conductivity",v:1,min:.01,max:400,step:.1,u:"W/mK"},{k:"A",l:"Area",v:1,min:.01,max:10,step:.01,u:"m²"},{k:"dT",l:"Temperature difference",v:50,min:0,max:300,step:1,u:"K"},{k:"L",l:"Thickness / length",v:.1,min:.001,max:2,step:.001,u:"m"}];
@@ -137,7 +137,7 @@ function calc(f,v){
   if(n.includes("bulk modulus"))return {x:v.dP/(v.dV/v.V),u:"Pa"};
   if(n.includes("compressibility"))return {x:1/v.B,u:"Pa⁻¹"};
   if(n.includes("poisson"))return {x:-v.lat/v.long,u:""};
-  if(n.includes("modulus relation"))return {x:n.includes("2g")?2*v.G*(1+v.nu):3*v.B*(1-2*v.nu),u:"Pa"};
+  if(n.includes("modulus relation"))return {x:f.index===16?2*v.G*(1+v.nu):3*v.B*(1-2*v.nu),u:"Pa"};
   if(n.includes("shear modulus"))return {x:(v.F/v.A)/v.strain,u:"Pa"};
   if(n.includes("young"))return {x:(v.F/v.A)/(v.dL/v.L||1e-30),u:"Pa"};
   if(n.includes("extension due"))return {x:v.rho*g*v.L*v.L/(2*v.Y),u:"m"};
@@ -223,7 +223,7 @@ function draw(f,v){
   else {box(5,.35,1.2,0x3776a8,0,-.3,0);box(1,.7,1.25,0x3776a8,-2.5,.1,0);box(.6,.7,1.25,0x3776a8,2.2,.1,0);for(let i=0;i<8;i++){const x=-2.2+i*.62;const b=ball(.07,0x76e9e0,x,-.05,.7);movers.push(t=>b.position.x=-2.2+((t*.65+i/8)%1)*4.4);}}
  }else{
   if(n.includes("radiation")||n.includes("wien")){const sun=ball(.8,0xff8a42,0,0,0);ring(1.4,0xffbd69);for(let i=0;i<8;i++){const a=i*Math.PI/4,reach=1.2+Math.min(1.5,(v.T||500)/1200);line([[.9*Math.cos(a),.9*Math.sin(a),0],[reach*Math.cos(a),reach*Math.sin(a),0]],0xffbd69);}movers.push(t=>sun.scale.setScalar(.65+Math.min(.6,(v.T||500)/1800)+.04*Math.sin(t*2)));}
-  else if(n.includes("heat")||n.includes("latent")||n.includes("cooling")){const therm=box(.35,2,.35,0x9aacc8,-1,0,0);const mercury=box(.14,Math.max(.2,Math.min(1.6,(v.dT||20)/80)),.16,0xff716f,-1,-.65,0);movers.push(t=>mercury.scale.y=1+.1*Math.sin(t*2));}
+  else if(n.includes("heat")||n.includes("latent")||n.includes("cooling")){const therm=box(.35,2,.35,0x9aacc8,-1,0,0);const thermalDelta=v.dT??((v.T??v.T0??350)-(v.Ts??300));const mercury=box(.14,Math.max(.2,Math.min(1.6,Math.abs(thermalDelta)/80)),.16,0xff716f,-1,-.65,0);movers.push(t=>mercury.scale.y=1+.1*Math.sin(t*2));}
   else {const rod=box(4,.35,.55,0x7b9ac2,0,0,0);const expansion=box(Math.max(.2,Math.min(1.8,Math.abs(v.dT||30)/100)),.5,.7,0xffad67,2,0,0);movers.push(t=>expansion.position.x=2+Math.sin(t*1.5)*.08);}
  }
  ring(2.8,0x5366b2,0,-1.48,-.2);
