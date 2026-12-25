@@ -200,7 +200,9 @@ function meaning(f,v){
  return "The rod, heat-flow path, thermometer or radiation source changes with temperature, material properties, area and dimensions. Greater temperature change increases expansion and heat transfer; radiation grows strongly with absolute temperature.";
 }
 function clear(){while(root.children.length){const o=root.children.pop();o.traverse?.(x=>{x.geometry?.dispose();if(x.material)(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>m.dispose());});}movers.length=0;}
+let sceneRevision = 0;
 function draw(f,v){
+ sceneRevision++;
  clear();const c=chapters.findIndex(x=>x[0]===slug),n=f.name.toLowerCase();
  box(7,.08,4,0x26365b,0,-1.55,0);
  if(c===0){
@@ -240,6 +242,7 @@ $("[data-p2-play]").addEventListener("click",e=>{running=!running;e.currentTarge
 $("[data-p2-reset]").addEventListener("click",()=>{Object.keys(state).forEach(k=>delete state[k]);rx=ry=0;camera.position.set(0,2.2,9);select(chosen);});
 renderer.domElement.style.touchAction="none";renderer.domElement.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;ly=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;ry+=(e.clientX-lx)*.006;rx+=(e.clientY-ly)*.006;lx=e.clientX;ly=e.clientY;});["pointerup","pointercancel","lostpointercapture"].forEach(n=>renderer.domElement.addEventListener(n,()=>drag=false));renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();camera.position.z=Math.max(4.5,Math.min(15,camera.position.z+e.deltaY*.008));},{passive:false});
 const resize=()=>{const w=host.clientWidth||640,h=host.clientHeight||380;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};new ResizeObserver(resize).observe(host);
+if(purl.get("physicsTest")==="1")window.__EDUVORA_PHASE2_TEST__={get sceneRevision(){return sceneRevision;}};
 function frame(){requestAnimationFrame(frame);if(document.hidden)return;if(running)clock+=.016;root.rotation.x+=(rx-root.rotation.x)*.06;root.rotation.y+=(ry-root.rotation.y)*.06;movers.forEach(fn=>fn(clock));renderer.render(scene,camera);}select(0);resize();frame();
 window.addEventListener("pagehide",()=>renderer.dispose(),{once:true});
 })();
