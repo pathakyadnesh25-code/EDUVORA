@@ -4,12 +4,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 const host=document.querySelector("[data-ev3d-studio]");
 if(!host||host.dataset.initialized==="chapter10")return;
 const p=new URLSearchParams(location.search);
-const title=document.querySelector("[data-learning-chapter-title]")?.textContent||"";
 const subject=(p.get("subjectName")||document.querySelector("[data-learning-subject]")?.textContent||"").toLowerCase();
-const ctx=[p.get("chapterName"),p.get("catalogChapter"),title].join(" ").toLowerCase();
-const match=ctx.includes("thermal properties of matter")||ctx.includes("thermal properties")||ctx.includes("heat and temperature")||(p.get("chapterNumber")==="10"&&subject.includes("physics"));
+const context=()=>[p.get("chapterName"),p.get("catalogChapter"),document.querySelector("[data-learning-chapter-title]")?.textContent||""].join(" ").toLowerCase();
+const match=()=>{const ctx=context();return ctx.includes("thermal properties of matter")||ctx.includes("thermal properties")||ctx.includes("heat and temperature")||(p.get("chapterNumber")==="10"&&subject.includes("physics"));};
 function init(){
-if(!match||host.dataset.initialized==="chapter10")return;
+if(!match()||host.dataset.initialized==="chapter10")return;
 const view=host.querySelector("[data-ev3d-canvas]"),side=host.querySelector(".ev3d-side");
 if(!view||!side||view.querySelector("canvas"))return;
 host.dataset.initialized="chapter10";host.classList.add("ev3d-thermal-theme");
@@ -87,4 +86,10 @@ if($("[data-ev3d-lang]"))$("[data-ev3d-lang]").hidden=true;
 update();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+if(!match()){
+const target=document.querySelector(".chapter-hero")||document.body;
+const observer=new MutationObserver(()=>{if(match()){observer.disconnect();init();}});
+observer.observe(target,{childList:true,subtree:true,characterData:true});
+window.addEventListener("pagehide",()=>observer.disconnect(),{once:true});
+}
 })();
