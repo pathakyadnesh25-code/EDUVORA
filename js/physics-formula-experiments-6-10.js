@@ -46,7 +46,8 @@ function cfg(f){
   if(n.includes("moment of inertia"))return [{k:"m",l:"Mass",v:4,min:.1,max:30,step:.1,u:"kg"},{k:"r",l:"Distance from axis",v:1.5,min:0,max:5,step:.1,u:"m"}];
   if(n.includes("radius of gyration"))return [{k:"I",l:"Moment of inertia",v:8,min:.01,max:200,step:.1,u:"kg·m²"},{k:"M",l:"Mass",v:4,min:.1,max:30,step:.1,u:"kg"}];
   if(n.includes("rotational dynamics"))return [{k:"I",l:"Moment of inertia",v:4,min:.01,max:100,step:.1,u:"kg·m²"},{k:"alpha",l:"Angular acceleration",v:2,min:-10,max:10,step:.1,u:"rad/s²"}];
-  if(n.includes("rotational kinetic")||n==="angular momentum")return [{k:"I",l:"Moment of inertia",v:4,min:.01,max:100,step:.1,u:"kg·m²"},{k:"omega",l:"Angular speed",v:3,min:-20,max:20,step:.1,u:"rad/s"}];
+  if(n.includes("angular momentum")&&f.index===4)return [{k:"m",l:"Particle mass",v:2,min:.1,max:30,step:.1,u:"kg"},{k:"r",l:"Distance from origin",v:1.5,min:0,max:5,step:.1,u:"m"},{k:"v",l:"Tangential speed",v:4,min:-20,max:20,step:.1,u:"m/s"}];
+  if(n.includes("rotational kinetic")||n.includes("angular momentum"))return [{k:"I",l:"Moment of inertia",v:4,min:.01,max:100,step:.1,u:"kg·m²"},{k:"omega",l:"Angular speed",v:3,min:-20,max:20,step:.1,u:"rad/s"}];
   if(n.includes("rotational work"))return [{k:"tau",l:"Torque",v:10,min:-100,max:100,step:.5,u:"N·m"},{k:"theta",l:"Angular displacement",v:2,min:-20,max:20,step:.1,u:"rad"}];
   if(n.includes("rotational power"))return [{k:"tau",l:"Torque",v:10,min:-100,max:100,step:.5,u:"N·m"},{k:"omega",l:"Angular speed",v:3,min:-20,max:20,step:.1,u:"rad/s"}];
   if(n.includes("angular acceleration"))return [{k:"omega",l:"Final angular speed",v:5,min:-20,max:20,step:.1,u:"rad/s"},{k:"omega0",l:"Initial angular speed",v:2,min:-20,max:20,step:.1,u:"rad/s"},{k:"t",l:"Time",v:3,min:.01,max:10,step:.1,u:"s"}];
