@@ -30,7 +30,7 @@
     ["RMS speed","crms = √(3kBT/m) = √(3RT/M)","m is molecular mass; M is molar mass."],
     ["Mean speed","cavg = √(8RT/πM)","Maxwell distribution."],
     ["Most probable speed","cmp = √(2RT/M)","Maxwell distribution."],
-    ["Speed ordering","cmp < cavg < crms","For a Maxwellian gas."],
+    ["Speed ordering","cmp &lt; cavg &lt; crms","For a Maxwellian gas."],
     ["Average translational KE","⟨K⟩ = (3/2)kBT","Per molecule."],
     ["Total translational KE","Ktotal = (3/2)NkBT = (3/2)nRT","Ideal gas."],
     ["Equipartition energy","U = (f/2)NkBT = (f/2)nRT","f active quadratic degrees of freedom."],
