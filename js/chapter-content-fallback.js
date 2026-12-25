@@ -202,9 +202,9 @@
   }
   function render() {
     const {p,slug,name,subject}=route();
-    if(!name || !/physics/i.test(subject || "Physics")) return;
+    if(!name) return;
     const key=Object.keys(packs).find(k=>slug===k || slug.includes(k) || name.toLowerCase().includes(k.replace(/-/g," ")));
-    const pack=key ? packs[key] : null;
+    const pack=/physics/i.test(subject) && key ? packs[key] : null;
     const state=window.EDUVORA_LEARNING?.getState?.();
     if(state?.chapter && pack && !String(state.chapter.name || state.chapter.chapter_name || "").toLowerCase().includes(key.replace(/-/g," "))) return;
     if(pack) {
