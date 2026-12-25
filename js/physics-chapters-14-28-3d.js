@@ -102,7 +102,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       waveLine=line(wavePoints(v.A,v["λ"],phase*.35),0x66e6ff,1);line([new THREE.Vector3(-3.5,0,0),new THREE.Vector3(3.5,0,0)],0x8793c8,.45);
       for(let i=0;i<7;i++){const x=-3+i;ball(.08,0xffc66d,x,v.A*Math.sin((x+phase*.35)*Math.PI*2/v["λ"])+.04,.08);}
     }else if(chapter.kind==="charges"){
-      ball(.38,v.q>=0?0xff6d8c:0x68dfff,0,0);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const pts=[];for(let j=0;j<=30;j++){const r=.55+j/30*(1.1+v.r*.35);pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}line(pts,v.q>=0?0xffa0b5:0x67dfff,.65);ball(.055,0xffd27a,Math.cos(a)*(1+v.r*.35),Math.sin(a)*(1+v.r*.35));}
+      ball(.38,v.q===0?0xaaaaaa:(v.q>0?0xff6d8c:0x68dfff),0,0);for(let i=0;i<(v.q===0?0:12);i++){const a=i/12*Math.PI*2;const pts=[];for(let j=0;j<=30;j++){const r=.55+j/30*(1.1+v.r*.35);pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}line(pts,v.q>=0?0xffa0b5:0x67dfff,.65);ball(.055,0xffd27a,Math.cos(a)*(1+v.r*.35),Math.sin(a)*(1+v.r*.35));}
     }else if(chapter.kind==="capacitor"){
       const gap=.55+v.d*.42,plateHeight=2.2+v.A*.18;box(.12,plateHeight,.18,0x72dfff,-gap,0,0);box(.12,plateHeight,.18,0xff8ba8,gap,0,0);
       for(let i=0;i<Math.max(4,Math.round(v.A*2));i++)for(let j=0;j<4;j++)ball(.04+v.V*.0008,0xffd36c,-gap*.75+i*(gap*1.5/Math.max(3,Math.round(v.A*2)-1)),-1.15+j*.75,.15);
