@@ -76,6 +76,7 @@ function cfg(f){
  if(n.includes("volume expansion"))return [{k:"gamma",l:"Volume expansion coefficient",v:3.6e-5,min:1e-7,max:.001,step:1e-7,u:"K⁻¹"},{k:"V0",l:"Initial volume",v:.01,min:.0001,max:1,step:.0001,u:"m³"},{k:"dT",l:"Temperature change",v:50,min:-100,max:500,step:1,u:"K"}];
  if(n.includes("constrained thermal stress"))return [{k:"Y",l:"Young modulus",v:2e11,min:1e8,max:4e11,step:1e8,u:"Pa"},{k:"alpha",l:"Linear expansion coefficient",v:1.2e-5,min:1e-7,max:.001,step:1e-7,u:"K⁻¹"},{k:"dT",l:"Temperature change",v:50,min:-100,max:500,step:1,u:"K"}];
  if(n.includes("heat capacity"))return [{k:"m",l:"Mass",v:1,min:.01,max:20,step:.01,u:"kg"},{k:"c",l:"Specific heat",v:4200,min:100,max:10000,step:10,u:"J/kgK"}];
+ if(n.includes("calorimetry"))return [{k:"m",l:"Mass",v:1,min:.01,max:20,step:.01,u:"kg"},{k:"c",l:"Specific heat",v:4200,min:100,max:10000,step:10,u:"J/kgK"},{k:"dT",l:"Temperature change",v:20,min:-100,max:300,step:1,u:"K"}];
  if(n.includes("heat")||n.includes("calorimetry")||n.includes("latent")||n.includes("thermal energy"))return [{k:"m",l:"Mass",v:1,min:.01,max:20,step:.01,u:"kg"},{k:"c",l:"Specific heat",v:4200,min:100,max:10000,step:10,u:"J/kgK"},{k:"dT",l:"Temperature change",v:20,min:-100,max:300,step:1,u:"K"},{k:"Lh",l:"Latent heat",v:334000,min:1000,max:1000000,step:1000,u:"J/kg"}];
  return [{k:"alpha",l:"Expansion coefficient",v:1.2e-5,min:1e-7,max:.001,step:1e-7,u:"K⁻¹"},{k:"L",l:"Initial length",v:2,min:.1,max:10,step:.1,u:"m"},{k:"dT",l:"Temperature change",v:50,min:-100,max:500,step:1,u:"K"},{k:"m",l:"Mass / initial amount",v:2,min:.1,max:20,step:.1,u:"kg"}];
 }
@@ -143,7 +144,7 @@ function calc(f,v){
   if(n.includes("work"))return {x:v.F*v.d1,u:"J"};
   if(n.includes("buoyant"))return {x:v.rho*g*v.V,u:"N"};
   if(n.includes("apparent"))return {x:v.m*g-v.rho*g*v.V,u:"N"};
-  if(n.includes("floating"))return {x:v.rho/1000,u:"fraction (body density fixed at 1000 kg/m³)"};
+  if(n.includes("floating"))return {x:v.rhoBody/v.rho,u:"fraction"};
   if(n.includes("mass continuity"))return {x:v.rho*v.A*v.v,u:"kg/s"};
   if(n.includes("continuity")||n.includes("volume flow"))return {x:v.A*v.v,u:"m³/s"};
   if(n.includes("bernoulli"))return {x:101325+.5*v.rho*v.v*v.v+v.rho*g*v.h,u:"Pa (reference pressure included)"};
