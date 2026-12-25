@@ -754,6 +754,17 @@
       const yearLabel = type === "pyq" && question.exam_year
         ? `<span class="question-year">${this.escapeHTML(String(question.exam_year))}</span>`
         : "";
+      const pyqDetails = type === "pyq" ? (() => {
+        const source = String(question.source_name || "");
+        const match = source.match(/(\\d{1,2})(?:st|nd|rd|th)?\\s+([A-Za-z]+).*?(\\d{4})/i);
+        const shift = source.match(/(Morning|Afternoon|Evening)\\s+(?:Shift|Slot)/i);
+        if (!match) return "";
+        const monthIndex = new Date(Date.parse(match[2] + " 1, 2000")).getUTCMonth();
+        const date = new Date(Date.UTC(Number(match[3]), monthIndex, Number(match[1])));
+        const weekday = date.toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" });
+        const label = match[1] + " " + match[2] + " · " + weekday + " · " + match[3] + " · " + (shift ? shift[1] + " Shift" : "Shift not specified");
+        return "<small class=\"question-pyq-details\">" + this.escapeHTML(label) + "</small>";
+      })() : "";
 
       const optionsHTML = options.length
         ? `
@@ -797,6 +808,7 @@
           <div class="question-card__meta">
             <span class="question-type">${examLabel}</span>
             ${yearLabel}
+            ${pyqDetails}
             <span>Question ${index + 1}</span>
           </div>
 
