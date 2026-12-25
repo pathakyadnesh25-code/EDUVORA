@@ -200,6 +200,31 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ["Conductivity","σ = neμe + peμh"],["Resistivity","ρ = 1/σ"],["Diode equation","I = I₀(e^(V/ηVT) − 1)"],["Thermal voltage","VT = kT/e"],["Mass action law","ni² = np"],["Forward bias","P-side to +, N-side to −"],["Reverse bias","P-side to −, N-side to +"],["Half-wave ripple frequency","fout = fin"],["Full-wave ripple frequency","fout = 2fin"],["Transistor current","IE = IB + IC"],["CB current gain","α = IC/IE"],["CE current gain","β = IC/IB"],["Gain relation","β = α/(1 − α)"],["OR gate","Y = A + B"],["AND gate","Y = A·B"],["NOT gate","Y = Ā"]
     ]
   };
+  function ensureFormulaTab(){
+    const target=document.querySelector("[data-learning-formulas]");
+    if(!target)return;
+    const bank=formulaBank[chapter.kind]||[];
+    const existing=target.textContent||"";
+    const missing=bank.filter(([,formula])=>!existing.includes(formula));
+    if(!missing.length)return;
+    if(!target.querySelector(".eduvora-local-formula-heading")){
+      const heading=document.createElement("div");heading.className="learning-content-source eduvora-local-formula-heading";
+      heading.textContent="EDUVORA complete chapter formula bank · "+bank.length+" core relations";target.appendChild(heading);
+    }
+    missing.forEach(([label,formula])=>{
+      const article=document.createElement("article");article.className="formula-card";
+      const h=document.createElement("h3");h.textContent=label;
+      const expression=document.createElement("div");expression.className="formula-card__expression";
+      const code=document.createElement("code");code.textContent=formula;expression.appendChild(code);
+      article.append(h,expression);target.appendChild(article);
+    });
+  }
+  ensureFormulaTab();
+  document.addEventListener("eduvora:chapter:loaded",ensureFormulaTab);
+  document.addEventListener("eduvora:chapter:contentpending",ensureFormulaTab);
+  window.addEventListener("load",ensureFormulaTab,{once:true});
+  const formulaTabObserver=new MutationObserver(ensureFormulaTab);
+  formulaTabObserver.observe(document.documentElement,{childList:true,subtree:true});
   function equations(){
     const v=values;let rows=[];
     switch(chapter.kind){
@@ -250,6 +275,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   $("[data-ev3d-lang]")?.remove();$("[data-ev3d-prev]")?.remove();$("[data-ev3d-next]")?.remove();
   $("[data-ev3d-play]")?.addEventListener("click",e=>{rotating=!rotating;e.currentTarget.textContent=rotating?"Pause animation":"Play animation";});
   $("[data-ev3d-reset]")?.addEventListener("click",()=>{target={x:0,y:0};root.rotation.set(0,0,0);phase=0;});
-  window.addEventListener("pagehide",()=>{observer.disconnect();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});},{once:true});
+  window.addEventListener("pagehide",()=>{observer.disconnect();formulaTabObserver.disconnect();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});},{once:true});
   console.info("[EDUVORA Physics 3D] Chapter "+chapter.n+" formula-reactive lab initialized.");
 })();
