@@ -41,7 +41,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   if(/electromagnetic waves|em spectrum/.test(chapterContext)) chapter=chapters.find(c=>c.n===22);
   else if(/wave optics|interference|diffraction|young.?s double/.test(chapterContext)) chapter=chapters.find(c=>c.n===24);
   else if(/electrostatic potential|capacitance|capacitor/.test(chapterContext)) chapter=chapters.find(c=>c.n===16);
-  else if(/ray optics|optical instruments|refraction|lenses|mirrors|\\boptics\\b/.test(chapterContext) && !/wave optics/.test(chapterContext)) chapter=chapters.find(c=>c.n===23);
+  else if(/ray optics|optical instruments|refraction|lenses|mirrors|\boptics\b/.test(chapterContext) && !/wave optics/.test(chapterContext)) chapter=chapters.find(c=>c.n===23);
   else chapter=chapters.find(c=>c.match.test(chapterContext));
   if(!chapter && number>=14 && number<=28 && /physics/.test(subject)) chapter=chapters.find(c=>c.n===number);
   if(!chapter) return;
@@ -187,7 +187,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if(rotating&&!matchMedia("(prefers-reduced-motion: reduce)").matches)phase+=.018*(chapter.kind==="waves"?values.f/1.5:chapter.kind==="induction"?values.rate/2:chapter.kind==="current"?Math.max(.2,values.V/values.R):1);
       if(waveLine){waveLine.geometry.setFromPoints(wavePoints(values.A,values["λ"],phase*.35));waveLine.geometry.computeBoundingSphere();}
       if(acWave){const pts=[];for(let i=0;i<=100;i++){const x=-3+i/100*6;pts.push(new THREE.Vector3(x,-1.5+Math.sin(i/100*Math.PI*4+phase*.05*(values.f/50))*(values.V/15),0));}acWave.geometry.setFromPoints(pts);acWave.geometry.computeBoundingSphere();}
-      if(emWaveE&&emWaveB){const e=[],b=[];for(let i=0;i<=120;i++){const x=-3+i/120*6,a=x*2.4+phase*.04;e.push(new THREE.Vector3(x,Math.sin(a)*.85,0));b.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}emWaveE.geometry.setFromPoints(e);emWaveB.geometry.setFromPoints(b);emWaveE.geometry.computeBoundingSphere();emWaveB.geometry.computeBoundingSphere();}
+      if(emWaveE&&emWaveB){const e=[],b=[];for(let i=0;i<=120;i++){const x=-3+i/120*6,a=x*(2.4*values.f/3)+phase*.04;e.push(new THREE.Vector3(x,Math.sin(a)*.85,0));b.push(new THREE.Vector3(x,0,Math.cos(a)*.85));}emWaveE.geometry.setFromPoints(e);emWaveB.geometry.setFromPoints(b);emWaveE.geometry.computeBoundingSphere();emWaveB.geometry.computeBoundingSphere();}
       root.rotation.x+=(target.x-root.rotation.x)*.06;root.rotation.y+=(target.y-root.rotation.y)*.06;renderer.render(scene,camera);
     }
     requestAnimationFrame(animate);
