@@ -39,6 +39,15 @@ try {
       if (values.some(v => !Number.isFinite(v.min) || !Number.isFinite(v.max) || !Number.isFinite(v.value) || v.max <= v.min)) {
         throw new Error(`Chapter ${chapter.number}, formula ${i + 1}: invalid slider bounds`);
       }
+      const firstInput = page.locator("[data-p4-inputs] input[type=range]").first();
+      const beforeValue = result;
+      const firstMin = Number(await firstInput.getAttribute("min"));
+      const firstMax = Number(await firstInput.getAttribute("max"));
+      const firstCurrent = Number(await firstInput.inputValue());
+      const changedTo = Math.abs(firstCurrent-firstMax) > Math.abs(firstCurrent-firstMin) ? firstMax : firstMin;
+      await firstInput.evaluate((el, value) => { el.value = String(value); el.dispatchEvent(new Event("input", { bubbles: true })); }, changedTo);
+      const afterValue = (await page.locator("[data-p4-result]").textContent())?.trim();
+      if (afterValue === beforeValue) throw new Error(`Chapter ${chapter.number}, formula ${i + 1}: changing its first independent input did not change the calculated result`);
     }
     await page.locator("[data-p4-play]").click();
     const before = await canvas.evaluate(c => c.toDataURL());
