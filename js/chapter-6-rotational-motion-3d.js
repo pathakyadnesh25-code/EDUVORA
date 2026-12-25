@@ -152,8 +152,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }
     function buildTorque(v){
       const pivot=sphere(.14,materials.white,[0,0,0]);
-      const arm=box(3.1,.12,.18,materials.cyan,[1.45,0,0]);
-      sphere(.16,materials.gold,[2.95,0,0]);
+      const leverLength=Math.max(.35,Math.min(2.8,v.r*1.4));
+      const arm=box(leverLength,.12,.18,materials.cyan,[leverLength/2,0,0]);
+      sphere(.16,materials.gold,[leverLength,0,0]);
       ring(.22,.025,materials.gold,[0,0,0]);
       arrow([2.7,.08,0],[0,1,0],Math.max(.1,v.force/22),0xffbd69);
       line([[0,0,0],[2.95,0,0]],0x8ca9c9,.55);
@@ -245,7 +246,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const theta=Math.min(60,Math.max(0,v.angle))*Math.PI/180;
       const a=(2/3)*9.8*Math.sin(theta);
       const ramp=box(5,.18,1.4,materials.blue,[0,.35,0]);ramp.rotation.z=-theta;
-      const ball=sphere(.38,materials.gold,[-1.5,1.1,0]);active.inclineBall=ball;
+      const ball=cylinder(.34,.34,.42,materials.gold,[-1.5,1.1,0]);ball.rotation.z=Math.PI/2;active.inclineBall=ball;
       arrow([-1.3,1.8,0],[Math.sin(theta),-Math.cos(theta),0],1,0xffbd69);
       setEquation("Rolling solid cylinder down an incline","a = (2/3)g sin θ",
         "a = (2/3) × 9.8 × sin "+v.angle+"°",
@@ -341,9 +342,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     });
     $("[data-ev3d-lang]")?.addEventListener("click",()=>{
       const btn=$("[data-ev3d-lang]");
-      const hi=btn.textContent.trim()==="हिन्दी";
-      btn.textContent=hi?"English":"हिन्दी";
-      if(hi)$("[data-ev3d-explanation]").textContent="द्रव्यमान केंद्र, पूरे निकाय की द्रव्यमान-भारित औसत स्थिति है। बाहरी बल निकाय के द्रव्यमान केंद्र की गति बदलता है।";
+      const showHindi=btn.textContent.trim()==="हिन्दी";
+      btn.textContent=showHindi?"English":"हिन्दी";
+      if(showHindi)$("[data-ev3d-explanation]").textContent="द्रव्यमान केंद्र, पूरे निकाय की द्रव्यमान-भारित औसत स्थिति है। बाहरी बल निकाय के द्रव्यमान केंद्र की गति बदलता है।";
       else chooseTopic(activeTopic);
     });
 
