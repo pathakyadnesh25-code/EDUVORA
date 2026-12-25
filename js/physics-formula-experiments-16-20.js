@@ -58,7 +58,8 @@ chapter:chapter.n,
 formulas:chapter.formulas.map((f,index)=>({index,name:f[0],equation:f[1]})),
 defaults:()=>({...defaults()}),
 calculate:(index,overrides={})=>{const previous=selected;selected=index;try{return compute(chapter.formulas[index],{...defaults(),...overrides});}finally{selected=previous;}},
-controlsFor:index=>formulaControlKeys[chapter.n][index].slice()
+controlsFor:index=>formulaControlKeys[chapter.n][index].slice(),
+get sceneRevision(){return sceneRevision;}
 };
 }
 function material(color,emissive=0){return new THREE.MeshStandardMaterial({color,metalness:.18,roughness:.34,emissive,emissiveIntensity:.18});}
@@ -67,7 +68,8 @@ function addBox(w,h,d,color,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(
 function addSphere(r,color,x,y,z){const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),material(color));o.position.set(x,y,z);root.add(o);return o;}
 function addLine(points,color=0x75dfff){const o=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color}));root.add(o);return o;}
 function addRing(r,color,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.TorusGeometry(Math.max(.12,r),.035,8,72),material(color));o.position.set(x,y,z);root.add(o);return o;}
-function drawModel(v){disposeScene();const specs=controlsByChapter[chapter.n];root.scale.setScalar(1);addBox(7,.08,4,0x26365b,0,-1.6,0);
+let sceneRevision = 0;
+function drawModel(v){sceneRevision++;disposeScene();const specs=controlsByChapter[chapter.n];root.scale.setScalar(1);addBox(7,.08,4,0x26365b,0,-1.6,0);
 const norm=(x,min,max)=>Math.max(.35,Math.min(2.6,(x-min)/(max-min)*2.25+.35));
 if(chapter.n===16){const gap=norm(v.d,.001,.1),area=norm(v.A,.01,2),field=Math.max(.1,Math.min(4,Math.abs(v.V)/Math.max(.001,v.d)/1000)),plate=addBox(2.8,.08,2.2,0x7a8fbd,0,.45,0),lower=addBox(2.8,.08,2.2,0x7a8fbd,0,-.45,0);plate.scale.set(area,1,area);lower.scale.set(area,1,area);plate.position.y=gap*.42;lower.position.y=-gap*.42;for(let j=0;j<7;j++)addLine([[-1.1*area,-gap*.42,((j/6)-.5)*1.6*area],[1.1*area,-gap*.42,((j/6)-.5)*1.6*area]],0x58dfff);for(let i=0;i<Math.max(3,Math.min(14,Math.round(5+field*2)));i++){const x=(-1.1+i*.31)*area;const line=addLine([[x,-gap*.42,0],[x,gap*.42,0]],0xffd36b);line.scale.setScalar(1);}const charge=addSphere(Math.max(.08,Math.min(.34,.12+Math.abs(v.q)*.012)),v.q>=0?0xff6262:0x5a9eff,-2,.2,0);addRing(norm(v.r,.05,3),0x7ce8ff,1.7,0,0);animators.push(t=>{charge.position.y=.2+Math.sin(t*2)*.08;plate.position.y=gap*.42+Math.sin(t)*.025;});}
 if(chapter.n===16){
