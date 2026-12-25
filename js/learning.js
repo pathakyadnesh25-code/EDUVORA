@@ -756,8 +756,8 @@
         : "";
       const pyqDetails = type === "pyq" ? (() => {
         const source = String(question.source_name || "");
-        const match = source.match(/(\\d{1,2})(?:st|nd|rd|th)?\\s+([A-Za-z]+).*?(\\d{4})/i);
-        const shift = source.match(/(Morning|Afternoon|Evening)\\s+(?:Shift|Slot)/i);
+        const match = source.match(/([0-9]{1,2})(?:st|nd|rd|th)?[ ]+([A-Za-z]+).*?([0-9]{4})/i);
+        const shift = source.match(/(Morning|Afternoon|Evening)[ ]+(?:Shift|Slot)/i);
         if (!match) return "";
         const monthIndex = new Date(Date.parse(match[2] + " 1, 2000")).getUTCMonth();
         const date = new Date(Date.UTC(Number(match[3]), monthIndex, Number(match[1])));
