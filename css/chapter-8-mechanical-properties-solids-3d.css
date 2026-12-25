@@ -1,0 +1,21 @@
+/* EDUVORA Chapter 08 — Mechanical Properties of Solids 3D lab */
+.ev3d-studio.ev3d-solids-theme{border-color:rgba(93,218,220,.34);background:linear-gradient(145deg,#101d31,#11172d 58%,#1b1731);box-shadow:0 22px 64px rgba(0,0,0,.32),0 0 38px rgba(71,219,205,.07)}
+.ev3d-studio.ev3d-solids-theme .ev3d-head{background:linear-gradient(90deg,rgba(40,205,190,.12),rgba(142,112,255,.12))}
+.ev3d-studio.ev3d-solids-theme .ev3d-kicker{color:#73e7d6}
+.ev3d-studio.ev3d-solids-theme .ev3d-viewport{min-height:480px;background:radial-gradient(ellipse at 50% 40%,#19465a,#11283f 48%,#081526)}
+.ev3d-studio.ev3d-solids-theme .ev3d-viewport canvas{display:block;width:100%;height:100%;min-height:480px;touch-action:none}
+.ev3d-studio.ev3d-solids-theme .ev3d-side{background:linear-gradient(160deg,rgba(9,43,54,.97),rgba(27,24,55,.97))}
+.ev3d-solids-controls{display:grid;gap:10px;margin:0 0 12px;padding:14px;border:1px solid rgba(99,226,210,.28);border-radius:14px;background:linear-gradient(145deg,rgba(5,43,54,.86),rgba(34,25,65,.78))}
+.ev3d-solids-intro{display:grid;gap:4px}.ev3d-solids-intro strong{font-size:.72rem;letter-spacing:.12em;color:#8df1df}.ev3d-solids-intro span{font-size:.67rem;line-height:1.5;color:#a8c8d4}
+.ev3d-solids-field{display:grid;gap:6px;color:#e4f3f5;font-size:.7rem}.ev3d-solids-field select{width:100%;min-height:38px;padding:8px 10px;color:#fff;background:#132a3c;border:1px solid rgba(255,255,255,.16);border-radius:9px;font:inherit}
+.ev3d-solids-sliders{display:grid;gap:9px;grid-template-columns:1fr 1fr}
+.ev3d-solids-sliders label{display:grid;grid-template-columns:1fr auto;gap:5px 8px;color:#e4f3f5;font-size:.67rem;align-items:center}
+.ev3d-solids-sliders output{color:#ffe0a8;font-weight:800;font-variant-numeric:tabular-nums}.ev3d-solids-sliders input{grid-column:1/-1;width:100%;accent-color:#68e2d2;cursor:ew-resize}
+.ev3d-solids-equation{display:grid;gap:6px;padding:12px;border-radius:11px;border:1px solid rgba(102,226,211,.24);background:linear-gradient(135deg,rgba(3,17,30,.94),rgba(12,34,47,.94))}
+.ev3d-solids-equation small,.ev3d-solids-card small{color:#83eadb;font-size:.59rem;font-weight:900;letter-spacing:.14em}
+.ev3d-solids-equation b{font-size:.9rem;color:#fff;line-height:1.45}.ev3d-solids-equation span{font-size:.66rem;line-height:1.5;color:#c4dce8;overflow-wrap:anywhere}.ev3d-solids-equation strong{font-size:.78rem;line-height:1.5;color:#a2f3d5}.ev3d-solids-equation em{font-size:.64rem;line-height:1.5;color:#a9b9d4;font-style:normal}
+.ev3d-solids-card{position:absolute;z-index:5;left:14px;right:14px;bottom:14px;display:grid;gap:5px;padding:12px 14px;border-radius:13px;border:1px solid rgba(111,232,215,.35);background:rgba(4,18,32,.93);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.3);pointer-events:none}
+.ev3d-solids-card strong{font-size:.92rem;line-height:1.4;color:#fff}.ev3d-solids-card span{font-size:.69rem;line-height:1.45;color:#c5dce7}.ev3d-solids-card b{font-size:.76rem;color:#ffcf8a}
+.ev3d-studio.ev3d-solids-theme .ev3d-btn.primary{color:#061c24;background:linear-gradient(110deg,#54e0ce,#a58aff)}
+@media(max-width:760px){.ev3d-solids-sliders{grid-template-columns:1fr}.ev3d-studio.ev3d-solids-theme .ev3d-viewport,.ev3d-studio.ev3d-solids-theme .ev3d-viewport canvas{min-height:430px}.ev3d-solids-card{left:8px;right:8px;bottom:8px}}
+@media(prefers-reduced-motion:reduce){.ev3d-studio.ev3d-solids-theme *{scroll-behavior:auto}}
