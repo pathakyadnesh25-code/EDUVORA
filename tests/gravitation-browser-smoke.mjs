@@ -52,7 +52,12 @@ try {
     const result = await page.locator("[data-ga-result]").textContent();
     if (!formula?.trim() || !result?.trim()) throw new Error("Advanced experiment missing formula/result: " + topic);
     if (before === result) throw new Error("Advanced result did not react to a changed value: " + topic);
-    if (topic === "graphs" && await page.locator("[data-ga-graph]").evaluate(el => el.width <= 0)) throw new Error("Live graph canvas has no drawing surface.");
+    if (topic === "graphs") {
+      const graph = page.locator("[data-ga-graph]");
+      if (await graph.evaluate(el => el.width <= 0)) throw new Error("Live graph canvas has no drawing surface.");
+      const graphAfter = await graph.evaluate(el => el.toDataURL());
+      if (graphBefore === graphAfter) throw new Error("Field/potential graph did not redraw after changing source mass.");
+    }
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
