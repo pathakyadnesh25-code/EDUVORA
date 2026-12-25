@@ -1,7 +1,6 @@
 /* EDUVORA — Chapter fallback content library
  * Local learning resources for initialized Physics chapters 1–8.
  * Chapters 9–13 keep their dedicated content modules.
- * Video links open targeted YouTube searches; they are not presented as hosted EDUVORA videos.
  * All practice items here are original, never labelled as authentic PYQs.
  */
 (() => {
@@ -186,20 +185,6 @@
   function card(title,body,cls="learning-note") {
     return '<article class="'+cls+'"><h3>'+escapeHTML(title)+'</h3>'+body+'</article>';
   }
-  function renderVideos(name,subject,exam) {
-    const target=$("[data-learning-videos]");
-    if(!target || hasResources("videos")) return;
-    const examLabel=exam || "JEE Main";
-    const topics=[
-      ["Complete chapter lecture",name+" "+subject+" complete chapter lecture "+examLabel],
-      ["Concept visual explanations",name+" "+subject+" concepts animation explanation"],
-      ["Solved numerical questions",name+" "+subject+" solved questions "+examLabel]
-    ];
-    target.innerHTML='<div class="learning-content-source">Video learning links · Opens YouTube search results</div>'+topics.map((item,i)=>{
-      const url="https://www.youtube.com/results?search_query="+encodeURIComponent(item[1]);
-      return '<article class="learning-video-card"><div class="learning-video-card__content"><span class="learning-video-card__number">VIDEO SEARCH '+(i+1)+'</span><h3>'+escapeHTML(item[0])+'</h3><p>Find chapter-specific lessons and worked examples from available educators.</p><a class="btn btn-primary btn-small" href="'+url+'" target="_blank" rel="noopener noreferrer">Find video lessons ↗</a></div></article>';
-    }).join("");
-  }
   function render() {
     const {p,slug,name,subject}=route();
     if(!name) return;
@@ -221,7 +206,6 @@
         if(target) target.innerHTML='<div class="learning-content-source">Original practice questions · Not authentic PYQs</div>'+pack.questions.map((q,i)=>'<article class="question-card"><h3>Q'+(i+1)+'. '+escapeHTML(q.q)+'</h3><ol type="A">'+q.o.map(o=>'<li>'+escapeHTML(o)+'</li>').join("")+'</ol><details><summary>Show answer and explanation</summary><p><b>Answer: '+escapeHTML(q.o[q.a])+'</b></p><p>'+escapeHTML(q.e)+'</p></details></article>').join("");
       }
     }
-    renderVideos(name,subject,p.get("exam") || "JEE Main");
   }
   document.addEventListener("eduvora:chapter:loaded",render);
   document.addEventListener("eduvora:chapter:contentpending",render);
