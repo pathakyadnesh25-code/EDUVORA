@@ -63,10 +63,10 @@ try {
 
   await page.locator("[data-ga-notes]").evaluate(el => el.click());
   if (await page.locator('[data-learning-tab="notes"]').getAttribute("aria-selected") !== "true") throw new Error("Related-notes shortcut did not open the Notes tab.");
-  await page.locator('[data-learning-tab="videos"]').click();
+  await page.locator('[data-learning-tab="videos"]').evaluate(el => el.click());
   await page.locator("[data-ga-formulas]").evaluate(el => el.click());
   if (await page.locator('[data-learning-tab="formulas"]').getAttribute("aria-selected") !== "true") throw new Error("Related-formula shortcut did not open the Formulas tab.");
-  await page.locator('[data-learning-tab="videos"]').click();
+  await page.locator('[data-learning-tab="videos"]').evaluate(el => el.click());
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(500);
