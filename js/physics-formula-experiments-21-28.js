@@ -36,7 +36,7 @@ const keys={
 23:[["u","f"],["u","f"],["u","f"],["u","f"],["n","R1","R2"],["f"],["f","fo"],["n","i"],["vlight"],["n"],["realDepth","apparentDepth"],["n","A"],["n","A","delta"],["D","f"],["L","fo","D","fe"],["fo","fe"],["fo","fe"],["f","fo"],["n","L"],["t","i","r"]],
 24:[["lambda","D","d"],["lambda","D","d","n"],["lambda","n"],["lambda","n"],["d","theta"],["lambda","d","theta"],["I1","I2","lambda","d","theta"],["I0","theta"],["I1","I2"],["a","lambda","theta","n"],["a","lambda"],["a","lambda","D"],["NA","lambda"],["nMedium","alpha"],["lambda","Dap"],["I0","theta"],["n"],["I0"],["d","lambda","n"],["N","n"]],
 25:[["f"],["lambda"],["f","phi"],["f","phi"],["phi"],["phi"],["K"],["v"],["v"],["V"],["V"],["lambda"],["P","f"],["N"],["f"],["V"],["K"],["lambda"],["f"],["theta"]],
-26:[["n","Z"],["n","Z"],["Z","n"],["n"],["Z","n1","n2"],["Z","n1","n2"],["Z","n"],["Z","n"],["Z","n1","n2"],["Z","n1","n2"],["n","r"],["n","Z"],["Z","n"],["r","v"],["Z","r"],["Z","r"],["Z"],["Z"],["Z"],["n","Z"]],
+26:[["n","Z"],["n","Z"],["Z","n"],["n"],["Z","n1","n2"],["Z","n1","n2"],["Z","n"],["Z","n"],["Z","n1","n2"],["Z","n1","n2"],["n","r"],["n","Z"],["Z","n"],["r","v"],["Z","r"],["v","r"],["Z"],["Z"],["Z"],["n","Z"]],
 27:[["A","R0"],["A","R0"],["Z","N","mP","mN","M"],["dm"],["dm","A"],["N0","lambda","t"],["N0","lambda","t"],["T"],["T"],["T"],["T","t"],["mi","lambda","t"],["mi","mf"],[],["A"],["Z"],["Z"],["fGamma"],["mi","mf"],["N0","lambda","t"]],
 28:[["n","p","mun","mup"],["n","p","mun","mup"],["V","Is","eta","T"],["T"],["eta","T","I"],["V","I"],["Vm"],["Vm"],["Vm"],["Vm"],["Vm"],["Vm"],["Vm"],["Vm"],["Ic","Ib"],["Ie","Ib","Ic"],["Ic","Ie"],["alpha"],["A","B"],["A","B"]]
 };
