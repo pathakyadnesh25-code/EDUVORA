@@ -756,13 +756,14 @@
         : "";
       const pyqDetails = type === "pyq" ? (() => {
         const source = String(question.source_name || "");
-        const match = source.match(/([0-9]{1,2})(?:st|nd|rd|th)?[ ]+([A-Za-z]+).*?([0-9]{4})/i);
+        const match = source.match(/([0-9]{1,2})(?:st|nd|rd|th)?[ ]+([A-Za-z]+)/i);
         const shift = source.match(/(Morning|Afternoon|Evening)[ ]+(?:Shift|Slot)/i);
         if (!match) return "";
         const monthIndex = new Date(Date.parse(match[2] + " 1, 2000")).getUTCMonth();
-        const date = new Date(Date.UTC(Number(match[3]), monthIndex, Number(match[1])));
+        const yearNumber = Number(question.exam_year);
+        const date = new Date(Date.UTC(yearNumber, monthIndex, Number(match[1])));
         const weekday = date.toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" });
-        const label = match[1] + " " + match[2] + " · " + weekday + " · " + match[3] + " · " + (shift ? shift[1] + " Shift" : "Shift not specified");
+        const label = match[1] + " " + match[2] + " · " + weekday + " · " + yearNumber + " · " + (shift ? shift[1] + " Shift" : "Shift not specified");
         return "<small class=\"question-pyq-details\">" + this.escapeHTML(label) + "</small>";
       })() : "";
 
