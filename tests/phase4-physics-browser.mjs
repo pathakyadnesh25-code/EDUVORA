@@ -57,6 +57,7 @@ try {
     const min = Number(await first.getAttribute("min"));
     const max = Number(await first.getAttribute("max"));
     await first.evaluate((el, value) => { el.value = String(value); el.dispatchEvent(new Event("input", { bubbles: true })); }, max);
+    await page.waitForTimeout(150);
     const after = await canvas.evaluate(c => c.toDataURL());
     if (before === after) throw new Error(`Chapter ${chapter.number}: 3D canvas did not redraw after input change`);
     for (const width of [768, 390, 360]) {
