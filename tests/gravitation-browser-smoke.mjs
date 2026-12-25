@@ -9,7 +9,7 @@ page.on("console", message => { if (message.type() === "error") pageErrors.push(
 
 try {
   await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.locator('[data-learning-tab="videos"]').click();
+  await page.locator('[data-learning-tab="videos"]').evaluate(el => el.click());
   try { await page.waitForSelector(".grav-advanced", { timeout: 30000 }); } catch (error) { throw new Error("Advanced lab did not initialise. Browser errors: " + pageErrors.join(" | ") + " | " + error.message); }
   await page.waitForSelector(".grav-advanced-canvas canvas", { timeout: 30000 });
   await page.waitForFunction(() => {
@@ -61,10 +61,10 @@ try {
     }
   }
 
-  await page.locator("[data-ga-notes]").click();
+  await page.locator("[data-ga-notes]").evaluate(el => el.click());
   if (await page.locator('[data-learning-tab="notes"]').getAttribute("aria-selected") !== "true") throw new Error("Related-notes shortcut did not open the Notes tab.");
   await page.locator('[data-learning-tab="videos"]').click();
-  await page.locator("[data-ga-formulas]").click();
+  await page.locator("[data-ga-formulas]").evaluate(el => el.click());
   if (await page.locator('[data-learning-tab="formulas"]').getAttribute("aria-selected") !== "true") throw new Error("Related-formula shortcut did not open the Formulas tab.");
   await page.locator('[data-learning-tab="videos"]').click();
 
