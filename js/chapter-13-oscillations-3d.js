@@ -82,8 +82,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if(topic==="springs"){formula="kparallel = k₁+k₂; kseries = k₁k₂/(k₁+k₂)";sub="k₁ = "+v.k+" N/m; k₂ = "+v.k2+" N/m";result="Parallel = "+kpar.toFixed(2)+" N/m · Series = "+kser.toFixed(2)+" N/m";note="The two effective stiffnesses are compared using the same oscillating mass.";}
       if(topic==="resonance"){formula="ωd ≈ ω₀";sub="f₀ = "+(omega/(2*Math.PI)).toFixed(3)+" Hz; fd = "+v.fd.toFixed(2)+" Hz";result="Relative steady-state amplitude indicator = "+Math.min(10,resAmp).toFixed(2);note="Illustrative driven-oscillator response; damping controls the resonance peak.";}
       $("[data-osc-formula]").textContent=formula;$("[data-osc-sub]").textContent=sub;$("[data-osc-result]").textContent=result;$("[data-osc-note]").textContent=note;
-      const springX=topic==="spring"||topic==="energy"||topic==="velocity"||topic==="damping"?xd: x;
-      sphere.position.set(springX,-.15,0);const length=Math.max(.65,2.0-springX*.65);rebuildSpring(length);
+      const springX=topic==="spring"||topic==="energy"||topic==="velocity"||topic==="damping"?xd:x;
+      sphere.position.set(springX,-.15,0);let length=Math.max(.65,2.0-springX*.65);if(topic==="springs")length=Math.max(.7,2.2-kpar/70);rebuildSpring(length);
       const theta=Math.min(.8,Math.max(-.8,(v.A/1.5)*Math.sin(2*Math.PI*t/pendPeriod+v.phi)));
       const bobX=Math.sin(theta)*Math.min(2.4,v.L*1.4),bobY=1.8-Math.cos(theta)*Math.min(2.4,v.L*1.4);
       bob.position.set(bobX,bobY,0);string.geometry.dispose();string.geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,1.8,0),new THREE.Vector3(bobX,bobY,0)]);
