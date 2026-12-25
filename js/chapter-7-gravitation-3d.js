@@ -114,8 +114,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     if(t==="force"){
       const a=sphere(.35,0x6bdfff,new THREE.Vector3(-2,0,0)),b=sphere(.48,0xffb75e,new THREE.Vector3(2,0,0));
       objects={a,b};line([new THREE.Vector3(-2,0,0),new THREE.Vector3(2,0,0)],0xffffff,.3);
-      arrow(new THREE.Vector3(-1.45,.25,0),new THREE.Vector3(-1,0,0),0x69e3ff,Math.min(1.7,8/v.r));
-      arrow(new THREE.Vector3(1.45,.25,0),new THREE.Vector3(1,0,0),0xffbd70,Math.min(1.7,8/v.r));
+      objects.arrowA=arrow(new THREE.Vector3(-1.45,.25,0),new THREE.Vector3(-1,0,0),0x69e3ff,Math.min(1.7,8/v.r));
+      objects.arrowB=arrow(new THREE.Vector3(1.45,.25,0),new THREE.Vector3(1,0,0),0xffbd70,Math.min(1.7,8/v.r));
     }else if(t==="field"||t==="escape"||t==="satellite"||t==="kepler"){
       const p=earth();objects.planet=p;
       const radius=t==="satellite"?1.65:t==="kepler"?2.3:2.05;
@@ -125,7 +125,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
         arrow(new THREE.Vector3(1.35,.25,0),new THREE.Vector3(-1,0,0),0x65ddff,.7);
         const path=[];for(let i=0;i<70;i++){const a=i/69*Math.PI*2;path.push(new THREE.Vector3(Math.cos(a)*1.75,0,Math.sin(a)*1.75));}line(path,0x7be0ff,.45);
       }else{
-        ring(radius);const sat=sphere(.14,0xffcf76,new THREE.Vector3(radius,0,0));objects.sat=sat;
+        objects.orbit=ring(radius);const sat=sphere(.14,0xffcf76,new THREE.Vector3(radius,0,0));objects.sat=sat;
         for(let i=0;i<12;i++){const a=i*Math.PI/6;arrow(new THREE.Vector3(Math.cos(a)*1.25,Math.sin(a)*1.25,0),new THREE.Vector3(-Math.cos(a),-Math.sin(a),0),0x6edcff,.5);}
       }
     }else if(t==="superposition"){
@@ -138,6 +138,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const p=earth();objects.planet=p;
       const r=t==="sphere"?Math.max(.08,v.fraction*1.9):1.55;
       const sat=sphere(.14,0xffd080,new THREE.Vector3(r,0,0));objects.sat=sat;
+      if(t==="variation"){objects.depthSat=sphere(.11,0x8ef0d0,new THREE.Vector3(.82,0,0));}
       ring(1,0x85cfff);
       if(t==="sphere"){
         const cut=new THREE.Mesh(new THREE.SphereGeometry(.995,48,32,0,Math.PI),new THREE.MeshBasicMaterial({color:0x6ad9ff,wireframe:true,transparent:true,opacity:.12,side:THREE.DoubleSide}));root.add(cut);
@@ -207,16 +208,19 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const scale=clamp(.4+v.m1/20,.5,1.35);objects.a.scale.setScalar(scale);
       objects.b.scale.setScalar(clamp(.4+v.m2/20,.5,1.35));
       objects.a.position.x=-clamp(v.r/2,.8,3);objects.b.position.x=clamp(v.r/2,.8,3);
+      const arrowLength=clamp(2.2/v.r,.22,1.7);objects.arrowA?.setLength(arrowLength);objects.arrowB?.setLength(arrowLength);
     }
     if((t==="field"||t==="satellite"||t==="kepler"||t==="escape")&&objects.sat){
-      if(t==="satellite")objects.sat.position.set(1.4+v.altitude/40000*1.1,0,0);
-      if(t==="kepler")objects.sat.position.set(1.2+v.radiusRatio*.55,0,0);
+      if(t==="field")objects.sat.position.set(1.05+v.radius/5*.95,0,0);
+      if(t==="satellite"){const orbitRadius=1.4+v.altitude/40000*1.1;objects.sat.position.set(orbitRadius,0,0);objects.orbit?.scale.setScalar(orbitRadius/1.65);}
+      if(t==="kepler"){const orbitRadius=1.2+v.radiusRatio*.55;objects.sat.position.set(orbitRadius,0,0);objects.orbit?.scale.setScalar(orbitRadius/2.3);}
       if(t==="escape")objects.sat.position.set(1.75,0,0);
     }
     if(t==="superposition"&&objects.test)objects.test.position.x=clamp(v.offset/2,-.9,.9);
     if((t==="variation"||t==="sphere")&&objects.sat){
       const x=t==="sphere"?Math.max(.08,v.fraction*1.9):1.2+v.height/20000*.9;
       objects.sat.position.x=x;
+      if(t==="variation"&&objects.depthSat)objects.depthSat.position.x=1-Math.min(1,v.depth/6371)*.92;
     }
     if(t==="rotation"&&objects.sat){
       const a=v.latitude*Math.PI/180;objects.sat.position.set(Math.cos(a)*1.02,Math.sin(a)*1.02,0);
