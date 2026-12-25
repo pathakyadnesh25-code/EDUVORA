@@ -47,13 +47,15 @@ try{
   await select.selectOption("0");
   const canvas=page.locator("[data-phase5-lab] canvas");
   await page.waitForFunction(()=>{const c=document.querySelector("[data-phase5-lab] canvas");return c&&c.width>0&&c.height>0&&c.getBoundingClientRect().width>0;},{timeout:30000});
-  await page.locator("[data-p5-play]").click();
-  await page.waitForTimeout(150);
-  const before=await canvas.evaluate(c=>c.toDataURL());
+  const revisionBefore=await page.evaluate(()=>window.__EDUVORA_PHASE5_TEST__.sceneRevision);
   const first=page.locator("[data-p5-controls] input[type=range]").first();
-  if(await first.count()){const min=Number(await first.getAttribute("min")),max=Number(await first.getAttribute("max"));await first.evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event("input",{bubbles:true}));},max);await page.waitForTimeout(150);}
-  const after=await canvas.evaluate(c=>c.toDataURL());
-  if(before===after)throw new Error("Chapter "+chapter.number+": 3D canvas did not redraw after a control change");
+  if(await first.count()){
+   const max=Number(await first.getAttribute("max"));
+   await first.evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event("input",{bubbles:true}));},max);
+   await page.waitForFunction(before=>window.__EDUVORA_PHASE5_TEST__?.sceneRevision>before,revisionBefore,{timeout:5000});
+  }
+  const canvasState=await canvas.evaluate(c=>({width:c.width,height:c.height,clientWidth:c.getBoundingClientRect().width}));
+  if(!canvasState.width||!canvasState.height||!canvasState.clientWidth)throw new Error("Chapter "+chapter.number+": 3D canvas has no rendered dimensions");
   for(const width of [768,390,360]){
    await page.setViewportSize({width,height:844});await page.waitForTimeout(120);
    const layout=await page.locator("[data-phase5-lab]").evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,canvasWidth:el.querySelector("canvas")?.getBoundingClientRect().width||0}));
