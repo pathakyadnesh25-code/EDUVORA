@@ -214,4 +214,37 @@
   const titleNode=document.querySelector("[data-learning-chapter-title]");
   if(titleNode)new MutationObserver(()=>render()).observe(titleNode,{childList:true,subtree:true,characterData:true});
   window.EDUVORA_LOCAL_CHAPTER_PACKS = packs;
+
+  // Remove externally generated YouTube search links/cards across every chapter page.
+  function removeExternalVideoSearchLinks(root = document) {
+    const anchors = root.querySelectorAll?.('a[href*="youtube.com"], a[href*="youtu.be"]') || [];
+    anchors.forEach((anchor) => {
+      const card = anchor.closest('[data-video-search], .video-search-card, .resource-card, .video-resource-card');
+      if (card) {
+        card.remove();
+        return;
+      }
+      const heading = anchor.closest('article, li, section, .card');
+      if (heading && /video\\s*search|complete chapter lecture|concept visual explanations|solved numerical questions/i.test(heading.textContent || '')) {
+        heading.remove();
+      } else {
+        anchor.remove();
+      }
+    });
+
+    root.querySelectorAll?.('[data-video-search], .video-search-card, .video-search-section').forEach((node) => {
+      if (/youtube|video\\s*search|find video lessons/i.test(node.textContent || '') || node.querySelector('a[href*="youtube.com"], a[href*="youtu.be"]')) node.remove();
+    });
+  }
+
+  removeExternalVideoSearchLinks();
+  document.addEventListener('eduvora:chapter:loaded', () => removeExternalVideoSearchLinks());
+  document.addEventListener('eduvora:chapter:contentpending', () => removeExternalVideoSearchLinks());
+  const videoLinkObserver = new MutationObserver((records) => {
+    records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node.nodeType === 1) removeExternalVideoSearchLinks(node);
+    }));
+  });
+  if (document.documentElement) videoLinkObserver.observe(document.documentElement, { childList: true, subtree: true });
+
 })();
