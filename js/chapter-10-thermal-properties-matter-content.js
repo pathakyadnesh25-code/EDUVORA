@@ -46,7 +46,7 @@
     ["Thermal energy in stages","Qtotal = ΣQstage","Add sensible and latent heat stages."]
   ];
   const questions = [
-    {q:"A 2 m rod has α = 1.2 × 10⁻⁵ K⁻¹. Its temperature rises by 50 K. Its increase in length is:",o:["0.12 mm","1.2 mm","12 mm","0.012 mm"],a:0,e:"ΔL = αLΔT = 1.2×10⁻⁵ × 2 × 50 = 1.2×10⁻³ m = 1.2 mm. Correct option: 1.2 mm."},
+    {q:"A 2 m rod has α = 1.2 × 10⁻⁵ K⁻¹. Its temperature rises by 50 K. Its increase in length is:",o:["0.12 mm","1.2 mm","12 mm","0.012 mm"],a:1,e:"ΔL = αLΔT = 1.2×10⁻⁵ × 2 × 50 = 1.2×10⁻³ m = 1.2 mm."},
     {q:"For an isotropic solid with linear expansion coefficient α, the volume expansion coefficient is approximately:",o:["α/3","α","2α","3α"],a:3,e:"For small expansion of an isotropic solid, γ ≈ 3α."},
     {q:"How much heat is needed to raise 0.5 kg of water by 10 K? Take c = 4200 J kg⁻¹ K⁻¹.",o:["2.1 kJ","21 kJ","210 kJ","420 kJ"],a:1,e:"Q = mcΔT = 0.5 × 4200 × 10 = 21,000 J = 21 kJ."},
     {q:"A 0.2 kg sample melts at its melting point. If Lf = 3.0 × 10⁵ J/kg, heat required is:",o:["6 kJ","30 kJ","60 kJ","600 kJ"],a:2,e:"Q = mL = 0.2 × 3.0×10⁵ = 60,000 J = 60 kJ."},
