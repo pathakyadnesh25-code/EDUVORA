@@ -44,6 +44,7 @@ try{
    const bounds=await sliders.evaluateAll(nodes=>nodes.map(n=>({min:Number(n.min),max:Number(n.max),value:Number(n.value)})));
    if(bounds.some(v=>!Number.isFinite(v.min)||!Number.isFinite(v.max)||!Number.isFinite(v.value)||v.max<v.min))throw new Error("Chapter "+chapter.number+", formula "+(i+1)+": invalid slider range");
   }
+  await select.selectOption("0");
   const canvas=page.locator("[data-phase5-lab] canvas");
   await page.waitForFunction(()=>{const c=document.querySelector("[data-phase5-lab] canvas");return c&&c.width>0&&c.height>0&&c.getBoundingClientRect().width>0;},{timeout:30000});
   const before=await canvas.evaluate(c=>c.toDataURL());
