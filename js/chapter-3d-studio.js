@@ -20,6 +20,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const chapterSlug = (params.get("catalogChapter") || "").toLowerCase();
   const chapterNumber = params.get("chapterNumber") || "";
   const context = (chapterTitle + " " + subject + " " + params.get("exam") + " " + chapterSlug).toLowerCase();
+  // Chapters 14–28 are owned by the dedicated formula-reactive Physics lab module.
+  if (/physics/i.test(subject) && Number(chapterNumber) >= 14 && Number(chapterNumber) <= 28) return;
   if (/units?[-\s]+and[-\s]+measurements|measurement[-\s]+and[-\s]+units/.test(context) || (chapterNumber === "1" && /physics/i.test(subject))) return;
   if (/motion[-\s]+in[-\s]+a[-\s]+straight[-\s]+line|straight[-\s]+line|motion[-\s]+in[-\s]+a[-\s]+plane/.test(context) || (chapterNumber === "2" && /physics/i.test(subject)) || (chapterNumber === "3" && /physics/i.test(subject))) return;
   if (/laws?[-\s]+of[-\s]+motion|newton/.test(context) || (chapterNumber === "4" && /physics/i.test(subject))) return;
