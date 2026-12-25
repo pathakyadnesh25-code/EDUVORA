@@ -25,6 +25,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   if (/laws?[-\s]+of[-\s]+motion|newton/.test(context) || (chapterNumber === "4" && /physics/i.test(subject))) return;
   if (/work,?\s*energy|work[-\s]+energy|power/.test(context) || (chapterNumber === "5" && /physics/i.test(subject))) return;
   if (/system of particles|rotational motion|centre of mass|center of mass|moment of inertia/.test(context) || (chapterNumber === "6" && /physics/i.test(subject))) return;
+  // Chapter 12 has its own formula-driven Kinetic Theory lab.
+  if (/kinetic theory/.test(context) || chapterSlug === "kinetic-theory" || (chapterNumber === "12" && /physics/i.test(subject))) return;
   // Chapter 11 has its own formula-driven Thermodynamics lab.
   if (/thermodynamics/.test(context) || chapterSlug === "thermodynamics" || (chapterNumber === "11" && /physics/i.test(subject))) return;
   // Chapter 10 has its own formula-driven Thermal Properties of Matter lab.
