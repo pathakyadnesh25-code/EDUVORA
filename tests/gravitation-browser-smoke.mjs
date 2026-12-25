@@ -61,6 +61,13 @@ try {
     }
   }
 
+  await page.locator("[data-ga-notes]").click();
+  if (await page.locator('[data-learning-tab="notes"]').getAttribute("aria-selected") !== "true") throw new Error("Related-notes shortcut did not open the Notes tab.");
+  await page.locator('[data-learning-tab="videos"]').click();
+  await page.locator("[data-ga-formulas]").click();
+  if (await page.locator('[data-learning-tab="formulas"]').getAttribute("aria-selected") !== "true") throw new Error("Related-formula shortcut did not open the Formulas tab.");
+  await page.locator('[data-learning-tab="videos"]').click();
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(500);
   const mobile = await page.locator(".grav-advanced").evaluate(el => ({ client: el.clientWidth, scroll: el.scrollWidth, canvas: el.querySelector("canvas")?.getBoundingClientRect().width }));
