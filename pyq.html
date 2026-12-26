@@ -450,127 +450,213 @@
       "use strict";
 
       const params = new URLSearchParams(window.location.search);
-
-      const examId = params.get("exam") || "all";
-      const subjectId = params.get("subject") || "";
-      const chapterId = params.get("chapter") || "";
-      const year = params.get("year") || "all";
-
+      const list = document.querySelector("[data-learning-pyqs]");
       const examFilter = document.querySelector("[data-pyq-exam-filter]");
       const yearFilter = document.querySelector("[data-pyq-year-filter]");
+      const subjectFilter = document.querySelector("[data-pyq-subject-filter]");
+      const searchInput = document.querySelector("[data-pyq-search]");
+      const shiftFilter = document.querySelector("[data-pyq-shift-filter]");
+      const difficultyFilter = document.querySelector("[data-pyq-difficulty-filter]");
       const chapterLink = document.querySelector("[data-pyq-chapter-link]");
+      const initialExam = params.get("exam") || "all";
+      const initialYear = params.get("year") || "all";
+      let archiveRows = [];
 
-      if (examFilter && Array.from(examFilter.options).some(
-        option => option.value === examId
-      )) {
-        examFilter.value = examId;
+      if (examFilter && Array.from(examFilter.options).some(option => option.value === initialExam)) {
+        examFilter.value = initialExam;
       }
-
-      if (yearFilter && Array.from(yearFilter.options).some(
-        option => option.value === year
-      )) {
-        yearFilter.value = year;
+      if (yearFilter && Array.from(yearFilter.options).some(option => option.value === initialYear)) {
+        yearFilter.value = initialYear;
       }
-
-      if (chapterLink && chapterId) {
+      if (chapterLink && params.get("chapter")) {
         const url = new URL("chapter.html", window.location.href);
-
-        if (examId && examId !== "all") {
-          url.searchParams.set("exam", examId);
-        }
-
-        if (subjectId) {
-          url.searchParams.set("subject", subjectId);
-        }
-
-        url.searchParams.set("chapter", chapterId);
+        ["exam", "subject", "chapter"].forEach(key => {
+          if (params.get(key)) url.searchParams.set(key, params.get(key));
+        });
         url.searchParams.set("tab", "pyq");
-
         chapterLink.href = url.toString();
       }
 
-      document.documentElement.dataset.examId = examId;
-      document.documentElement.dataset.subjectId = subjectId;
-      document.documentElement.dataset.chapterId = chapterId;
-
-      const search = document.querySelector("[data-pyq-search]");
-      const subject = document.querySelector("[data-pyq-subject-filter]");
-      const shift = document.querySelector("[data-pyq-shift-filter]");
-      const difficulty = document.querySelector("[data-pyq-difficulty-filter]");
-      const list = document.querySelector("[data-learning-pyqs]");
-
-      function filterPYQs() {
+      function showState(title, message) {
         if (!list) return;
-
-        const query = (search?.value || "").trim().toLowerCase();
-        const selectedSubject = subject?.value || "all";
-        const selectedShift = shift?.value || "all";
-        const selectedDifficulty = difficulty?.value || "all";
-
-        const cards = Array.from(list.children).filter(element =>
-          element.nodeType === 1 &&
-          !element.classList.contains("pyq-empty")
-        );
-
-        cards.forEach(card => {
-          const text = (card.textContent || "").toLowerCase();
-          const cardSubject = (card.dataset.subject || "").toLowerCase();
-          const cardShift = (card.dataset.shift || "").toLowerCase();
-          const cardDifficulty = (card.dataset.difficulty || "").toLowerCase();
-
-          const matchesQuery = !query || text.includes(query);
-          const matchesSubject =
-            selectedSubject === "all" || cardSubject === selectedSubject;
-          const matchesShift =
-            selectedShift === "all" || cardShift === selectedShift;
-          const matchesDifficulty =
-            selectedDifficulty === "all" ||
-            cardDifficulty === selectedDifficulty;
-
-          card.hidden = !(
-            matchesQuery &&
-            matchesSubject &&
-            matchesShift &&
-            matchesDifficulty
-          );
-        });
+        list.replaceChildren();
+        const state = document.createElement("div");
+        state.className = "pyq-empty";
+        const heading = document.createElement("strong");
+        heading.textContent = title;
+        const detail = document.createElement("span");
+        detail.textContent = message;
+        state.append(heading, detail);
+        list.appendChild(state);
       }
 
-      [
-        search,
-        subject,
-        shift,
-        difficulty
-      ].forEach(control => {
-        control?.addEventListener(
-          control === search ? "input" : "change",
-          filterPYQs
-        );
-      });
+      function applyFilters() {
+        if (!list) return;
+        const query = (searchInput?.value || "").trim().toLowerCase();
+        const selectedSubject = subjectFilter?.value || "all";
+        const selectedShift = shiftFilter?.value || "all";
+        const selectedDifficulty = difficultyFilter?.value || "all";
+        const cards = Array.from(list.querySelectorAll(".question-card"));
 
-      if (list) {
-        new MutationObserver(filterPYQs).observe(list, {
-          childList: true
+        let visible = 0;
+        cards.forEach(card => {
+          const text = (card.textContent || "").toLowerCase();
+          const subjectName = (card.dataset.subject || "").toLowerCase();
+          const source = (card.dataset.source || "").toLowerCase();
+          const difficulty = (card.dataset.difficulty || "").toLowerCase();
+          const shiftMatch = selectedShift === "all" ||
+            (selectedShift === "shift-1" && /shift\\s*1|morning/i.test(source)) ||
+            (selectedShift === "shift-2" && /shift\\s*2|afternoon/i.test(source)) ||
+            (selectedShift === "shift-3" && /shift\\s*3|evening/i.test(source));
+          const matches = (!query || text.includes(query)) &&
+            (selectedSubject === "all" || subjectName === selectedSubject) &&
+            shiftMatch &&
+            (selectedDifficulty === "all" || difficulty === selectedDifficulty);
+          card.hidden = !matches;
+          if (matches) visible++;
         });
+
+        const oldCount = document.querySelector("[data-pyq-result-count]");
+        if (oldCount) oldCount.textContent = visible + " questions";
+      }
+
+      async function resolveExamId(client, value) {
+        if (!value || value === "all") return null;
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) return value;
+        const { data, error } = await client.from("exams").select("id").eq("slug", value).maybeSingle();
+        if (error) throw error;
+        if (data?.id) return data.id;
+        const labels = {
+          "jee-main": "JEE Main",
+          "jee-advanced": "JEE Advanced",
+          "neet-ug": "NEET UG",
+          "mht-cet-pcm": "MHT-CET PCM",
+          "mht-cet-pcb": "MHT-CET PCB"
+        };
+        const label = labels[value];
+        if (!label) throw new Error("The selected examination could not be matched to the exams table.");
+        const fallback = await client.from("exams").select("id").eq("name", label).maybeSingle();
+        if (fallback.error) throw fallback.error;
+        if (!fallback.data?.id) throw new Error("No database exam record was found for " + label + ".");
+        return fallback.data.id;
+      }
+
+      async function loadArchive() {
+        if (!list) return;
+        const client = window.EDUVORA_SUPABASE || window.EDUVORA?.supabase;
+        if (!client?.from) {
+          showState("Database connection unavailable", "EDUVORA could not initialize its Supabase client. Check the browser console and database configuration.");
+          return;
+        }
+
+        showState("Loading authentic PYQs…", "Fetching verified and published questions from the EDUVORA question archive.");
+
+        try {
+          const selectedExam = examFilter?.value || initialExam;
+          const selectedYear = yearFilter?.value || initialYear;
+          const examUuid = await resolveExamId(client, selectedExam);
+
+          let query = client
+            .from("questions")
+            .select("id,chapter_id,exam_id,question_text,question_format,options,explanation,difficulty,marks,negative_marks,exam_year,source_name,language,created_at")
+            .eq("question_type", "pyq")
+            .eq("is_verified", true)
+            .eq("is_published", true)
+            .not("exam_year", "is", null)
+            .not("source_name", "is", null)
+            .order("exam_year", { ascending: false })
+            .order("created_at", { ascending: true })
+            .limit(1000);
+
+          if (examUuid) query = query.eq("exam_id", examUuid);
+          if (selectedYear !== "all") query = query.eq("exam_year", Number(selectedYear));
+
+          const { data, error } = await query;
+          if (error) throw error;
+          archiveRows = Array.isArray(data) ? data : [];
+
+          const chapterIds = [...new Set(archiveRows.map(row => row.chapter_id).filter(Boolean))];
+          const subjectByChapter = {};
+          if (chapterIds.length) {
+            const chapterResult = await client.from("chapters").select("id,subject_id").in("id", chapterIds);
+            if (chapterResult.error) throw chapterResult.error;
+            const subjectIds = [...new Set((chapterResult.data || []).map(row => row.subject_id).filter(Boolean))];
+            const subjectById = {};
+            if (subjectIds.length) {
+              const subjectResult = await client.from("subjects").select("id,name").in("id", subjectIds);
+              if (subjectResult.error) throw subjectResult.error;
+              (subjectResult.data || []).forEach(row => { subjectById[row.id] = row.name; });
+            }
+            (chapterResult.data || []).forEach(row => {
+              subjectByChapter[row.id] = subjectById[row.subject_id] || "";
+            });
+          }
+
+          const selectedSubject = subjectFilter?.value || "all";
+          const subjectNames = {
+            physics: "Physics",
+            chemistry: "Chemistry",
+            mathematics: "Mathematics",
+            biology: "Biology"
+          };
+          const filteredRows = archiveRows.filter(row =>
+            selectedSubject === "all" ||
+            String(subjectByChapter[row.chapter_id] || "").toLowerCase() === subjectNames[selectedSubject].toLowerCase()
+          );
+
+          if (!filteredRows.length) {
+            showState(
+              "No published PYQs match these filters",
+              "The archive query succeeded, but no questions matched the selected examination, year and subject. Check that the records have question_type = pyq, is_verified = true and is_published = true, and that their exam_id matches the examination."
+            );
+            return;
+          }
+
+          const learning = window.EDUVORA_LEARNING;
+          if (!learning?.renderQuestionCard) {
+            throw new Error("The EDUVORA question renderer did not initialize. Refresh the page and inspect the browser console.");
+          }
+
+          list.innerHTML = filteredRows.map((question, index) => {
+            const card = document.createElement("div");
+            card.innerHTML = learning.renderQuestionCard(question, index, "pyq");
+            const article = card.firstElementChild;
+            if (article) {
+              article.dataset.subject = String(subjectByChapter[question.chapter_id] || "").toLowerCase();
+              article.dataset.source = String(question.source_name || "");
+              article.dataset.difficulty = String(question.difficulty || "").toLowerCase();
+            }
+            return card.innerHTML;
+          }).join("");
+
+          const meta = document.querySelector("[data-pyq-exam]");
+          if (meta) meta.textContent = selectedExam === "all" ? "All Examinations" : (examFilter?.selectedOptions[0]?.textContent || selectedExam);
+          const count = document.querySelector("[data-pyq-result-count]");
+          if (count) count.textContent = filteredRows.length + " questions";
+          applyFilters();
+        } catch (error) {
+          console.error("[EDUVORA PYQ Archive] Failed to load archive:", error);
+          showState("PYQ archive could not be loaded", error?.message || "A database query failed. Check Supabase table permissions, RLS policies and the browser console.");
+        }
       }
 
       examFilter?.addEventListener("change", () => {
         const url = new URL(window.location.href);
-        url.searchParams.set("exam", examFilter.value);
+        if (examFilter.value === "all") url.searchParams.delete("exam");
+        else url.searchParams.set("exam", examFilter.value);
         window.location.href = url.toString();
       });
-
       yearFilter?.addEventListener("change", () => {
         const url = new URL(window.location.href);
-
-        if (yearFilter.value === "all") {
-          url.searchParams.delete("year");
-        } else {
-          url.searchParams.set("year", yearFilter.value);
-        }
-
+        if (yearFilter.value === "all") url.searchParams.delete("year");
+        else url.searchParams.set("year", yearFilter.value);
         window.location.href = url.toString();
       });
+      [searchInput, subjectFilter, shiftFilter, difficultyFilter].forEach(control => {
+        control?.addEventListener(control === searchInput ? "input" : "change", applyFilters);
+      });
+
+      loadArchive();
     })();
   </script>
 
