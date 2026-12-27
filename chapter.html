@@ -249,7 +249,7 @@
   <link rel="stylesheet" href="css/chapter-11-thermodynamics-3d.css">
   <link rel="stylesheet" href="css/chapter-12-kinetic-theory-3d.css">
   <link rel="stylesheet" href="css/chapter-13-oscillations-3d.css">
-  <link rel="stylesheet" href="css/chapter-1-basic-concepts-chemistry-3d.css?v=chemistry-01-20261227">
+  <link rel="stylesheet" href="css/chapter-1-basic-concepts-chemistry-3d.css?v=chemistry-01-tabbed-20261227">
 </head>
 
 <body>
@@ -637,6 +637,9 @@
           panel.classList.toggle("is-active", active);
           panel.classList.toggle("active", active);
         });
+        if (name === "videos" && typeof loadChemistryFilm === "function") {
+          loadChemistryFilm();
+        }
       }
 
       tabs.forEach(tab => {
@@ -654,16 +657,22 @@
       const isOscillations = chapterTitle.includes("oscillation") || params.get("catalogChapter") === "oscillations" || (params.get("chapterNumber") === "13" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
       const isChemistryBasics = chapterTitle.includes("some basic concepts of chemistry") || params.get("catalogChapter") === "some-basic-concepts-of-chemistry" || (params.get("chapterNumber") === "1" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));
 
-      // Chemistry Chapter 01 opens directly on its 3D film. Move the player
-      // ahead of progress cards and resource tabs so it is visible immediately.
-      if (isChemistryBasics) {
-        const chapterPage = document.querySelector(".chapter-page");
-        const chapterHero = chapterPage?.querySelector(".chapter-hero");
-        const videosPanel = chapterPage?.querySelector('[data-learning-panel="videos"]');
-        const resourceTabs = chapterPage?.querySelector(".learning-tabs");
-        chapterPage?.classList.add("chemistry-video-first");
-        if (chapterHero && videosPanel) chapterHero.after(videosPanel);
-        if (videosPanel && resourceTabs) videosPanel.after(resourceTabs);
+      // Keep Chemistry Chapter 01 in the same Videos tab flow as Physics.
+      // Load Three.js only when the Videos tab is opened, so the chapter page
+      // itself can render without waiting for the 3D engine and CDN.
+      let chemistryFilmPromise = null;
+      function loadChemistryFilm() {
+        if (!isChemistryBasics || chemistryFilmPromise) return chemistryFilmPromise;
+        const studio = document.querySelector("[data-ev3d-studio]");
+        const title = studio?.querySelector("[data-ev3d-title]");
+        if (title) title.textContent = "Preparing your 3D lesson…";
+        chemistryFilmPromise = import("./js/chapter-1-basic-concepts-chemistry-3d.js?v=chemistry-01-lazy-20261227")
+          .catch(error => {
+            console.error("[EDUVORA Chemistry 3D] Could not load lesson:", error);
+            if (title) title.textContent = "The 3D lesson could not load. Check your connection and reopen Videos.";
+            chemistryFilmPromise = null;
+          });
+        return chemistryFilmPromise;
       }
 
       const defaultTab = requestedTab || ((isThermodynamics || isKineticTheory || isOscillations || isChemistryBasics) ? "videos" : "");
@@ -714,7 +723,6 @@
   <script src="js/syllabus-catalog.js"></script>
   <script src="js/chapter-catalog-ui.js"></script>
   <script type="module" src="js/chapter-3d-studio.js"></script>
-  <script type="module" src="js/chapter-1-basic-concepts-chemistry-3d.js?v=chemistry-01-film-20261227c"></script>
   <script type="module" src="js/chapter-1-units-3d.js"></script>
   <script type="module" src="js/physics-formula-experiments-1-5.js"></script>
   <script type="module" src="js/chapter-2-motion-straight-3d.js"></script>
