@@ -581,7 +581,15 @@
         }
       );
 
-      return questions.filter(question => Boolean(question.exam_year) && Number(question.exam_year) >= 2002 && Number(question.exam_year) <= new Date().getFullYear() && Boolean(question.source_name));
+      // Keep all source-tagged, verified records visible. Do not silently
+      // discard imported questions because an exam-year value is outside a
+      // client clock range; the archive metadata is the source of truth.
+      return questions.filter(question =>
+        question.exam_year !== null &&
+        question.exam_year !== undefined &&
+        String(question.exam_year).trim() !== "" &&
+        Boolean(String(question.source_name || "").trim())
+      );
     },
 
     async loadVideos(chapterId) {
@@ -1037,6 +1045,8 @@
 
           panel.hidden = !active;
           panel.classList.toggle("active", active);
+          // chapter.html styles panels with .is-active; keep both tab systems in sync.
+          panel.classList.toggle("is-active", active);
         });
 
       this.emit("learning:tabchange", {
