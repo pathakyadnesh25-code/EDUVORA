@@ -249,6 +249,7 @@
   <link rel="stylesheet" href="css/chapter-11-thermodynamics-3d.css">
   <link rel="stylesheet" href="css/chapter-12-kinetic-theory-3d.css">
   <link rel="stylesheet" href="css/chapter-13-oscillations-3d.css">
+  <link rel="stylesheet" href="css/chapter-1-basic-concepts-chemistry-3d.css?v=chemistry-01-20261227">
 </head>
 
 <body>
@@ -651,7 +652,8 @@
       const isThermodynamics = chapterTitle.includes("thermodynamics") || params.get("catalogChapter") === "thermodynamics" || (params.get("chapterNumber") === "11" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
       const isKineticTheory = chapterTitle.includes("kinetic theory") || params.get("catalogChapter") === "kinetic-theory" || (params.get("chapterNumber") === "12" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
       const isOscillations = chapterTitle.includes("oscillation") || params.get("catalogChapter") === "oscillations" || (params.get("chapterNumber") === "13" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
-      const defaultTab = requestedTab || ((isThermodynamics || isKineticTheory || isOscillations) ? "videos" : "");
+      const isChemistryBasics = chapterTitle.includes("some basic concepts of chemistry") || params.get("catalogChapter") === "some-basic-concepts-of-chemistry" || (params.get("chapterNumber") === "1" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));
+      const defaultTab = requestedTab || ((isThermodynamics || isKineticTheory || isOscillations || isChemistryBasics) ? "videos" : "");
 
       if (defaultTab && Array.from(tabs).some(
         tab => tab.dataset.learningTab === defaultTab
@@ -699,6 +701,7 @@
   <script src="js/syllabus-catalog.js"></script>
   <script src="js/chapter-catalog-ui.js"></script>
   <script type="module" src="js/chapter-3d-studio.js"></script>
+  <script type="module" src="js/chapter-1-basic-concepts-chemistry-3d.js?v=chemistry-01-film-20261227"></script>
   <script type="module" src="js/chapter-1-units-3d.js"></script>
   <script type="module" src="js/physics-formula-experiments-1-5.js"></script>
   <script type="module" src="js/chapter-2-motion-straight-3d.js"></script>
