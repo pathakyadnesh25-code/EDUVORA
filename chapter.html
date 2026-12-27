@@ -653,6 +653,19 @@
       const isKineticTheory = chapterTitle.includes("kinetic theory") || params.get("catalogChapter") === "kinetic-theory" || (params.get("chapterNumber") === "12" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
       const isOscillations = chapterTitle.includes("oscillation") || params.get("catalogChapter") === "oscillations" || (params.get("chapterNumber") === "13" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("physics"));
       const isChemistryBasics = chapterTitle.includes("some basic concepts of chemistry") || params.get("catalogChapter") === "some-basic-concepts-of-chemistry" || (params.get("chapterNumber") === "1" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));
+
+      // Chemistry Chapter 01 opens directly on its 3D film. Move the player
+      // ahead of progress cards and resource tabs so it is visible immediately.
+      if (isChemistryBasics) {
+        const chapterPage = document.querySelector(".chapter-page");
+        const chapterHero = chapterPage?.querySelector(".chapter-hero");
+        const videosPanel = chapterPage?.querySelector('[data-learning-panel="videos"]');
+        const resourceTabs = chapterPage?.querySelector(".learning-tabs");
+        chapterPage?.classList.add("chemistry-video-first");
+        if (chapterHero && videosPanel) chapterHero.after(videosPanel);
+        if (videosPanel && resourceTabs) videosPanel.after(resourceTabs);
+      }
+
       const defaultTab = requestedTab || ((isThermodynamics || isKineticTheory || isOscillations || isChemistryBasics) ? "videos" : "");
 
       if (defaultTab && Array.from(tabs).some(
