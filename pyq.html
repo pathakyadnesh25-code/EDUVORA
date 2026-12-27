@@ -715,7 +715,8 @@
             .limit(1000);
 
           if (examUuid) query = query.eq("exam_id", examUuid);
-          if (selectedYear !== "all") query = query.eq("exam_year", Number(selectedYear));
+          // Fetch every available year for the selected exam so the year-wise
+          // summary always shows the complete archive, not only one year.
 
           const { data, error } = await query;
           if (error) throw error;
@@ -750,8 +751,9 @@
             biology: "Biology"
           };
           const filteredRows = archiveRows.filter(row =>
-            selectedSubject === "all" ||
-            String(subjectByChapter[row.chapter_id] || "").toLowerCase() === subjectNames[selectedSubject].toLowerCase()
+            (selectedYear === "all" || Number(row.exam_year) === Number(selectedYear)) &&
+            (selectedSubject === "all" ||
+              String(subjectByChapter[row.chapter_id] || "").toLowerCase() === subjectNames[selectedSubject].toLowerCase())
           );
 
           if (!filteredRows.length) {
