@@ -4,7 +4,7 @@
 
 BEGIN;
 
-GRANT SELECT (question_type)
+GRANT SELECT (question_type, is_verified, is_published)
 ON TABLE public.questions
 TO anon, authenticated;
 
@@ -51,6 +51,10 @@ SELECT jsonb_pretty(
   jsonb_build_object(
     'anon_can_filter_question_type',
       has_column_privilege('anon', 'public.questions', 'question_type', 'SELECT'),
+    'anon_can_filter_is_verified',
+      has_column_privilege('anon', 'public.questions', 'is_verified', 'SELECT'),
+    'anon_can_filter_is_published',
+      has_column_privilege('anon', 'public.questions', 'is_published', 'SELECT'),
     'anon_can_read_correct_answer',
       has_column_privilege('anon', 'public.questions', 'correct_answer', 'SELECT'),
     'anon_can_resolve_exam_slug',
