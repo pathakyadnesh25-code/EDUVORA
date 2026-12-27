@@ -6,7 +6,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
  if(i===17){ball(.25,0x65dfff,-1.5,0);ball(.25,0xffbd69,1.5,0);rod(v(-1.25,0),v(1.25,0),.035,0xffffff);ring(1.05,0x65dfff,-1.5);ring(1.05,0xffbd69,1.5);for(let q=0;q<3;q++)line(v(-1.5+q*.5,-.35),v(-1.5+q*.5,.35),0xa78bfa);return;}
  if(i===23){for(let q=0;q<3;q++){const x=-2+q*2;ball(.24,[0x65dfff,0xa78bfa,0xffbd69][q],x,0);for(let n=0;n<q+2;n++){const e=ball(.07,0xffffff,x+(n-(q+1)/2)*.24,-.55);movers.push(t=>e.position.y=-.55+Math.sin(t*2+n+q)*.12);}ring(.48+q*.2,0x8b8cff,x);}return;}
  if(i===25){ball(.32,0x65dfff,-1.6,0);ball(.32,0xffbd69,1.6,0);const dipole=rod(v(-1.1,0),v(1.1,0),.045,0xa78bfa);const arrow=ball(.12,0xffffff,1.1,0);movers.push(t=>{arrow.position.y=Math.sin(t*2)*.22;});line(v(-2,-.8),v(2,.8),0x65dfff);return;}
- if(i===37){for(let q=0;q<6;q++){const y=1.5-q*.58;box(-1.9,y,.8,.38,0x65dfff);const p=ball(.12,0xffbd69,0,y);movers.push(t=>p.position.x=.7+Math.sin(t+q)*.12);}for(let q=0;q<5;q++)line(v(-1.3,1.5-q*.58),v(-1.3,.92-q*.58),0xa78bfa);return;}
+ if(i===37){ball(.28,0xffbd69,0,1.35);const nodes=[[-2,-.1,0x65dfff],[0,-.1,0xa78bfa],[2,-.1,0xffbd69]];nodes.forEach(([x,y,c],q)=>{line(v(0,1.05),v(x,y+.35),c);box(x,y,.95,.62,c);const p=ball(.09,0xffffff,x,y-.72);movers.push(t=>p.position.y=y-.72+Math.sin(t*1.8+q)*.12);});line(v(-2,-.5),v(2,-.5),0x7f8bd1);return;}
  switch(k){
  case "triad": {const cs=[0x63dfff,0xa78bfa,0xffbd69];[-1.8,0,1.8].forEach((x,j)=>{ball(.38,cs[j],x,j===1?.45:0);if(j!==1)rod(v(x, -.5),v(0,.45),.018,0x7184c9);});ball(.12,0xffffff,0,.45);break;}
  case "octave": {for(let j=0;j<8;j++){const x=-3.15+j*.9;box(x,0,.48,.48,j%2?0x6d78a8:0x56cde8);if(j===0||j===7)ring(.34,0xffc16d,x,0);}break;}
