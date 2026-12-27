@@ -490,6 +490,7 @@
       const remaining = Math.max(0, all.length - attempted.length);
       const correct = attempted.reduce((sum, question) => sum + Number(this.state.questionPerformance[question.id]?.correct_count || 0), 0);
       const incorrect = attempted.reduce((sum, question) => sum + Number(this.state.questionPerformance[question.id]?.incorrect_count || 0), 0);
+      const accuracy = correct + incorrect ? Math.round(correct / (correct + incorrect) * 100) : 0;
       const percent = all.length ? Math.round(attempted.length / all.length * 100) : 0;
       const practiceAttempted = practice.filter(question => this.state.questionPerformance[question.id]).length;
       const pyqAttempted = pyqs.filter(question => this.state.questionPerformance[question.id]).length;
@@ -510,6 +511,7 @@
           <div><strong>${remaining}</strong><span>Still to practise</span></div>
           <div><strong>${correct}</strong><span>Correct attempts</span></div>
           <div><strong>${incorrect}</strong><span>Incorrect attempts</span></div>
+          <div><strong>${accuracy}%</strong><span>Answer accuracy</span></div>
         </div>
         <p class="chapter-question-breakdown">Authentic PYQs: ${pyqAttempted}/${pyqs.length} attempted · Original practice: ${practiceAttempted}/${practice.length} attempted</p>
       `;
