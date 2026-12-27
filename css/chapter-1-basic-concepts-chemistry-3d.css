@@ -17,91 +17,28 @@
 .ev3d-chemistry-tools span{font-size:.65rem;line-height:1.5;color:#a9c4d6}
 @media(max-width:760px){.ev3d-chemistry-theme .ev3d-viewport,.ev3d-chemistry-theme .ev3d-viewport canvas{min-height:300px}.ev3d-chemistry-tools label{align-items:flex-start;flex-direction:column;gap:6px}.ev3d-chemistry-tools select{width:100%}}
 
-/* Chemistry Chapter 01: put the 3D film in the first screen on desktop and mobile. */
-.chapter-page.chemistry-video-first{
-  width:min(1440px,calc(100% - 28px));
-  padding:10px 0 40px;
+/* Chemistry Chapter 01: responsive 3D player inside the Videos tab, matching Physics chapters. */
+.ev3d-studio.ev3d-chemistry-theme{margin:8px 0 14px!important}
+.ev3d-studio.ev3d-chemistry-theme .ev3d-layout{
+  grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);
 }
-.chemistry-video-first>.breadcrumb,
-.chemistry-video-first>.learning-progress,
-.chemistry-video-first>.chapter-question-progress{display:none!important}
-.chemistry-video-first>.chapter-hero{
-  margin:0 0 8px;
-  padding:10px 16px;
-  border-radius:13px;
+.ev3d-studio.ev3d-chemistry-theme .ev3d-viewport,
+.ev3d-studio.ev3d-chemistry-theme .ev3d-viewport canvas{
+  height:clamp(250px,38vh,340px);
+  min-height:250px!important;
+  max-height:340px;
 }
-.chemistry-video-first>.chapter-hero .hero-eyebrow,
-.chemistry-video-first>.chapter-hero>p,
-.chemistry-video-first>.chapter-hero .chapter-meta,
-.chemistry-video-first>.chapter-hero .learning-actions{display:none!important}
-.chemistry-video-first>.chapter-hero h1{
-  margin:0;
-  font-size:clamp(1.05rem,2vw,1.45rem);
-  line-height:1.25;
-}
-.chemistry-video-first>[data-learning-panel="videos"]{
-  padding:8px!important;
-  min-height:0;
-  margin:0 0 8px;
-}
-.chemistry-video-first>[data-learning-panel="videos"]>h2,
-.chemistry-video-first>[data-learning-panel="videos"]>.learning-description,
-.chemistry-video-first>[data-learning-panel="videos"]>[data-learning-videos]{display:none!important}
-.chemistry-video-first .ev3d-studio{margin:0!important}
-.chemistry-video-first .ev3d-head{padding:8px 12px!important}
-.chemistry-video-first .ev3d-head h3{font-size:.9rem!important}
-.chemistry-video-first .ev3d-layout{grid-template-columns:minmax(0,1.55fr) minmax(245px,.8fr)!important}
-.chemistry-video-first .ev3d-viewport,
-.chemistry-video-first .ev3d-viewport canvas{
-  height:clamp(230px,40vh,330px)!important;
-  min-height:clamp(230px,40vh,330px)!important;
-  max-height:330px!important;
-}
-.chemistry-video-first .ev3d-side{padding:10px!important;gap:7px!important}
-.chemistry-video-first .ev3d-explain{min-height:0!important;font-size:.74rem!important;line-height:1.4!important}
-.chemistry-video-first .ev3d-keypoint{padding:7px!important;font-size:.68rem!important}
-.chemistry-video-first .ev3d-controls{gap:5px!important}
-.chemistry-video-first .ev3d-btn{padding:6px 8px!important;font-size:.68rem!important}
-.chemistry-video-first .ev3d-foot{padding:6px 10px!important;font-size:.6rem!important}
-.chemistry-video-first>.learning-tabs{
-  order:initial;
-  margin:0 0 8px;
-  padding:3px 1px 7px;
-}
+.ev3d-studio.ev3d-chemistry-theme .ev3d-side{padding:14px;gap:10px}
+.ev3d-studio.ev3d-chemistry-theme .ev3d-explain{min-height:0}
 @media(max-width:760px){
-  .chapter-page.chemistry-video-first{
-    width:calc(100% - 16px);
-    padding:5px 0 28px;
+  .ev3d-studio.ev3d-chemistry-theme .ev3d-layout{grid-template-columns:minmax(0,1fr)}
+  .ev3d-studio.ev3d-chemistry-theme .ev3d-viewport,
+  .ev3d-studio.ev3d-chemistry-theme .ev3d-viewport canvas{
+    height:clamp(220px,34vh,300px);
+    min-height:220px!important;
+    max-height:300px;
   }
-  .chemistry-video-first>.chapter-hero{
-    padding:8px 11px;
-    margin-bottom:5px;
-  }
-  .chemistry-video-first>.chapter-hero h1{font-size:1rem}
-  .chemistry-video-first>[data-learning-panel="videos"]{padding:5px!important;margin-bottom:5px}
-  .chemistry-video-first .ev3d-head{padding:7px 9px!important}
-  .chemistry-video-first .ev3d-layout{grid-template-columns:minmax(0,1fr)!important}
-  .chemistry-video-first .ev3d-viewport,
-  .chemistry-video-first .ev3d-viewport canvas{
-    height:clamp(175px,30vh,235px)!important;
-    min-height:clamp(175px,30vh,235px)!important;
-    max-height:235px!important;
-  }
-  .chemistry-video-first .ev3d-side{padding:8px!important;gap:6px!important}
-  .chemistry-video-first .ev3d-step-count{font-size:.62rem}
-  .chemistry-video-first .ev3d-side h4{font-size:.82rem}
-  .chemistry-video-first .ev3d-explain{font-size:.69rem!important;line-height:1.35!important}
-  .chemistry-video-first .ev3d-keypoint{font-size:.64rem!important;padding:6px!important}
-  .chemistry-video-first .ev3d-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .chemistry-video-first .ev3d-btn{min-height:32px!important;padding:5px 7px!important}
-  .chemistry-video-first .ev3d-lang{margin-left:0}
-  .chemistry-video-first .ev3d-foot{font-size:.56rem!important;line-height:1.35}
-  .chemistry-video-first>.learning-tabs{gap:6px;padding-bottom:6px}
-  .chemistry-video-first>.learning-tabs .learning-tab{padding:8px 10px;font-size:.72rem}
-}
-@media(max-height:650px) and (min-width:761px){
-  .chemistry-video-first .ev3d-viewport,
-  .chemistry-video-first .ev3d-viewport canvas{
-    height:220px!important;min-height:220px!important;max-height:220px!important;
-  }
+  .ev3d-studio.ev3d-chemistry-theme .ev3d-side{padding:12px;gap:8px}
+  .ev3d-studio.ev3d-chemistry-theme .ev3d-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ev3d-studio.ev3d-chemistry-theme .ev3d-btn{min-height:36px}
 }
