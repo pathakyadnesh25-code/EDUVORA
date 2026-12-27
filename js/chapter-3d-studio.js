@@ -20,6 +20,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const chapterSlug = (params.get("catalogChapter") || "").toLowerCase();
   const chapterNumber = params.get("chapterNumber") || "";
   const context = (chapterTitle + " " + subject + " " + params.get("exam") + " " + chapterSlug).toLowerCase();
+  // Chemistry Chapter 01 has a dedicated comprehensive concept-film module.
+  if (/chemistry/i.test(subject) && (/some basic concepts of chemistry|some-basic-concepts-of-chemistry/i.test(context) || chapterNumber === "1")) return;
   // Chapters 14–28 are owned by the dedicated formula-reactive Physics lab module.
   if (/physics/i.test(subject) && ((Number(chapterNumber) >= 14 && Number(chapterNumber) <= 28) || /waves?|sound|electric charges|electric field|electrostatic potential|capacitance|current electricity|electric current through|moving charges|magnetic effects of electric current|magnetism and matter|electromagnetic induction|alternating current|electromagnetic waves|ray optics|wave optics|optics|dual nature|atoms?|nuclei|semiconductor|radioactivity|photoelectric|interference|diffraction/.test(context))) return;
   if (/units?[-\s]+and[-\s]+measurements|measurement[-\s]+and[-\s]+units/.test(context) || (chapterNumber === "1" && /physics/i.test(subject))) return;
