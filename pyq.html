@@ -514,6 +514,7 @@
       let archiveRows = [];
       let subjectByChapter = {};
       let performanceByQuestion = {};
+      let studentSignedIn = false;
       const yearSummary = document.querySelector("[data-pyq-year-summary]");
       const progressSummary = document.querySelector("[data-pyq-progress-summary]");
       const resultCount = document.querySelector("[data-pyq-result-count]");
@@ -586,8 +587,7 @@
 
       function renderStudentProgress() {
         if (!progressSummary) return;
-        const userQuestionCount = Object.keys(performanceByQuestion).length;
-        if (!userQuestionCount) {
+        if (!studentSignedIn) {
           progressSummary.hidden = true;
           return;
         }
@@ -617,11 +617,13 @@
 
       async function loadStudentPerformance(client) {
         performanceByQuestion = {};
+        studentSignedIn = false;
         if (!client.auth || !archiveRows.length) return;
         try {
           const { data: authData } = await client.auth.getUser();
           const userId = authData?.user?.id;
           if (!userId) return;
+          studentSignedIn = true;
           const ids = archiveRows.map(row => row.id).filter(Boolean);
           for (let start = 0; start < ids.length; start += 200) {
             const chunk = ids.slice(start, start + 200);
