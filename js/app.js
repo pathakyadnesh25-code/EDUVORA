@@ -167,9 +167,22 @@
     },
 
     select(examId) {
-      const exam = getExam(examId);
+      // Database relations use exam UUIDs, while the front-end catalogue
+      // uses stable slugs (for example "jee-main"). If a caller passes a
+      // database UUID, retain the valid slug from the current page/storage.
+      const pageExamId = new URLSearchParams(window.location.search).get("exam");
+      const savedExamId = this.getSelected();
+      const exam =
+        getExam(examId) ||
+        getExam(pageExamId) ||
+        getExam(savedExamId);
 
       if (!exam) {
+        // A stale UUID must not poison the saved front-end selection.
+        if (/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(examId || ""))) {
+          removeStored(STORAGE_KEYS.selectedExam);
+          return false;
+        }
         console.warn("EDUVORA: Unknown exam:", examId);
         return false;
       }
