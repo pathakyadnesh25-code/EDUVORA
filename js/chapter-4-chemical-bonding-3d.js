@@ -1,0 +1,144 @@
+/* EDUVORA Chemistry Chapter 04 — Chemical Bonding and Molecular Structure.
+   Guided interactive 3D film. Atom labels are attached to their corresponding models.
+   Geometry and orbital pictures are schematic teaching models, not quantum-density calculations. */
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+(() => {
+"use strict";
+const host=document.querySelector("[data-ev3d-studio]");
+if(!host||host.dataset.chemistry04Initialized==="true")return;
+const p=new URLSearchParams(location.search);
+const chapter=(p.get("chapterName")||p.get("catalogChapter")||document.querySelector("[data-learning-chapter-title]")?.textContent||"").toLowerCase();
+const subject=(p.get("subjectName")||document.querySelector("[data-learning-subject]")?.textContent||"").toLowerCase();
+const number=p.get("chapterNumber")||"";
+if(!(/chemistry/.test(subject)||/chemical bonding|molecular structure/.test(chapter))||
+   (number&&number!=="4"&&!/chemical bonding|molecular structure/.test(chapter)))return;
+host.dataset.chemistry04Initialized="true";
+host.classList.add("ev3d-chemistry-theme","ev3d-chemistry-bonding-theme");
+const $=q=>host.querySelector(q),view=$("[data-ev3d-canvas]");
+if(!view)return;
+const lang=$("[data-ev3d-lang]");if(lang)lang.hidden=true;
+const lessons=[
+["Why atoms bond","Atoms combine when the total system can reach a lower-energy, more stable arrangement. Attractive and repulsive interactions both matter.","Bond formation is associated with a favourable energy change.","atoms"],
+["Bond types overview","Compare ionic attraction, shared-electron covalent bonds, coordinate donation and metallic bonding. Hydrogen bonding is a distinct intermolecular or intramolecular interaction.","The model shows representative examples, not a single universal bond mechanism.","bondtypes"],
+["Lewis symbols","Valence electrons are shown as dots around element symbols. Hydrogen has 1, carbon 4, nitrogen 5, oxygen 6, fluorine 7 and neon 8.","Dots represent valence electrons only.","lewis"],
+["Octet and duplet","Sodium transfers one electron to chlorine in the ionic model; hydrogen shares one pair in H₂ to complete a duplet.","The octet rule is a useful model, not a universal law.","octet"],
+["Octet rule exceptions","BF₃ has an incomplete octet; NO has an odd electron count; PCl₅ and SF₆ are traditional expanded-octet examples.","Modern hypervalent bonding is not simply d-orbital expansion.","exceptions"],
+["Ionic bond formation","Sodium (Na) transfers an electron to Chlorine (Cl), forming Na⁺ and Cl⁻. Opposite charges attract.","The crystal is an extended ionic lattice, not an isolated NaCl molecule.","ionic"],
+["Ionic crystal lattice","Alternating sodium and chloride ions form a repeating rock-salt arrangement. Rotate and zoom to inspect neighbouring ions.","Each ion is surrounded by oppositely charged nearest neighbours.","lattice"],
+["Lattice enthalpy","The energy magnitude generally increases with larger ionic charges and shorter interionic distance.","Distinguish negative lattice-formation enthalpy from positive lattice-dissociation enthalpy.","latticeenergy"],
+["Born–Haber cycle","Follow sodium sublimation, ionisation, chlorine bond dissociation, electron gain and lattice formation in a Hess-law energy cycle.","Use one consistent lattice enthalpy sign convention.","bornhaber"],
+["Covalent bonds","Hydrogen, oxygen and nitrogen share one, two and three electron pairs respectively to form single, double and triple bonds.","For comparable atoms, bond order generally rises as bond length falls.","covalent"],
+["Coordinate covalent bond","Nitrogen in ammonia donates its lone pair to H⁺ to form NH₄⁺. Water can donate a lone pair to form H₃O⁺.","After formation, the coordinate bond is not necessarily distinguishable from other covalent bonds.","coordinate"],
+["Lewis structure builder","Choose a molecule to inspect its connectivity, bonding pairs and lone pairs. The electron-pair count is shown with each model.","The displayed Lewis structures are verified teaching examples.","lewisbuilder"],
+["Formal charge","Formal charge = V − L − B/2. For nitrogen in NH₃: 5 − 2 − 6/2 = 0.","The sum of formal charges equals the overall species charge.","formal"],
+["Resonance hybrid","Ozone and carbonate are represented by contributing Lewis structures; the real electronic structure is delocalised.","Atoms stay in place; electron distribution changes.","resonance"],
+["Bond length and bond order","Compare C–C, C=C and C≡C. For comparable bonds between the same atoms, increasing bond order generally shortens the bond.","Molecular environment also affects measured bond lengths.","bondlength"],
+["Bond angle","Explore ideal tetrahedral, trigonal-planar and bent arrangements. Lone pairs compress bond angles in NH₃ and H₂O.","CH₄ 109.5°, NH₃ about 107°, H₂O about 104.5°.","bondangle"],
+["Bond enthalpy","Bond dissociation enthalpy is the energy required to break one mole of a specified gaseous bond homolytically.","Bond enthalpy depends on the molecular environment.","bondenthalpy"],
+["Dipole moment and polarity","Bond dipoles are vectors. In CO₂ and BF₃, symmetry makes the vector sum zero; in H₂O and NH₃ it is non-zero.","Polar bonds do not guarantee a polar molecule.","dipole"],
+["VSEPR: electron domains","Bonding domains and lone pairs repel. A multiple bond counts as one domain in basic VSEPR counting, though it can repel more strongly.","LP–LP > LP–BP > BP–BP in the simple model.","vsepr"],
+["Linear and trigonal planar","BeCl₂ is linear (180°); BF₃ is trigonal planar (120°). Inspect each atom's full name and symbol.","The displayed geometries are idealised textbook structures.","shapes"],
+["Tetrahedral, pyramidal and bent","CH₄ is tetrahedral; NH₃ is trigonal pyramidal; H₂O is bent. Lone pairs reduce the bond angle.","Electron-domain arrangement and molecular shape are different concepts.","shapes"],
+["Trigonal bipyramidal family","PCl₅ is trigonal bipyramidal; SF₄ is see-saw; ClF₃ is T-shaped; XeF₂ is linear.","Lone pairs preferentially occupy equatorial sites in this VSEPR family.","shapes"],
+["Octahedral family","SF₆ is octahedral; BrF₅ is square pyramidal; XeF₄ is square planar.","The latter two have one and two lone pairs respectively.","shapes"],
+["Valence Bond Theory","A covalent bond forms through effective overlap of suitable atomic orbitals with opposite-spin electron pairing.","Greater effective overlap generally gives a stronger bond.","vbt"],
+["Sigma and pi bonds","Head-on overlap forms sigma bonds. Sideways overlap of parallel p orbitals forms pi bonds above and below the internuclear axis.","Double = 1σ + 1π; triple = 1σ + 2π.","sigmapi"],
+["Hybridisation: sp and sp²","sp combines one s and one p orbital to form two linear hybrids. sp² combines one s and two p orbitals to form three trigonal-planar hybrids.","Hybrid orbitals are directed bonding models.","hybrid"],
+["Hybridisation: sp³","One s and three p orbitals form four sp³ hybrids directed tetrahedrally. Lone pairs alter the molecular shape.","CH₄, NH₃ and H₂O have different shapes despite sp³ electron-domain descriptions.","hybrid"],
+["Hypervalent textbook geometries","Traditional sp³d and sp³d² descriptions are often used for trigonal-bipyramidal and octahedral arrangements.","Do not interpret these labels as proof of substantial d-orbital participation; MO descriptions are more appropriate for hypervalent bonding.","hyper"],
+["Molecular Orbital Theory","Atomic orbitals combine across the molecule. Constructive combination gives a lower-energy bonding MO; destructive combination gives an antibonding MO.","The number of MOs formed equals the number of AOs combined.","mot"],
+["MO energy ordering","Compare the second-period MO order for B₂–N₂ with O₂–Ne₂. s–p mixing changes the relative σ2p and π2p order.","Use the correct ordering for the species being filled.","moenergy"],
+["Bond order and magnetic nature","Bond order = (Nᵦ − Nₐ)/2. Unpaired electrons indicate paramagnetism; all paired electrons indicate diamagnetism.","N₂: bond order 3 and diamagnetic; O₂: bond order 2 and paramagnetic.","bondorder"],
+["Why oxygen is paramagnetic","O₂ has two unpaired electrons in the degenerate antibonding π*2p orbitals in its ground-state MO configuration.","This observation is explained by Molecular Orbital Theory.","oxygen"],
+["Hydrogen bonding","Water molecules form hydrogen bonds between H attached to O and a lone-pair-bearing O on a neighbouring molecule.","Hydrogen bonds affect boiling point, viscosity and water's structure.","hbond"],
+["Ice and water network","Ordinary ice has an open hydrogen-bonded structure, making it less dense than liquid water.","The open lattice explains why ice floats.","ice"],
+["Molecular geometry and polarity lab","Switch among representative molecules and inspect their three-dimensional shape, atom labels and net dipole direction.","Geometry and bond polarity together determine molecular polarity.","polaritylab"],
+["Revision: compare bonding models","Lewis, VSEPR, Valence Bond and Molecular Orbital models answer different structural questions.","Choose the model that matches the question being asked.","revision"]
+];
+const element={H:["Hydrogen",1,0xe8f1ff],C:["Carbon",6,0x454b59],N:["Nitrogen",7,0x477bff],O:["Oxygen",8,0xf05b65],F:["Fluorine",9,0x56c878],Na:["Sodium",11,0xc6a5ff],Cl:["Chlorine",17,0x55c878],B:["Boron",5,0xe5b34c],Be:["Beryllium",4,0x63c6b6],P:["Phosphorus",15,0xe39a48],S:["Sulfur",16,0xe8d34e],Xe:["Xenon",54,0x8c85e8],Br:["Bromine",35,0xb77a56]};
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x10152d,15,42);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,9);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;view.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xdce6ff,1.55));const keyLight=new THREE.PointLight(0x6bdcff,48,35);keyLight.position.set(4,5,7);scene.add(keyLight);const rim=new THREE.PointLight(0x987cff,28,28);rim.position.set(-5,-2,4);scene.add(rim);
+const root=new THREE.Group();scene.add(root);let movers=[],i=0,playing=true,elapsed=0,speed=1,rx=0,ry=0,dist=9,drag=false,x0=0,y0=0;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mat=(c,metal=.18,rough=.35)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
+const v=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+function ball(r,c,x,y,z=0){const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat(c,.25,.25));o.position.set(x,y,z);root.add(o);return o;}
+function rod(a,b,r=.035,c=0x9aa9cf){const d=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),12),mat(c));o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(v(0,1),d.normalize());root.add(o);return o;}
+function line(a,b,c=0x9b8bff){const o=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.8}));root.add(o);return o;}
+function ring(r,c,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.TorusGeometry(r,.025,8,64),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.78}));o.position.set(x,y,z);root.add(o);return o;}
+function labelSprite(text){const canvas=document.createElement("canvas");canvas.width=512;canvas.height=112;const ctx=canvas.getContext("2d");ctx.fillStyle="rgba(8,15,38,.94)";ctx.strokeStyle="rgba(139,178,255,.95)";ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(5,5,502,102,20);ctx.fill();ctx.stroke();ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,256,56,470);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));s.scale.set(1.4,.31,1);return s;}
+function atom(sym,x,y,z=0,r=.34){const info=element[sym]||[sym,0,0x9ab4ff],g=new THREE.Group();g.position.set(x,y,z);root.add(g);const sphere=new THREE.Mesh(new THREE.SphereGeometry(r,28,20),mat(info[2],.3,.22));g.add(sphere);const label=labelSprite(info[0]+" ("+sym+")");label.position.set(0,-r-.32,.05);g.add(label);g.userData={symbol:sym,name:info[0],atomicNumber:info[1]};return g;}
+function bond(a,b,order=1){const start=a.position,end=b.position,dir=new THREE.Vector3().subVectors(end,start),perp=new THREE.Vector3(-dir.y,dir.x,0).normalize().multiplyScalar(.075);for(let n=0;n<order;n++){const off=(n-(order-1)/2)*.13;rod(start.clone().add(perp.clone().multiplyScalar(n-(order-1)/2)),end.clone().add(perp.clone().multiplyScalar(n-(order-1)/2)),.035,n===0?0xc4d6ff:0x8b9ee0);}}
+function reset(){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});root.clear();movers=[];root.rotation.set(0,0,0);rx=ry=0;}
+function molecule(spec,scale=1){const nodes=spec.map(a=>atom(a[0],a[1]*scale,a[2]*scale,a[3]||0,a[4]||.3));spec.forEach((a,j)=>{if(a[5]!==undefined&&nodes[a[5]])bond(nodes[j],nodes[a[5]],a[6]||1);});return nodes;}
+function electronPair(x,y,c=0x76e5ff){const a=ball(.065,c,x-.09,y),b=ball(.065,c,x+.09,y);return [a,b];}
+function build(k){
+ reset();
+ if(k==="atoms"){const specs=[["H",-2.8,0],["O",-1.65,0],["C",-.45,0],["N",.75,0],["Na",2,0],["Cl",3.05,0]];specs.forEach(([s,x,y])=>{const a=atom(s,x,y,0,.27);ring(.45,0x6c85bb,x,y);});}
+ else if(k==="bondtypes"){const a=atom("Na",-2,0),b=atom("Cl",-1,0);line(v(-1.4,0),v(1,0),0xffca72);const c=atom("H",1.5,.5),d=atom("H",2.3,.5);bond(c,d);const e=atom("C",1.5,-1.1),f=atom("O",2.4,-1.1);bond(e,f,2);}
+ else if(k==="lewis"||k==="octet"||k==="exceptions"){const symbols=k==="lewis"?["C","N","O","F"]:k==="octet"?["Na","Cl","H"]:["B","N","P","S"];symbols.forEach((s,j)=>{const x=(j-(symbols.length-1)/2)*1.65,a=atom(s,x,0,0,.3),val={H:1,C:4,N:5,O:6,F:7,Na:1,Cl:7,B:3,P:5,S:6}[s]||0;for(let q=0;q<val;q++){const ang=q/Math.max(val,1)*Math.PI*2;const d=ball(.055,0x7de7ff,x+Math.cos(ang)*.52,Math.sin(ang)*.52);}});}
+ else if(k==="ionic"||k==="lattice"){if(k==="ionic"){const na=atom("Na",-1.6,0,0,.4),cl=atom("Cl",1.6,0,0,.48);ring(.72,0x9b83ff,-1.6);ring(.9,0x63dfff,1.6);const e=ball(.08,0xffd66f,-1.1,.25,.2);movers.push(t=>e.position.lerpVectors(v(-1.1,.25,.2),v(1.1,.25,.2),.5+.5*Math.sin(t*1.5)));line(v(-.9,0),v(.9,0),0xffd66f);}else{for(let x=-2;x<=2;x++)for(let y=-1;y<=1;y++){const sym=(x+y)%2===0?"Na":"Cl";atom(sym,x*.9,y*.9,0,sym==="Na"?.22:.27);}}}
+ else if(k==="latticeenergy"||k==="bornhaber"){const steps=k==="bornhaber"?["Na(s)","Na(g)","Na⁺(g)","Cl(g)","Cl⁻(g)","NaCl(s)"]:["low charge","high charge","large ions","small ions"];steps.forEach((s,j)=>{const x=-2.7+j*(5.4/(steps.length-1));const b=ball(.19,k==="bornhaber"?[0x61c8ee,0x7b9af0,0xffbd69,0x65c7a8,0x9c83f0,0xff8a9d][j]:j<2?0x65c7ee:0xffbd69,x,0);const l=labelSprite(s);l.position.set(x,-.48,0);root.add(l);if(j)line(v(x-5.4/(steps.length-1),0),v(x,0),0x8d9bd1);});}
+ else if(k==="covalent"||k==="coordinate"||k==="lewisbuilder"){const choices=k==="covalent"?["H2","O2","N2","Cl2"]:k==="coordinate"?["NH4+","H3O+"]:["H2O","NH3","CH4","CO2","BF3"];const sel=document.createElement("select");sel.setAttribute("aria-label","Choose molecule");choices.forEach(q=>{const o=document.createElement("option");o.value=q;o.textContent=q;sel.append(o);});tools.querySelector("[data-molecule-picker]")?.replaceWith(sel);sel.dataset.moleculePicker="";sel.addEventListener("change",()=>drawMolecule(sel.value));drawMolecule(choices[0]);}
+ else if(k==="formal"){const n=atom("N",0,0);for(let j=0;j<3;j++){const a=atom("H",Math.cos(j*2*Math.PI/3)*1.2,Math.sin(j*2*Math.PI/3)*1.2);bond(n,a);}electronPair(.55,.52);const t=labelSprite("FC = 5 − 2 − 6/2 = 0");t.position.set(0,-1.8,0);root.add(t);}
+ else if(k==="resonance"){const c=atom("C",0,0,0,.32);for(let j=0;j<3;j++){const ang=j*2*Math.PI/3-Math.PI/2,o=atom("O",Math.cos(ang)*1.65,Math.sin(ang)*1.65,0,.27);bond(c,o,j===0?2:1);}const note=labelSprite("CO₃²⁻ · 3 equivalent contributors");note.position.set(0,-2.3,0);root.add(note);for(let j=0;j<3;j++){const q=ring(.15,0x75e5ff,Math.cos(j*2.09)*1.65,Math.sin(j*2.09)*1.65);movers.push(t=>q.rotation.z=t*.7+j);}}
+ else if(k==="bondlength"){["C","C","C","C","C","C"].forEach((s,j)=>{const x=-2.7+j*1.08;atom(s,x,0,0,.24);if(j%2)rod(v(x-.8,0),v(x+.8,0),.04,0xffc66d);});}
+ else if(k==="bondangle"){const c=atom("C",0,0,0,.32);for(let j=0;j<4;j++){const a=j*Math.PI/2+Math.PI/4,h=atom("H",Math.cos(a)*1.35,Math.sin(a)*1.35,0,.2);bond(c,h);}ring(1.4,0x70dfff);}
+ else if(k==="bondenthalpy"){for(let j=0;j<3;j++){const x=-2+j*2;const a=atom("C",x-.4,0),b=atom("C",x+.4,0);bond(a,b,j+1);const l=labelSprite(["single","double","triple"][j]);l.position.set(x,-.85,0);root.add(l);}}
+ else if(k==="dipole"||k==="polaritylab"){const sets=k==="dipole"?["CO2","BF3","H2O","NH3"]:["H2O","CO2","CH4","BF3"];sets.forEach((s,j)=>{const x=(j-1.5)*1.8;const center=atom(s==="H2O"?"O":s==="NH3"?"N":s==="BF3"?"B":"C",x,0,0,.27);const count=s==="CO2"?2:s==="BF3"?3:s==="CH4"?4:2;for(let q=0;q<count;q++){const a=q/count*Math.PI*2+(s==="H2O"?-.8:0),sym=s==="CO2"?"O":s==="BF3"?"F":"H",o=atom(sym,x+Math.cos(a)*.8,Math.sin(a)*.8,0,.18);bond(center,o);}const label=labelSprite(s+" · "+(s==="CO2"||s==="CH4"||s==="BF3"?"non-polar":"polar"));label.position.set(x,-1.3,0);root.add(label);});}
+ else if(k==="vsepr"||k==="shapes"){drawShape(["BeCl2","BF3","CH4","NH3","H2O","PCl5","SF4","ClF3","XeF2","SF6","BrF5","XeF4"][i%12]);}
+ else if(k==="vbt"||k==="sigmapi"){const c1=ball(.55,0x69dfff,-1,0),c2=ball(.55,0xa78bfa,1,0);if(k==="vbt"){ring(.8,0x65dfff,-1);ring(.8,0xa78bfa,1);rod(v(-.5,0),v(.5,0),.12,0xffd16d);}else{const s=ball(.42,0x69dfff,-1,0),t=ball(.42,0xa78bfa,1,0);rod(v(-.55,0),v(.55,0),.08,0xffd16d);const pi1=ball(.28,0x67dfff,0,.7),pi2=ball(.28,0x67dfff,0,-.7);pi1.scale.set(1.4,.55,.55);pi2.scale.set(1.4,.55,.55);}}
+ else if(k==="hybrid"||k==="hyper"){const type=["sp","sp²","sp³","sp³d","sp³d²"][Math.min(4,i-24)];const n=type==="sp"?2:type==="sp²"?3:type==="sp³"?4:type==="sp³d"?5:6;for(let j=0;j<n;j++){const a=j/n*Math.PI*2,y=type==="sp"?0:type==="sp³d"&&j===4?1.3:Math.sin(a),x=type==="sp"?((j?1:-1)*1.7):Math.cos(a)*1.45;const b=ball(.23,[0x65dfff,0xa78bfa,0xffbd69,0x63c9a8,0xf080a4,0x9e9af7][j],x,y);const l=labelSprite(type+" hybrid");l.position.set(x,y-.42,0);root.add(l);}ball(.25,0xffffff,0,0,.3);}
+ else if(k==="mot"||k==="moenergy"||k==="bondorder"||k==="oxygen"){const levels=[-1.7,-1,-.3,.45,1.1,1.75];levels.forEach((y,j)=>{const w=j===2||j===3?2.2:1.25;rod(v(-w,y),v(w,y),.035,j%2?0xf2a56d:0x68dfff);const label=labelSprite(["σ 1s","σ* 1s","σ 2s / π 2p","π 2p / σ 2p","π* 2p","σ* 2p"][j]);label.position.set(0,y+.23,0);root.add(label);});const electrons=k==="oxygen"?[[-.8,1.2],[.8,1.2]]:k==="bondorder"?[[-.8,1.2],[.8,1.2]]:[];electrons.forEach(([x,y])=>{const e=ball(.08,0xffd36d,x,y,.2);movers.push(t=>e.position.y=y+Math.sin(t*2)*.08);});}
+ else if(k==="hbond"||k==="ice"){const coords=k==="ice"?[[0,0],[-1,1],[1,1],[-1,-1],[1,-1],[-2,0],[2,0]]:[[0,0],[-1.8,.3],[1.8,.3],[0,1.6]];const oxy=[];coords.forEach(([x,y])=>{const o=atom("O",x,y,0,.3);oxy.push(o);const h1=atom("H",x-.36,y-.55,0,.16),h2=atom("H",x+.36,y-.55,0,.16);bond(o,h1);bond(o,h2);});for(let j=1;j<oxy.length;j++)line(oxy[0].position.clone().add(v(0,.4)),oxy[j].position.clone().add(v(0,.4)),0x67dfff);}
+ else if(k==="revision"){const labels=["Lewis","VSEPR","VB","MO","H-bond"];labels.forEach((s,j)=>{const x=-2.4+j*1.2;ball(.28,[0x65dfff,0xa78bfa,0xffbd69,0x63c9a8,0xf080a4][j],x,0);const l=labelSprite(s);l.position.set(x,-.55,0);root.add(l);});}
+}
+function drawMolecule(name){
+ reset();const center=atom(name==="NH3"?"N":name==="H2O"?"O":name==="BF3"?"B":name==="CO2"?"C":name==="H3O+"?"O":name==="NH4+"?"N":"H",0,0,0,.33);
+ const maps={
+ "H2":[["H",-0.55,0],["H",.55,0]],
+ "O2":[["O",-.75,0],["O",.75,0]],
+ "N2":[["N",-.75,0],["N",.75,0]],
+ "Cl2":[["Cl",-.75,0],["Cl",.75,0]],
+ "NH4+":[["H",0,1.1],["H",1.1,0],["H",0,-1.1],["H",-1.1,0]],
+ "H3O+":[["H",0,1.1],["H",1.1,-.5],["H",-1.1,-.5]],
+ "H2O":[["H",-1,.5],["H",1,.5]],
+ "NH3":[["H",0,1.1],["H",1,-.6],["H",-1,-.6]],
+ "CH4":[["H",0,1.2],["H",1.1,0],["H",0,-1.2],["H",-1.1,0]],
+ "CO2":[["O",-1.4,0],["O",1.4,0]],
+ "BF3":[["F",0,1.25],["F",1.1,-.65],["F",-1.1,-.65]]
+ };
+ const atoms=maps[name]||maps.H2;atoms.forEach((q,j)=>{const a=atom(q[0],q[1],q[2],0,.22);bond(center,a,name==="O2"?2:name==="N2"?3:name==="CO2"?2:1);});
+ if(name==="NH3"||name==="H2O")electronPair(.45,-.25,0xffcf70);
+ const caption=labelSprite(name+" · molecular model");caption.position.set(0,-2,0);root.add(caption);
+}
+function drawShape(name){
+ reset();const defs={
+ "BeCl2":["Be","Cl",2,"linear"],"BF3":["B","F",3,"trigonal planar"],"CH4":["C","H",4,"tetrahedral"],"NH3":["N","H",3,"trigonal pyramidal"],"H2O":["O","H",2,"bent"],"PCl5":["P","Cl",5,"trigonal bipyramidal"],"SF4":["S","F",4,"see-saw"],"ClF3":["Cl","F",3,"T-shaped"],"XeF2":["Xe","F",2,"linear"],"SF6":["S","F",6,"octahedral"],"BrF5":["Br","F",5,"square pyramidal"],"XeF4":["Xe","F",4,"square planar"]};
+ const [central,outer,n,shape]=defs[name];const c=atom(central,0,0,0,.35);let pts=[];
+ if(name==="BeCl2"||name==="XeF2")pts=[[-1.7,0,0],[1.7,0,0]];
+ else if(name==="BF3"||name==="ClF3"||name==="SF4"||name==="PCl5")pts=Array.from({length:n},(_,j)=>{const a=j*Math.PI*2/n-Math.PI/2;return [Math.cos(a)*1.55,Math.sin(a)*1.55,j===n-1&&name==="PCl5"?1.25:0];});
+ else if(name==="CH4"||name==="NH3"||name==="H2O")pts=name==="CH4"?[[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]].map(q=>q.map(v=>v*.9)):[[0,1.35,0],[1.1,-.7,.3],[-1.1,-.7,-.3]].slice(0,n);
+ else if(name==="SF6"||name==="BrF5"||name==="XeF4")pts=[[1.45,0,0],[-1.45,0,0],[0,1.45,0],[0,-1.45,0],[0,0,1.45],[0,0,-1.45]].slice(0,n);
+ pts.forEach(q=>{const a=atom(outer,q[0],q[1],q[2],.23);bond(c,a);});
+ const l=labelSprite(name+" · "+shape);l.position.set(0,-2.15,0);root.add(l);
+ const lone=name==="NH3"?1:name==="H2O"?2:name==="SF4"?1:name==="ClF3"?2:name==="XeF2"?3:name==="BrF5"?1:name==="XeF4"?2:0;
+ for(let j=0;j<lone;j++){const a=j/lone*Math.PI*2;electronPair(Math.cos(a)*.55,Math.sin(a)*.55,0xffcc6b);}
+}
+const title=$("[data-ev3d-title]"),desc=$("[data-ev3d-explanation]"),point=$("[data-ev3d-keypoint]"),count=$("[data-ev3d-count]"),bar=$("[data-ev3d-progress]"),prev=$("[data-ev3d-prev]"),next=$("[data-ev3d-next]"),play=$("[data-ev3d-play]"),resetBtn=$("[data-ev3d-reset]");
+const tools=document.createElement("div");tools.className="ev3d-chemistry-tools";tools.innerHTML='<label>Playback speed <select aria-label="Playback speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><label data-picker-wrap>Model <select data-molecule-picker aria-label="Choose model"><option>Use lesson controls</option></select></label><span>36 guided lessons · drag to rotate · scroll to zoom</span>';$(".ev3d-side").appendChild(tools);tools.querySelector("select[aria-label='Playback speed']").addEventListener("change",e=>speed=Number(e.target.value)||1);
+function show(){const lesson=lessons[i];title.textContent=String(i+1).padStart(2,"0")+" · "+lesson[0];desc.textContent=lesson[1];point.textContent=lesson[2];count.textContent="LESSON "+(i+1)+" / "+lessons.length;bar.style.width=((i+1)/lessons.length*100)+"%";prev.disabled=i===0;next.disabled=i===lessons.length-1;tools.querySelector("[data-molecule-picker]").replaceChildren(new Option("Use lesson model",""));build(lesson[3]);elapsed=0;}
+function step(n){i=Math.max(0,Math.min(lessons.length-1,n));show();}
+function setPlay(v){playing=v;play.textContent=v?"Pause film":"Play film";play.setAttribute("aria-pressed",String(v));}
+prev.addEventListener("click",()=>step(i-1));next.addEventListener("click",()=>step(i+1));play.addEventListener("click",()=>setPlay(!playing));resetBtn.textContent="Replay film";resetBtn.addEventListener("click",()=>{dist=9;camera.position.z=dist;setPlay(true);step(0);});
+renderer.domElement.addEventListener("pointerdown",e=>{drag=true;x0=e.clientX;y0=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
+renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;ry+=(e.clientX-x0)*.006;rx+=(e.clientY-y0)*.006;x0=e.clientX;y0=e.clientY;});
+renderer.domElement.addEventListener("pointerup",()=>drag=false);renderer.domElement.addEventListener("pointercancel",()=>drag=false);
+renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(5.5,Math.min(14,dist+Math.sign(e.deltaY)*.5));camera.position.z=dist;},{passive:false});
+function resize(){const w=view.clientWidth||640,h=view.clientHeight||320;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+const observer=new ResizeObserver(resize);observer.observe(view);let last=performance.now();
+function render(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden){if(playing&&!reduced){elapsed+=dt*speed;if(elapsed>18&&i<lessons.length-1)step(i+1);movers.forEach(fn=>fn(now/1000*speed));}root.rotation.x+=(rx-root.rotation.x)*.06;root.rotation.y+=(ry-root.rotation.y)*.06;renderer.render(scene,camera);}requestAnimationFrame(render);}
+show();setPlay(!reduced);resize();requestAnimationFrame(render);window.addEventListener("pagehide",()=>{observer.disconnect();renderer.dispose();},{once:true});
+})();
