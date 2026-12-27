@@ -25,6 +25,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const viewport = $("[data-ev3d-canvas]");
   if (!viewport) return;
   host.classList.add("ev3d-chemistry-theme");
+  const languageButton = host.querySelector("[data-ev3d-lang]");
+  if (languageButton) languageButton.hidden = true;
 
   const lessons = [
     ["01 · Chemistry around us","What does chemistry study?","Chemistry studies matter—its composition, structure and properties—and the transformations it undergoes, including associated energy changes. Medicines, food, agriculture, materials, fuels and clean water all use chemical knowledge.","Matter → structure → properties → transformation","intro"],
