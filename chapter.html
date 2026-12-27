@@ -251,7 +251,8 @@
   <link rel="stylesheet" href="css/chapter-13-oscillations-3d.css">
   <link rel="stylesheet" href="css/chapter-1-basic-concepts-chemistry-3d.css?v=chemistry-01-tabbed-20261227">
   <link rel="stylesheet" href="css/chapter-2-structure-atom-3d.css?v=chemistry-02-tabbed-20261227">
-  <link rel="stylesheet" href="css/chapter-3-classification-elements-periodicity-3d.css?v=chemistry-03-tabbed-20261227">\n  <link rel="stylesheet" href="css/chapter-4-chemical-bonding-3d.css?v=chemistry-04-tabbed-20261227">
+  <link rel="stylesheet" href="css/chapter-3-classification-elements-periodicity-3d.css?v=chemistry-03-tabbed-20261227">
+  <link rel="stylesheet" href="css/chapter-4-chemical-bonding-3d.css?v=chemistry-04-tabbed-20261227">
 </head>
 
 <body>
@@ -663,7 +664,8 @@
       // Load Three.js only when the Videos tab is opened, so the chapter page
       // itself can render without waiting for the 3D engine and CDN.
       const isChemistryStructureAtom = chapterTitle.includes("structure of atom") || params.get("catalogChapter") === "structure-of-atom" || (params.get("chapterNumber") === "2" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));
-      const isChemistryPeriodicity = chapterTitle.includes("classification of elements") || chapterTitle.includes("periodicity in properties") || params.get("catalogChapter") === "classification-of-elements-and-periodicity-in-properties" || (params.get("chapterNumber") === "3" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));\n      const isChemistryBonding = chapterTitle.includes("chemical bonding") || chapterTitle.includes("molecular structure") || params.get("catalogChapter") === "chemical-bonding-and-molecular-structure" || (params.get("chapterNumber") === "4" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));
+      const isChemistryPeriodicity = chapterTitle.includes("classification of elements") || chapterTitle.includes("periodicity in properties") || params.get("catalogChapter") === "classification-of-elements-and-periodicity-in-properties" || (params.get("chapterNumber") === "3" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));
+      const isChemistryBonding = chapterTitle.includes("chemical bonding") || chapterTitle.includes("molecular structure") || params.get("catalogChapter") === "chemical-bonding-and-molecular-structure" || (params.get("chapterNumber") === "4" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));
       let chemistryFilmPromise = null;
       function loadChemistryFilm() {
         const modulePath = isChemistryBonding ? "./js/chapter-4-chemical-bonding-3d.js?v=chemistry-04-lazy-20261227" : isChemistryPeriodicity ? "./js/chapter-3-classification-elements-periodicity-3d.js?v=chemistry-03-lazy-20261227" : isChemistryStructureAtom ? "./js/chapter-2-structure-atom-3d.js?v=chemistry-02-lazy-20261227" : "./js/chapter-1-basic-concepts-chemistry-3d.js?v=chemistry-01-lazy-20261227";
