@@ -754,9 +754,13 @@
           };
           const filteredRows = archiveRows.filter(row =>
             (selectedYear === "all" || Number(row.exam_year) === Number(selectedYear)) &&
-            (selectedSubject === "all" ||
-              String(subjectByChapter[row.chapter_id] || "").toLowerCase() === subjectNames[selectedSubject].toLowerCase())
+            (selectedSubject === "all" || !subjectByChapter[row.chapter_id] ||
+              String(subjectByChapter[row.chapter_id]).toLowerCase() === subjectNames[selectedSubject].toLowerCase())
           );
+
+          await loadStudentPerformance(client);
+          renderYearSummary();
+          renderStudentProgress();
 
           if (!filteredRows.length) {
             showState(
@@ -765,10 +769,6 @@
             );
             return;
           }
-
-          await loadStudentPerformance(client);
-          renderYearSummary();
-          renderStudentProgress();
 
           const learning = window.EDUVORA_LEARNING;
           if (!learning?.renderQuestionCard) {
