@@ -115,6 +115,7 @@ function drawMolecule(name){
  const nodes=atoms.map((q,j)=>atom(q[0],q[1],q[2],0,j===0&&atoms.length>2?.32:.23));
  const pairs=name==="O2"?[[0,1,2]]:name==="N2"?[[0,1,3]]:name==="CO2"?[[0,1,2],[0,2,2]]:atoms.length===2?[[0,1,1]]:atoms.slice(1).map((_,j)=>[0,j+1,1]);
  pairs.forEach(([a,b,order])=>bond(nodes[a],nodes[b],order));
+ if(["H2","O2","N2","Cl2"].includes(name)){const order=name==="O2"?2:name==="N2"?3:1;for(let j=0;j<order;j++){const e1=ball(.05,0xffd36d,0,.12,0),e2=ball(.05,0xffd36d,0,-.12,0);movers.push(t=>{const a=t*1.8+j*2.1;e1.position.set(0,Math.cos(a)*.16,Math.sin(a)*.16);e2.position.set(0,-Math.cos(a)*.16,-Math.sin(a)*.16);});}}
  if(name==="NH3"||name==="H2O"||name==="H3O+")electronPair(.48,-.28,0xffcf70);
  const caption=labelSprite(name+" · molecular model");caption.position.set(0,-2,0);root.add(caption);
 }
