@@ -553,6 +553,7 @@
       const { error } = await supabase.from(CONFIG.questionPerformanceTable).upsert(record, { onConflict: 'student_id,question_id' });
       if (error) throw error;
       dispatch(EVENTS.updated, { questionPerformance: record });
+      window.dispatchEvent(new CustomEvent("eduvora:questionperformancesaved", { detail: { questionPerformance: record } }));
       return { success: true, data: record };
     } catch (error) {
       console.error('[EDUVORA Tracker] Question performance save failed:', error);
