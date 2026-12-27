@@ -96,32 +96,43 @@ function build(k){
  else if(k==="revision"){const labels=["Lewis","VSEPR","VB","MO","H-bond"];labels.forEach((s,j)=>{const x=-2.4+j*1.2;ball(.28,[0x65dfff,0xa78bfa,0xffbd69,0x63c9a8,0xf080a4][j],x,0);const l=labelSprite(s);l.position.set(x,-.55,0);root.add(l);});}
 }
 function drawMolecule(name){
- reset();const center=atom(name==="NH3"?"N":name==="H2O"?"O":name==="BF3"?"B":name==="CO2"?"C":name==="H3O+"?"O":name==="NH4+"?"N":"H",0,0,0,.33);
+ reset();
  const maps={
- "H2":[["H",-0.55,0],["H",.55,0]],
+ "H2":[["H",-0.7,0],["H",.7,0]],
  "O2":[["O",-.75,0],["O",.75,0]],
  "N2":[["N",-.75,0],["N",.75,0]],
  "Cl2":[["Cl",-.75,0],["Cl",.75,0]],
- "NH4+":[["H",0,1.1],["H",1.1,0],["H",0,-1.1],["H",-1.1,0]],
- "H3O+":[["H",0,1.1],["H",1.1,-.5],["H",-1.1,-.5]],
- "H2O":[["H",-1,.5],["H",1,.5]],
- "NH3":[["H",0,1.1],["H",1,-.6],["H",-1,-.6]],
- "CH4":[["H",0,1.2],["H",1.1,0],["H",0,-1.2],["H",-1.1,0]],
- "CO2":[["O",-1.4,0],["O",1.4,0]],
- "BF3":[["F",0,1.25],["F",1.1,-.65],["F",-1.1,-.65]]
+ "NH4+":[["N",0,0],["H",0,1.15],["H",1.15,0],["H",0,-1.15],["H",-1.15,0]],
+ "H3O+":[["O",0,0],["H",0,1.15],["H",1.05,-.58],["H",-1.05,-.58]],
+ "H2O":[["O",0,0],["H",-.78,.95],["H",.78,.95]],
+ "NH3":[["N",0,0],["H",0,1.15],["H",1.08,-.58],["H",-1.08,-.58]],
+ "CH4":[["C",0,0],["H",0,1.2],["H",1.1,0],["H",0,-1.2],["H",-1.1,0]],
+ "CO2":[["C",0,0],["O",-1.35,0],["O",1.35,0]],
+ "BF3":[["B",0,0],["F",0,1.25],["F",1.08,-.62],["F",-1.08,-.62]]
  };
- const atoms=maps[name]||maps.H2;atoms.forEach((q,j)=>{const a=atom(q[0],q[1],q[2],0,.22);bond(center,a,name==="O2"?2:name==="N2"?3:name==="CO2"?2:1);});
- if(name==="NH3"||name==="H2O")electronPair(.45,-.25,0xffcf70);
+ const atoms=maps[name]||maps.H2;
+ const nodes=atoms.map((q,j)=>atom(q[0],q[1],q[2],0,j===0&&atoms.length>2?.32:.23));
+ const pairs=name==="O2"?[[0,1,2]]:name==="N2"?[[0,1,3]]:name==="CO2"?[[0,1,2],[0,2,2]]:atoms.length===2?[[0,1,1]]:atoms.slice(1).map((_,j)=>[0,j+1,1]);
+ pairs.forEach(([a,b,order])=>bond(nodes[a],nodes[b],order));
+ if(name==="NH3"||name==="H2O"||name==="H3O+")electronPair(.48,-.28,0xffcf70);
  const caption=labelSprite(name+" · molecular model");caption.position.set(0,-2,0);root.add(caption);
 }
 function drawShape(name){
- reset();const defs={
- "BeCl2":["Be","Cl",2,"linear"],"BF3":["B","F",3,"trigonal planar"],"CH4":["C","H",4,"tetrahedral"],"NH3":["N","H",3,"trigonal pyramidal"],"H2O":["O","H",2,"bent"],"PCl5":["P","Cl",5,"trigonal bipyramidal"],"SF4":["S","F",4,"see-saw"],"ClF3":["Cl","F",3,"T-shaped"],"XeF2":["Xe","F",2,"linear"],"SF6":["S","F",6,"octahedral"],"BrF5":["Br","F",5,"square pyramidal"],"XeF4":["Xe","F",4,"square planar"]};
- const [central,outer,n,shape]=defs[name];const c=atom(central,0,0,0,.35);let pts=[];
+ reset();
+ const defs={
+ "BeCl2":["Be","Cl","linear"],"BF3":["B","F","trigonal planar"],"CH4":["C","H","tetrahedral"],"NH3":["N","H","trigonal pyramidal"],"H2O":["O","H","bent"],"PCl5":["P","Cl","trigonal bipyramidal"],"SF4":["S","F","see-saw"],"ClF3":["Cl","F","T-shaped"],"XeF2":["Xe","F","linear"],"SF6":["S","F","octahedral"],"BrF5":["Br","F","square pyramidal"],"XeF4":["Xe","F","square planar"]};
+ const [central,outer,shape]=defs[name],c=atom(central,0,0,0,.35);let pts=[];
  if(name==="BeCl2"||name==="XeF2")pts=[[-1.7,0,0],[1.7,0,0]];
- else if(name==="BF3"||name==="ClF3"||name==="SF4"||name==="PCl5")pts=Array.from({length:n},(_,j)=>{const a=j*Math.PI*2/n-Math.PI/2;return [Math.cos(a)*1.55,Math.sin(a)*1.55,j===n-1&&name==="PCl5"?1.25:0];});
- else if(name==="CH4"||name==="NH3"||name==="H2O")pts=name==="CH4"?[[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]].map(q=>q.map(v=>v*.9)):[[0,1.35,0],[1.1,-.7,.3],[-1.1,-.7,-.3]].slice(0,n);
- else if(name==="SF6"||name==="BrF5"||name==="XeF4")pts=[[1.45,0,0],[-1.45,0,0],[0,1.45,0],[0,-1.45,0],[0,0,1.45],[0,0,-1.45]].slice(0,n);
+ else if(name==="BF3")pts=[[0,1.5,0],[1.3,-.75,0],[-1.3,-.75,0]];
+ else if(name==="CH4")pts=[[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]].map(q=>q.map(z=>z*.88));
+ else if(name==="NH3")pts=[[0,1.25,.15],[1.08,-.62,-.15],[-1.08,-.62,-.15]];
+ else if(name==="H2O"){const a=104.5*Math.PI/180;pts=[[-Math.sin(a/2)*1.5,Math.cos(a/2)*1.5,0],[Math.sin(a/2)*1.5,Math.cos(a/2)*1.5,0]];}
+ else if(name==="PCl5")pts=[[0,0,1.55],[0,0,-1.55],[1.5,0,0],[-.75,1.3,0],[-.75,-1.3,0]];
+ else if(name==="SF4")pts=[[0,0,1.5],[0,0,-1.5],[1.5,0,0],[-.75,-1.3,0]];
+ else if(name==="ClF3")pts=[[0,0,1.5],[0,0,-1.5],[1.5,0,0]];
+ else if(name==="SF6")pts=[[1.45,0,0],[-1.45,0,0],[0,1.45,0],[0,-1.45,0],[0,0,1.45],[0,0,-1.45]];
+ else if(name==="BrF5")pts=[[1.45,0,0],[-1.45,0,0],[0,1.45,0],[0,-1.45,0],[0,0,1.45]];
+ else if(name==="XeF4")pts=[[1.45,0,0],[-1.45,0,0],[0,1.45,0],[0,-1.45,0]];
  pts.forEach(q=>{const a=atom(outer,q[0],q[1],q[2],.23);bond(c,a);});
  const l=labelSprite(name+" · "+shape);l.position.set(0,-2.15,0);root.add(l);
  const lone=name==="NH3"?1:name==="H2O"?2:name==="SF4"?1:name==="ClF3"?2:name==="XeF2"?3:name==="BrF5"?1:name==="XeF4"?2:0;
