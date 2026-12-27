@@ -252,7 +252,7 @@
   <link rel="stylesheet" href="css/chapter-1-basic-concepts-chemistry-3d.css?v=chemistry-01-tabbed-20261227">
   <link rel="stylesheet" href="css/chapter-2-structure-atom-3d.css?v=chemistry-02-tabbed-20261227">
   <link rel="stylesheet" href="css/chapter-3-classification-elements-periodicity-3d.css?v=chemistry-03-tabbed-20261227">
-  <link rel="stylesheet" href="css/chapter-4-chemical-bonding-3d.css?v=chemistry-04-tabbed-20261227-v2">
+  <link rel="stylesheet" href="css/chapter-4-chemical-bonding-3d.css?v=chemistry-04-tabbed-20261227-v3">
 </head>
 
 <body>
@@ -668,7 +668,7 @@
       const isChemistryBonding = chapterTitle.includes("chemical bonding") || chapterTitle.includes("molecular structure") || params.get("catalogChapter") === "chemical-bonding-and-molecular-structure" || (params.get("chapterNumber") === "4" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));
       let chemistryFilmPromise = null;
       function loadChemistryFilm() {
-        const modulePath = isChemistryBonding ? "./js/chapter-4-chemical-bonding-3d.js?v=chemistry-04-lazy-20261227-v2" : isChemistryPeriodicity ? "./js/chapter-3-classification-elements-periodicity-3d.js?v=chemistry-03-lazy-20261227" : isChemistryStructureAtom ? "./js/chapter-2-structure-atom-3d.js?v=chemistry-02-lazy-20261227" : "./js/chapter-1-basic-concepts-chemistry-3d.js?v=chemistry-01-lazy-20261227";
+        const modulePath = isChemistryBonding ? "./js/chapter-4-chemical-bonding-3d.js?v=chemistry-04-lazy-20261227-v3" : isChemistryPeriodicity ? "./js/chapter-3-classification-elements-periodicity-3d.js?v=chemistry-03-lazy-20261227" : isChemistryStructureAtom ? "./js/chapter-2-structure-atom-3d.js?v=chemistry-02-lazy-20261227" : "./js/chapter-1-basic-concepts-chemistry-3d.js?v=chemistry-01-lazy-20261227";
         if ((!isChemistryBasics && !isChemistryStructureAtom && !isChemistryPeriodicity && !isChemistryBonding) || chemistryFilmPromise) return chemistryFilmPromise;
         const studio = document.querySelector("[data-ev3d-studio]");
         const title = studio?.querySelector("[data-ev3d-title]");
