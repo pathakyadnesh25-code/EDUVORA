@@ -86,7 +86,7 @@ function build(k){
  else if(k==="formal"){const n=atom("N",0,0);for(let j=0;j<3;j++){const a=atom("H",Math.cos(j*2*Math.PI/3)*1.2,Math.sin(j*2*Math.PI/3)*1.2);bond(n,a);}electronPair(.55,.52);const t=labelSprite("FC = 5 − 2 − 6/2 = 0");t.position.set(0,-1.8,0);root.add(t);}
  else if(k==="resonance"){const c=atom("C",0,0,0,.32);for(let j=0;j<3;j++){const ang=j*2*Math.PI/3-Math.PI/2,o=atom("O",Math.cos(ang)*1.65,Math.sin(ang)*1.65,0,.27);bond(c,o,j===0?2:1);}const note=labelSprite("CO₃²⁻ · 3 equivalent contributors");note.position.set(0,-2.3,0);root.add(note);for(let j=0;j<3;j++){const q=ring(.15,0x75e5ff,Math.cos(j*2.09)*1.65,Math.sin(j*2.09)*1.65);movers.push(t=>q.rotation.z=t*.7+j);}}
  else if(k==="bondlength"){for(let j=0;j<3;j++){const x=-2.25+j*2.25,a=atom("C",x-.42,0,0,.24),b=atom("C",x+.42,0,0,.24);bond(a,b,j+1);const l=labelSprite(["C–C","C=C","C≡C"][j]);l.position.set(x,-.82,0);root.add(l);}}
- else if(k==="bondangle"){const c=atom("C",0,0,0,.32);for(let j=0;j<4;j++){const a=j*Math.PI/2+Math.PI/4,h=atom("H",Math.cos(a)*1.35,Math.sin(a)*1.35,0,.2);bond(c,h);}ring(1.4,0x70dfff);}
+ else if(k==="bondangle"){const c=atom("C",0,0,0,.32),pts=[[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]].map(q=>q.map(z=>z*.9));pts.forEach(q=>{const h=atom("H",q[0],q[1],q[2],.2);bond(c,h);});const angle=labelSprite("Tetrahedral H–C–H = 109.5°");angle.position.set(0,-1.85,0);root.add(angle);}
  else if(k==="bondenthalpy"){for(let j=0;j<3;j++){const x=-2+j*2;const a=atom("C",x-.4,0),b=atom("C",x+.4,0);bond(a,b,j+1);const l=labelSprite(["single","double","triple"][j]);l.position.set(x,-.85,0);root.add(l);}}
  else if(k==="dipole"||k==="polaritylab"){const sets=k==="dipole"?["CO2","BF3","H2O","NH3"]:["H2O","CO2","CH4","BF3"];sets.forEach((s,j)=>{const x=(j-1.5)*1.8;const center=atom(s==="H2O"?"O":s==="NH3"?"N":s==="BF3"?"B":"C",x,0,0,.27);const count=s==="CO2"?2:s==="BF3"?3:s==="CH4"?4:2;for(let q=0;q<count;q++){const a=q/count*Math.PI*2+(s==="H2O"?-.8:0),sym=s==="CO2"?"O":s==="BF3"?"F":"H",o=atom(sym,x+Math.cos(a)*.8,Math.sin(a)*.8,0,.18);bond(center,o);}const label=labelSprite(s+" · "+(s==="CO2"||s==="CH4"||s==="BF3"?"non-polar":"polar"));label.position.set(x,-1.3,0);root.add(label);});}
  else if(k==="vsepr"||k==="shapes"){const names=["BeCl2","BF3","CH4","NH3","H2O","PCl5","SF4","ClF3","XeF2","SF6","BrF5","XeF4"];const sel=tools.querySelector("[data-molecule-picker]");sel.replaceChildren(...names.map(n=>new Option(n,n)));sel.value=names[i===18?0:i===19?1:i===20?2:i===21?5:i===22?9:0];sel.onchange=()=>drawShape(sel.value);drawShape(sel.value);}
@@ -165,7 +165,7 @@ function drawMO(name,extra=0){
  if(name==="BeCl2"||name==="XeF2")pts=[[-1.7,0,0],[1.7,0,0]];
  else if(name==="BF3")pts=[[0,1.5,0],[1.3,-.75,0],[-1.3,-.75,0]];
  else if(name==="CH4")pts=[[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]].map(q=>q.map(z=>z*.88));
- else if(name==="NH3")pts=[[0,1.25,.15],[1.08,-.62,-.15],[-1.08,-.62,-.15]];
+ else if(name==="NH3"){const polar=68.1*Math.PI/180;pts=Array.from({length:3},(_,j)=>{const a=j*2*Math.PI/3;return [Math.sin(polar)*Math.cos(a)*1.5,Math.sin(polar)*Math.sin(a)*1.5,Math.cos(polar)*1.5];});}
  else if(name==="H2O"){const a=104.5*Math.PI/180;pts=[[-Math.sin(a/2)*1.5,Math.cos(a/2)*1.5,0],[Math.sin(a/2)*1.5,Math.cos(a/2)*1.5,0]];}
  else if(name==="PCl5")pts=[[0,0,1.55],[0,0,-1.55],[1.5,0,0],[-.75,1.3,0],[-.75,-1.3,0]];
  else if(name==="SF4")pts=[[0,0,1.5],[0,0,-1.5],[1.5,0,0],[-.75,-1.3,0]];
