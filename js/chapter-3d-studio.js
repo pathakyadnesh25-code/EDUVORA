@@ -23,6 +23,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   // Chemistry Chapter 01 has a dedicated comprehensive concept-film module.
   if (/chemistry/i.test(subject) && (/some basic concepts of chemistry|some-basic-concepts-of-chemistry/i.test(context) || chapterNumber === "1")) return;
   // Chemistry Chapter 02 is handled by its dedicated Structure of Atom 40-scene film.
+  // Chemistry Chapter 03 has a dedicated periodicity 3D learning film.
+  if (/chemistry/i.test(subject) && (/classification of elements|periodicity in properties|classification-of-elements-and-periodicity/i.test(context) || chapterNumber === "3")) return;
   if (/chemistry/i.test(subject) && (/structure of atom|structure-of-atom/i.test(context) || chapterNumber === "2")) return;
   // Chapters 14–28 are owned by the dedicated formula-reactive Physics lab module.
   if (/physics/i.test(subject) && ((Number(chapterNumber) >= 14 && Number(chapterNumber) <= 28) || /waves?|sound|electric charges|electric field|electrostatic potential|capacitance|current electricity|electric current through|moving charges|magnetic effects of electric current|magnetism and matter|electromagnetic induction|alternating current|electromagnetic waves|ray optics|wave optics|optics|dual nature|atoms?|nuclei|semiconductor|radioactivity|photoelectric|interference|diffraction/.test(context))) return;
