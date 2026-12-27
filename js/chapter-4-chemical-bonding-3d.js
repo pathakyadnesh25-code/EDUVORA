@@ -74,7 +74,7 @@ function bond(a,b,order=1){const start=a.position,end=b.position,dir=new THREE.V
 function reset(){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});root.clear();movers=[];root.rotation.set(0,0,0);rx=ry=0;}
 function molecule(spec,scale=1){const nodes=spec.map(a=>atom(a[0],a[1]*scale,a[2]*scale,a[3]||0,a[4]||.3));spec.forEach((a,j)=>{if(a[5]!==undefined&&nodes[a[5]])bond(nodes[j],nodes[a[5]],a[6]||1);});return nodes;}
 function electronPair(x,y,c=0x76e5ff){const a=ball(.065,c,x-.09,y),b=ball(.065,c,x+.09,y);return [a,b];}
-function build(k){
+function valenceCount(name){return ({H2:2,He2:4,Li2:2,C2:8,N2:10,O2:12,F2:14,Ne2:16}[name]||2);}\nfunction build(k){
  reset();
  if(k==="atoms"){const specs=[["H",-2.8,0],["O",-1.65,0],["C",-.45,0],["N",.75,0],["Na",2,0],["Cl",3.05,0]];specs.forEach(([s,x,y])=>{const a=atom(s,x,y,0,.27);ring(.45,0x6c85bb,x,y);});}
  else if(k==="bondtypes"){const a=atom("Na",-2,0),b=atom("Cl",-1,0);line(v(-1.4,0),v(1,0),0xffca72);const c=atom("H",1.5,.5),d=atom("H",2.3,.5);bond(c,d);const e=atom("C",1.5,-1.1),f=atom("O",2.4,-1.1);bond(e,f,2);}
@@ -88,10 +88,10 @@ function build(k){
  else if(k==="bondangle"){const c=atom("C",0,0,0,.32);for(let j=0;j<4;j++){const a=j*Math.PI/2+Math.PI/4,h=atom("H",Math.cos(a)*1.35,Math.sin(a)*1.35,0,.2);bond(c,h);}ring(1.4,0x70dfff);}
  else if(k==="bondenthalpy"){for(let j=0;j<3;j++){const x=-2+j*2;const a=atom("C",x-.4,0),b=atom("C",x+.4,0);bond(a,b,j+1);const l=labelSprite(["single","double","triple"][j]);l.position.set(x,-.85,0);root.add(l);}}
  else if(k==="dipole"||k==="polaritylab"){const sets=k==="dipole"?["CO2","BF3","H2O","NH3"]:["H2O","CO2","CH4","BF3"];sets.forEach((s,j)=>{const x=(j-1.5)*1.8;const center=atom(s==="H2O"?"O":s==="NH3"?"N":s==="BF3"?"B":"C",x,0,0,.27);const count=s==="CO2"?2:s==="BF3"?3:s==="CH4"?4:2;for(let q=0;q<count;q++){const a=q/count*Math.PI*2+(s==="H2O"?-.8:0),sym=s==="CO2"?"O":s==="BF3"?"F":"H",o=atom(sym,x+Math.cos(a)*.8,Math.sin(a)*.8,0,.18);bond(center,o);}const label=labelSprite(s+" · "+(s==="CO2"||s==="CH4"||s==="BF3"?"non-polar":"polar"));label.position.set(x,-1.3,0);root.add(label);});}
- else if(k==="vsepr"||k==="shapes"){drawShape(["BeCl2","BF3","CH4","NH3","H2O","PCl5","SF4","ClF3","XeF2","SF6","BrF5","XeF4"][i%12]);}
+ else if(k==="vsepr"||k==="shapes"){const names=["BeCl2","BF3","CH4","NH3","H2O","PCl5","SF4","ClF3","XeF2","SF6","BrF5","XeF4"];const sel=tools.querySelector("[data-molecule-picker]");sel.replaceChildren(...names.map(n=>new Option(n,n)));sel.value=names[i===18?0:i===19?1:i===20?2:i===21?5:i===22?9:0];sel.addEventListener("change",()=>drawShape(sel.value),{once:true});drawShape(sel.value);}
  else if(k==="vbt"||k==="sigmapi"){const c1=ball(.55,0x69dfff,-1,0),c2=ball(.55,0xa78bfa,1,0);if(k==="vbt"){ring(.8,0x65dfff,-1);ring(.8,0xa78bfa,1);rod(v(-.5,0),v(.5,0),.12,0xffd16d);}else{const s=ball(.42,0x69dfff,-1,0),t=ball(.42,0xa78bfa,1,0);rod(v(-.55,0),v(.55,0),.08,0xffd16d);const pi1=ball(.28,0x67dfff,0,.7),pi2=ball(.28,0x67dfff,0,-.7);pi1.scale.set(1.4,.55,.55);pi2.scale.set(1.4,.55,.55);}}
  else if(k==="hybrid"||k==="hyper"){const type=["sp","sp²","sp³","sp³d","sp³d²"][Math.min(4,i-24)];const n=type==="sp"?2:type==="sp²"?3:type==="sp³"?4:type==="sp³d"?5:6;for(let j=0;j<n;j++){const a=j/n*Math.PI*2,y=type==="sp"?0:type==="sp³d"&&j===4?1.3:Math.sin(a),x=type==="sp"?((j?1:-1)*1.7):Math.cos(a)*1.45;const b=ball(.23,[0x65dfff,0xa78bfa,0xffbd69,0x63c9a8,0xf080a4,0x9e9af7][j],x,y);const l=labelSprite(type+" hybrid");l.position.set(x,y-.42,0);root.add(l);}ball(.25,0xffffff,0,0,.3);}
- else if(k==="mot"||k==="moenergy"||k==="bondorder"||k==="oxygen"){const levels=[-1.7,-1,-.3,.45,1.1,1.75];levels.forEach((y,j)=>{const w=j===2||j===3?2.2:1.25;rod(v(-w,y),v(w,y),.035,j%2?0xf2a56d:0x68dfff);const label=labelSprite(["σ 1s","σ* 1s","σ 2s / π 2p","π 2p / σ 2p","π* 2p","σ* 2p"][j]);label.position.set(0,y+.23,0);root.add(label);});const electrons=k==="oxygen"?[[-.8,1.2],[.8,1.2]]:k==="bondorder"?[[-.8,1.2],[.8,1.2]]:[];electrons.forEach(([x,y])=>{const e=ball(.08,0xffd36d,x,y,.2);movers.push(t=>e.position.y=y+Math.sin(t*2)*.08);});}
+ else if(k==="mot"||k==="moenergy"||k==="bondorder"||k==="oxygen"){const names=["H2","He2","Li2","C2","N2","O2","F2","Ne2"],sel=tools.querySelector("[data-molecule-picker]");sel.replaceChildren(...names.map(n=>new Option(n,n)));sel.value=k==="oxygen"?"O2":k==="bondorder"?"N2":"H2";let extra=0;const draw=()=>drawMO(sel.value,extra);sel.addEventListener("change",()=>{extra=0;draw();});const controls=document.createElement("div");controls.className="ev3d-mo-controls";controls.innerHTML='<button type="button" data-mo-minus aria-label="Remove one electron">− Electron</button><button type="button" data-mo-plus aria-label="Add one electron">+ Electron</button>';tools.appendChild(controls);controls.querySelector("[data-mo-minus]").addEventListener("click",()=>{extra=Math.max(-valenceCount(sel.value),extra-1);draw();});controls.querySelector("[data-mo-plus]").addEventListener("click",()=>{extra=Math.min(2,extra+1);draw();});draw();}
  else if(k==="hbond"||k==="ice"){const coords=k==="ice"?[[0,0],[-1,1],[1,1],[-1,-1],[1,-1],[-2,0],[2,0]]:[[0,0],[-1.8,.3],[1.8,.3],[0,1.6]];const oxy=[];coords.forEach(([x,y])=>{const o=atom("O",x,y,0,.3);oxy.push(o);const h1=atom("H",x-.36,y-.55,0,.16),h2=atom("H",x+.36,y-.55,0,.16);bond(o,h1);bond(o,h2);});for(let j=1;j<oxy.length;j++)line(oxy[0].position.clone().add(v(0,.4)),oxy[j].position.clone().add(v(0,.4)),0x67dfff);}
  else if(k==="revision"){const labels=["Lewis","VSEPR","VB","MO","H-bond"];labels.forEach((s,j)=>{const x=-2.4+j*1.2;ball(.28,[0x65dfff,0xa78bfa,0xffbd69,0x63c9a8,0xf080a4][j],x,0);const l=labelSprite(s);l.position.set(x,-.55,0);root.add(l);});}
 }
@@ -116,6 +116,19 @@ function drawMolecule(name){
  pairs.forEach(([a,b,order])=>bond(nodes[a],nodes[b],order));
  if(name==="NH3"||name==="H2O"||name==="H3O+")electronPair(.48,-.28,0xffcf70);
  const caption=labelSprite(name+" · molecular model");caption.position.set(0,-2,0);root.add(caption);
+}
+function drawMO(name,extra=0){
+ reset();
+ const valence={H2:2,He2:4,Li2:2,C2:8,N2:10,O2:12,F2:14,Ne2:16};
+ const total=Math.max(0,Math.min(18,(valence[name]||2)+extra));
+ const order=["σ 2s","σ* 2s","π 2pₓ","π 2pᵧ","σ 2p_z","π* 2pₓ","π* 2pᵧ","σ* 2p_z"];
+ const capacity=[2,2,2,2,2,2,2,2],levels=[-1.35,-.85,-.1,-.1,.38,.9,.9,1.35];
+ let remaining=total,occupied=[],bonding=0,antibonding=0,unpaired=0;
+ for(let j=0;j<order.length;j++){const fill=Math.min(capacity[j],remaining);remaining-=fill;occupied.push(fill);if(j===0||j===2||j===3||j===4)bonding+=fill;else antibonding+=fill;if(fill===1)unpaired++;}
+ // A compact valence-only diagram; the 1s core is omitted consistently for all second-period examples.
+ order.forEach((name,j)=>{const y=levels[j],x=j===2||j===5?-1.15:j===3||j===6?1.15:0;rod(v(x-.48,y),v(x+.48,y),.035,j<5?0x65dfff:0xffbd69);const tag=labelSprite(name);tag.position.set(x,y+.25,0);root.add(tag);for(let e=0;e<occupied[j];e++){const dot=ball(.075,0xffffff,x-.16+e*.32,y+.02,.2);}});
+ const bo=(bonding-antibonding)/2,caption=labelSprite(name+" · BO "+bo+" · "+(unpaired?"paramagnetic":"diamagnetic"));caption.position.set(0,-1.9,0);root.add(caption);
+ const totalTag=labelSprite("Valence electrons: "+total+" · Unpaired: "+unpaired);totalTag.position.set(0,2.05,0);root.add(totalTag);
 }
 function drawShape(name){
  reset();
