@@ -362,6 +362,15 @@
         </div>
       </section>
 
+      <section class="learning-progress chapter-question-progress" data-chapter-question-progress aria-live="polite">
+        <div class="learning-progress-header">
+          <div>
+            <h2>Question practice progress</h2>
+            <p style="font-size:.82rem;color:var(--text-secondary,#aaa6bd);margin-top:5px;">Loading your saved question progress…</p>
+          </div>
+        </div>
+      </section>
+
       <!-- LEARNING TABS -->
       <nav class="learning-tabs" aria-label="Chapter learning resources">
         <button class="learning-tab" type="button" data-learning-tab="notes" aria-selected="true">
@@ -668,6 +677,22 @@
   </script>
 
 
+  <style>
+    .chapter-question-progress { margin-top:18px; }
+    .chapter-question-stats {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr));
+      gap:10px; margin-top:16px;
+    }
+    .chapter-question-stats > div {
+      padding:13px; border:1px solid var(--border-color,rgba(255,255,255,.1));
+      border-radius:11px; background:rgba(255,255,255,.035);
+    }
+    .chapter-question-stats strong { display:block; font-size:1.25rem; color:var(--text-primary,#fff); }
+    .chapter-question-stats span,.chapter-question-breakdown {
+      color:var(--text-secondary,#aaa6bd); font-size:.76rem;
+    }
+    .chapter-question-breakdown { margin-top:12px; line-height:1.6; }
+  </style>
   <script src="js/page-motion.js"></script>
   <script src="js/syllabus-catalog.js"></script>
   <script src="js/chapter-catalog-ui.js"></script>
