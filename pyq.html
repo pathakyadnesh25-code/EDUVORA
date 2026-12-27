@@ -167,6 +167,43 @@
       margin-top: 22px;
     }
 
+    .pyq-year-summary {
+      margin: 0 0 22px;
+      padding: 22px;
+      border: 1px solid var(--border-color, rgba(255,255,255,.1));
+      border-radius: 16px;
+      background: var(--surface-card, rgba(255,255,255,.035));
+    }
+    .pyq-year-summary__heading {
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:14px; flex-wrap:wrap; margin-bottom:16px;
+    }
+    .pyq-year-summary__heading h2 { margin:0 0 5px; font-size:1.15rem; }
+    .pyq-year-summary__heading p { margin:0; color:var(--text-secondary,#aaa6bd); font-size:.82rem; }
+    .pyq-year-summary__grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:10px;
+    }
+    .pyq-year-card {
+      display:block; width:100%; padding:14px; text-align:left; cursor:pointer;
+      color:var(--text-primary,#fff); background:rgba(255,255,255,.035);
+      border:1px solid var(--border-color,rgba(255,255,255,.12)); border-radius:12px;
+    }
+    .pyq-year-card:hover,.pyq-year-card[aria-pressed="true"] {
+      border-color:#8b75ff; background:rgba(124,92,255,.12);
+    }
+    .pyq-year-card strong { display:block; font-size:1.2rem; margin-bottom:4px; }
+    .pyq-year-card span { display:block; color:var(--text-secondary,#aaa6bd); font-size:.76rem; }
+    .pyq-progress-summary {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+      gap:10px; margin-top:16px;
+    }
+    .pyq-progress-stat { padding:12px; border-radius:10px; background:rgba(255,255,255,.04); }
+    .pyq-progress-stat strong { display:block; font-size:1.15rem; }
+    .pyq-progress-stat span { color:var(--text-secondary,#aaa6bd); font-size:.76rem; }
+    .question-attempt-status {
+      display:inline-flex; margin-left:8px; padding:4px 8px; border-radius:99px;
+      color:#42d9a2; background:rgba(56,217,154,.1); font-size:.7rem; font-weight:700;
+    }
     @media(max-width:900px) {
       .pyq-filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -345,6 +382,20 @@
 
       </section>
 
+      <section class="pyq-year-summary" aria-label="Year-wise PYQ totals">
+        <div class="pyq-year-summary__heading">
+          <div>
+            <h2>Year-wise PYQ archive</h2>
+            <p>Live counts of published, verified questions for each examination year.</p>
+          </div>
+          <strong data-pyq-result-count>Loading questions…</strong>
+        </div>
+        <div class="pyq-year-summary__grid" data-pyq-year-summary>
+          <div class="pyq-empty">Year-wise counts will appear after the archive loads.</div>
+        </div>
+        <div class="pyq-progress-summary" data-pyq-progress-summary hidden></div>
+      </section>
+
       <div class="pyq-layout">
 
         <section class="pyq-main">
@@ -461,6 +512,11 @@
       const initialExam = params.get("exam") || "all";
       const initialYear = params.get("year") || "all";
       let archiveRows = [];
+      let subjectByChapter = {};
+      let performanceByQuestion = {};
+      const yearSummary = document.querySelector("[data-pyq-year-summary]");
+      const progressSummary = document.querySelector("[data-pyq-progress-summary]");
+      const resultCount = document.querySelector("[data-pyq-result-count]");
 
       if (examFilter && Array.from(examFilter.options).some(option => option.value === initialExam)) {
         examFilter.value = initialExam;
@@ -490,6 +546,97 @@
         list.appendChild(state);
       }
 
+      function renderYearSummary() {
+        if (!yearSummary) return;
+        const counts = new Map();
+        archiveRows.forEach(row => {
+          const year = Number(row.exam_year);
+          if (Number.isInteger(year)) counts.set(year, (counts.get(year) || 0) + 1);
+        });
+        const years = [...counts.keys()].sort((a, b) => b - a);
+        if (yearFilter) {
+          const selected = yearFilter.value || initialYear;
+          yearFilter.replaceChildren(new Option("All Available Years", "all"));
+          years.forEach(year => yearFilter.add(new Option(String(year) + " (" + counts.get(year) + ")", String(year))));
+          yearFilter.value = years.includes(Number(selected)) ? selected : "all";
+        }
+        yearSummary.replaceChildren();
+        if (!years.length) {
+          const empty = document.createElement("div");
+          empty.className = "pyq-empty";
+          empty.textContent = "No verified PYQs with examination-year metadata are currently available.";
+          yearSummary.appendChild(empty);
+          return;
+        }
+        years.forEach(year => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "pyq-year-card";
+          card.dataset.year = String(year);
+          card.setAttribute("aria-pressed", String((yearFilter?.value || "all") === String(year)));
+          const attempted = archiveRows.filter(row => Number(row.exam_year) === year && performanceByQuestion[row.id]).length;
+          const total = document.createElement("strong");
+          total.textContent = String(counts.get(year));
+          const label = document.createElement("span");
+          label.textContent = year + " · " + attempted + " attempted";
+          card.append(total, label);
+          yearSummary.appendChild(card);
+        });
+      }
+
+      function renderStudentProgress() {
+        if (!progressSummary) return;
+        const userQuestionCount = Object.keys(performanceByQuestion).length;
+        if (!userQuestionCount) {
+          progressSummary.hidden = true;
+          return;
+        }
+        const attempted = archiveRows.filter(row => performanceByQuestion[row.id]).length;
+        const correct = archiveRows.reduce((sum, row) => sum + Number(performanceByQuestion[row.id]?.correct_count || 0), 0);
+        const incorrect = archiveRows.reduce((sum, row) => sum + Number(performanceByQuestion[row.id]?.incorrect_count || 0), 0);
+        const remaining = Math.max(0, archiveRows.length - attempted);
+        const stats = [
+          ["Attempted", attempted],
+          ["Not attempted", remaining],
+          ["Correct attempts", correct],
+          ["Incorrect attempts", incorrect]
+        ];
+        progressSummary.replaceChildren();
+        stats.forEach(([label, value]) => {
+          const item = document.createElement("div");
+          item.className = "pyq-progress-stat";
+          const strong = document.createElement("strong");
+          strong.textContent = String(value);
+          const span = document.createElement("span");
+          span.textContent = label;
+          item.append(strong, span);
+          progressSummary.appendChild(item);
+        });
+        progressSummary.hidden = false;
+      }
+
+      async function loadStudentPerformance(client) {
+        performanceByQuestion = {};
+        if (!client.auth || !archiveRows.length) return;
+        try {
+          const { data: authData } = await client.auth.getUser();
+          const userId = authData?.user?.id;
+          if (!userId) return;
+          const ids = archiveRows.map(row => row.id).filter(Boolean);
+          for (let start = 0; start < ids.length; start += 200) {
+            const chunk = ids.slice(start, start + 200);
+            const { data, error } = await client.from("student_question_performance")
+              .select("question_id,attempts_count,correct_count,incorrect_count")
+              .eq("student_id", userId)
+              .in("question_id", chunk);
+            if (error) throw error;
+            (data || []).forEach(row => { performanceByQuestion[row.question_id] = row; });
+          }
+        } catch (error) {
+          console.warn("[EDUVORA PYQ Archive] Student progress could not be loaded:", error.message);
+        }
+      }
+
       function applyFilters() {
         if (!list) return;
         const query = (searchInput?.value || "").trim().toLowerCase();
@@ -516,8 +663,7 @@
           if (matches) visible++;
         });
 
-        const oldCount = document.querySelector("[data-pyq-result-count]");
-        if (oldCount) oldCount.textContent = visible + " questions";
+        if (resultCount) resultCount.textContent = visible + " of " + archiveRows.length + " questions";
       }
 
       async function resolveExamId(client, value) {
@@ -575,21 +721,25 @@
           if (error) throw error;
           archiveRows = Array.isArray(data) ? data : [];
 
+          subjectByChapter = {};
           const chapterIds = [...new Set(archiveRows.map(row => row.chapter_id).filter(Boolean))];
-          const subjectByChapter = {};
           if (chapterIds.length) {
-            const chapterResult = await client.from("chapters").select("id,subject_id").in("id", chapterIds);
-            if (chapterResult.error) throw chapterResult.error;
-            const subjectIds = [...new Set((chapterResult.data || []).map(row => row.subject_id).filter(Boolean))];
-            const subjectById = {};
-            if (subjectIds.length) {
-              const subjectResult = await client.from("subjects").select("id,name").in("id", subjectIds);
-              if (subjectResult.error) throw subjectResult.error;
-              (subjectResult.data || []).forEach(row => { subjectById[row.id] = row.name; });
+            try {
+              const chapterResult = await client.from("chapters").select("id,subject_id").in("id", chapterIds);
+              if (chapterResult.error) throw chapterResult.error;
+              const subjectIds = [...new Set((chapterResult.data || []).map(row => row.subject_id).filter(Boolean))];
+              const subjectById = {};
+              if (subjectIds.length) {
+                const subjectResult = await client.from("subjects").select("id,name").in("id", subjectIds);
+                if (subjectResult.error) throw subjectResult.error;
+                (subjectResult.data || []).forEach(row => { subjectById[row.id] = row.name; });
+              }
+              (chapterResult.data || []).forEach(row => {
+                subjectByChapter[row.id] = subjectById[row.subject_id] || "";
+              });
+            } catch (metadataError) {
+              console.warn("[EDUVORA PYQ Archive] Subject labels unavailable; displaying PYQs without subject grouping:", metadataError.message);
             }
-            (chapterResult.data || []).forEach(row => {
-              subjectByChapter[row.id] = subjectById[row.subject_id] || "";
-            });
           }
 
           const selectedSubject = subjectFilter?.value || "all";
@@ -612,6 +762,10 @@
             return;
           }
 
+          await loadStudentPerformance(client);
+          renderYearSummary();
+          renderStudentProgress();
+
           const learning = window.EDUVORA_LEARNING;
           if (!learning?.renderQuestionCard) {
             throw new Error("The EDUVORA question renderer did not initialize. Refresh the page and inspect the browser console.");
@@ -625,14 +779,20 @@
               article.dataset.subject = String(subjectByChapter[question.chapter_id] || "").toLowerCase();
               article.dataset.source = String(question.source_name || "");
               article.dataset.difficulty = String(question.difficulty || "").toLowerCase();
+              article.dataset.pyqId = String(question.id);
+              if (performanceByQuestion[question.id]) {
+                const status = document.createElement("span");
+                status.className = "question-attempt-status";
+                status.textContent = "Attempted";
+                article.querySelector(".question-card__meta")?.appendChild(status);
+              }
             }
             return card.innerHTML;
           }).join("");
 
           const meta = document.querySelector("[data-pyq-exam]");
           if (meta) meta.textContent = selectedExam === "all" ? "All Examinations" : (examFilter?.selectedOptions[0]?.textContent || selectedExam);
-          const count = document.querySelector("[data-pyq-result-count]");
-          if (count) count.textContent = filteredRows.length + " questions";
+          if (resultCount) resultCount.textContent = filteredRows.length + " of " + archiveRows.length + " questions";
           applyFilters();
         } catch (error) {
           console.error("[EDUVORA PYQ Archive] Failed to load archive:", error);
@@ -650,6 +810,14 @@
         const url = new URL(window.location.href);
         if (yearFilter.value === "all") url.searchParams.delete("year");
         else url.searchParams.set("year", yearFilter.value);
+        window.location.href = url.toString();
+      });
+      yearSummary?.addEventListener("click", event => {
+        const card = event.target.closest("[data-year]");
+        if (!card || !yearFilter) return;
+        yearFilter.value = card.dataset.year;
+        const url = new URL(window.location.href);
+        url.searchParams.set("year", card.dataset.year);
         window.location.href = url.toString();
       });
       [searchInput, subjectFilter, shiftFilter, difficultyFilter].forEach(control => {
