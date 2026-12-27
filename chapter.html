@@ -632,7 +632,9 @@
 
         panels.forEach(panel => {
           const active = panel.dataset.learningPanel === name;
+          panel.hidden = !active;
           panel.classList.toggle("is-active", active);
+          panel.classList.toggle("active", active);
         });
       }
 
