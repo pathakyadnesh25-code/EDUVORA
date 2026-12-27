@@ -1,0 +1,18 @@
+/* Chemistry Chapter 04 — Chemical Bonding 3D film */
+.ev3d-studio.ev3d-chemistry-bonding-theme{border-color:rgba(106,197,255,.4);background:linear-gradient(145deg,#09172d,#15284b 54%,#2a1c48);box-shadow:0 22px 65px rgba(0,0,0,.32),0 0 38px rgba(77,175,255,.08)}
+.ev3d-chemistry-bonding-theme .ev3d-head{background:linear-gradient(90deg,rgba(58,177,225,.16),rgba(153,111,255,.16))}
+.ev3d-chemistry-bonding-theme .ev3d-kicker,.ev3d-chemistry-bonding-theme .ev3d-step-count{color:#9ce7ff}
+.ev3d-chemistry-bonding-theme .ev3d-viewport{background:radial-gradient(ellipse at 50% 42%,#1b4566 0%,#112846 48%,#071326 100%)}
+.ev3d-chemistry-bonding-theme .ev3d-side{background:linear-gradient(160deg,rgba(7,27,48,.98),rgba(31,23,59,.98))}
+.ev3d-chemistry-bonding-theme .ev3d-keypoint{border-color:rgba(105,222,255,.25);background:linear-gradient(135deg,rgba(35,170,210,.13),rgba(124,90,220,.13))}
+.ev3d-chemistry-bonding-theme .ev3d-progress>span{background:linear-gradient(90deg,#39d5e9,#9a82ff,#ffc66d)}
+.ev3d-chemistry-bonding-theme .ev3d-btn.primary{background:linear-gradient(110deg,#3bd2e6,#9a82ff);color:#071c2a;font-weight:800}
+.ev3d-studio.ev3d-chemistry-bonding-theme{margin:8px 0 14px!important}
+.ev3d-studio.ev3d-chemistry-bonding-theme .ev3d-layout{grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr)}
+.ev3d-studio.ev3d-chemistry-bonding-theme .ev3d-viewport,.ev3d-studio.ev3d-chemistry-bonding-theme .ev3d-viewport canvas{height:clamp(250px,38vh,340px);min-height:250px!important;max-height:340px}
+.ev3d-studio.ev3d-chemistry-bonding-theme .ev3d-side{padding:14px;gap:10px}
+.ev3d-chemistry-bonding-theme .ev3d-chemistry-tools{display:grid;gap:8px;color:#c8d6f4;font-size:.76rem}
+.ev3d-chemistry-bonding-theme .ev3d-chemistry-tools label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ev3d-chemistry-bonding-theme .ev3d-chemistry-tools select{min-width:105px;max-width:170px;padding:7px 9px;border-radius:8px;border:1px solid rgba(151,190,255,.32);background:#101d39;color:#fff;font:inherit}
+.ev3d-chemistry-bonding-theme .ev3d-chemistry-tools span{line-height:1.5;color:#aabbdc}
+@media(max-width:760px){.ev3d-studio.ev3d-chemistry-bonding-theme .ev3d-layout{grid-template-columns:minmax(0,1fr)}.ev3d-studio.ev3d-chemistry-bonding-theme .ev3d-viewport,.ev3d-studio.ev3d-chemistry-bonding-theme .ev3d-viewport canvas{height:clamp(220px,34vh,300px);min-height:220px!important;max-height:300px}.ev3d-studio.ev3d-chemistry-bonding-theme .ev3d-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ev3d-chemistry-bonding-theme .ev3d-chemistry-tools label{justify-content:space-between}}
