@@ -540,7 +540,12 @@
   async function recordQuestionPerformance(data = {}) {
     const supabase = getSupabase();
     const questionId = data.questionId;
-    if (!state.userId || !supabase || !questionId) return { success: false, message: 'Signed-in user and question ID are required.' };
+    if (!supabase || !questionId) return { success: false, message: 'A question ID is required.' };
+    if (!state.userId) {
+      const user = await resolveCurrentUser();
+      if (user?.id) state.userId = user.id;
+    }
+    if (!state.userId) return { success: false, message: 'Sign in to save question progress.' };
     try {
       const { data: existing, error: readError } = await supabase.from(CONFIG.questionPerformanceTable).select('attempts_count,correct_count,incorrect_count').eq('student_id', state.userId).eq('question_id', questionId).maybeSingle();
       if (readError) throw readError;
@@ -1058,6 +1063,7 @@
 
     setLearningContext,
     recordTopicProgress,
+    recordQuestionPerformance,
     markTopicComplete,
 
     setDailyGoal,
