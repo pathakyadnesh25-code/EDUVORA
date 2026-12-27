@@ -134,9 +134,9 @@
       const chapterSlug = params.get("catalogChapter");
       const chapterName = params.get("chapterName") || "";
       const examSlugOrId = params.get("exam");
-      const subjectName = params.get("subjectName") || params.get("subject");
+      const subjectName = params.get("subjectName") || params.get("subject") || "";
 
-      if (!chapterSlug || !examSlugOrId || !subjectName) {
+      if (!chapterSlug || !examSlugOrId) {
         this.showCatalogPendingState("Chapter details are incomplete. Return to the chapter catalogue and open a chapter again.");
         return null;
       }
@@ -154,8 +154,8 @@
         .replace(/^-|-$/g, "");
 
       try {
-        // Catalogue URLs contain the exam slug (e.g. jee-main), while
-        // subjects.exam_id stores the exams table UUID. Resolve that UUID first.
+        // Catalogue URLs may omit subjectName. Resolve the examination first,
+        // then find the chapter by its slug across that exam's subjects.
         let examUuid = null;
         const { data: examRecord, error: examError } = await client
           .from("exams")
@@ -166,85 +166,95 @@
         if (examError) throw examError;
         examUuid = examRecord?.id || null;
 
-        // Also support direct links that already contain an exam UUID.
         if (!examUuid && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(examSlugOrId)) {
           examUuid = examSlugOrId;
         }
 
         if (!examUuid) {
-          this.showCatalogPendingState("This examination is not yet linked to a published database record. Please return to the examination catalogue.");
+          this.showCatalogPendingState("This examination is not yet linked to a database record. Please return to the examination catalogue.");
           return null;
         }
 
-        const { data: subject, error: subjectError } = await client
-          .from("subjects")
-          .select("id")
-          .eq("exam_id", examUuid)
-          .eq("slug", subjectSlug)
-          .maybeSingle();
+        let subjectIds = [];
+        let matchedSubject = null;
 
-        if (subjectError) throw subjectError;
-
-        let matchedSubject = subject;
-        if (!matchedSubject?.id) {
-          const { data: subjectByName, error: subjectNameError } = await client
+        if (subjectName) {
+          const { data: subjectBySlug, error: subjectSlugError } = await client
             .from("subjects")
-            .select("id")
+            .select("id,name")
             .eq("exam_id", examUuid)
-            .ilike("name", subjectName)
+            .eq("slug", subjectSlug)
             .maybeSingle();
-          if (subjectNameError) throw subjectNameError;
-          matchedSubject = subjectByName;
+          if (subjectSlugError) throw subjectSlugError;
+          matchedSubject = subjectBySlug;
+
+          if (!matchedSubject?.id) {
+            const { data: subjectByName, error: subjectNameError } = await client
+              .from("subjects")
+              .select("id,name")
+              .eq("exam_id", examUuid)
+              .ilike("name", subjectName)
+              .maybeSingle();
+            if (subjectNameError) throw subjectNameError;
+            matchedSubject = subjectByName;
+          }
+          if (matchedSubject?.id) subjectIds = [matchedSubject.id];
+        } else {
+          const { data: examSubjects, error: subjectsError } = await client
+            .from("subjects")
+            .select("id,name")
+            .eq("exam_id", examUuid);
+          if (subjectsError) throw subjectsError;
+          subjectIds = (examSubjects || []).map(row => row.id).filter(Boolean);
         }
 
-        if (!matchedSubject?.id) {
-          this.showCatalogPendingState("This subject is not yet published for the selected examination. Its catalogue remains available while learning content is prepared.");
+        if (!subjectIds.length) {
+          this.showCatalogPendingState("No subject records were found for this examination. Please check the subject catalogue.");
           return null;
         }
 
         let chapter = null;
         const { data: chapterBySlug, error: chapterError } = await client
           .from("chapters")
-          .select("id")
-          .eq("subject_id", matchedSubject.id)
+          .select("id,subject_id")
+          .in("subject_id", subjectIds)
           .eq("slug", chapterSlug)
-          .maybeSingle();
-
+          .limit(2);
         if (chapterError) throw chapterError;
-        chapter = chapterBySlug;
+        chapter = (chapterBySlug || [])[0] || null;
 
         if (!chapter?.id && chapterName) {
           const { data: chapterByName, error: chapterNameError } = await client
             .from("chapters")
-            .select("id")
-            .eq("subject_id", matchedSubject.id)
+            .select("id,subject_id")
+            .in("subject_id", subjectIds)
             .ilike("name", chapterName)
-            .maybeSingle();
+            .limit(2);
           if (chapterNameError) throw chapterNameError;
-          chapter = chapterByName;
+          chapter = (chapterByName || [])[0] || null;
         }
 
         if (!chapter?.id) {
-          this.showCatalogPendingState("This chapter is listed in the catalogue but does not yet have a matching published database record.");
+          this.showCatalogPendingState("This chapter could not be matched to its database record. Check the chapter slug and subject mapping.");
           return null;
         }
 
         this.state.examId = examUuid;
-        this.state.subjectId = matchedSubject.id;
+        this.state.subjectId = chapter.subject_id;
         this.state.chapterId = chapter.id;
         document.documentElement.dataset.examId = examUuid;
-        document.documentElement.dataset.subjectId = matchedSubject.id;
+        document.documentElement.dataset.subjectId = chapter.subject_id;
         document.documentElement.dataset.chapterId = chapter.id;
 
         return this.loadChapter(chapter.id);
       } catch (error) {
         console.error("[EDUVORA Learning] Catalogue chapter lookup failed:", {
           exam: examSlugOrId,
-          subject: subjectSlug,
+          subject: subjectSlug || "(resolved from chapter)",
           chapter: chapterSlug,
           error
         });
-        this.showCatalogPendingState("We could not match this chapter to its Supabase record. The lookup now checks the examination UUID, subject slug and chapter slug separately; see the browser console for the exact database error if it persists.");
+        this.showCatalogPendingState("We could not match this chapter to its Supabase record. Refresh and check the browser console for the exact database error.");
         return null;
       }
     },
