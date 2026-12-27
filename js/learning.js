@@ -377,9 +377,12 @@
           );
         }
 
+        // Public chapter metadata is intentionally column-granted. Do not
+        // use select("*") here: it requests restricted columns and causes
+        // PostgREST to reject the entire chapter load before PYQs are queried.
         const { data: chapter, error } = await client
           .from(this.getTable("chapters"))
-          .select("*")
+          .select("id,subject_id")
           .eq("id", chapterId)
           .maybeSingle();
 
@@ -391,6 +394,8 @@
           );
         }
 
+        const pageParams = new URLSearchParams(window.location.search);
+        chapter.name = pageParams.get("chapterName") || "Chapter";
         this.state.chapter = chapter;
         this.state.subjectId =
           chapter.subject_id || this.state.subjectId;
