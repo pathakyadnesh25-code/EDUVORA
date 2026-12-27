@@ -43,6 +43,7 @@
       formulas: [],
       practiceQuestions: [],
       pyqs: [],
+      questionPerformance: {},
       videos: [],
       activeTab: "notes",
       loading: false,
@@ -396,6 +397,7 @@
           .filter(Boolean);
         await this.loadCompletedResources(chapterId);
         await this.loadChapterCompletion(chapterId);
+        await this.loadQuestionPerformance(chapterId);
 
         this.renderAll();
         this.emit("chapter:loaded", {
@@ -453,6 +455,64 @@
         console.warn("[EDUVORA Learning] Chapter completion could not be restored:", error.message);
         return false;
       }
+    },
+
+    async loadQuestionPerformance(chapterId) {
+      const client = this.getClient();
+      this.state.questionPerformance = {};
+      if (!client?.auth) { this.renderQuestionProgress(); return; }
+      try {
+        const { data: authData, error: authError } = await client.auth.getUser();
+        if (authError || !authData?.user?.id) { this.renderQuestionProgress(); return; }
+        const ids = [...this.state.practiceQuestions, ...this.state.pyqs].map(question => question.id).filter(Boolean);
+        for (let start = 0; start < ids.length; start += 200) {
+          const chunk = ids.slice(start, start + 200);
+          const { data, error } = await client.from("student_question_performance")
+            .select("question_id,attempts_count,correct_count,incorrect_count,last_attempted_at")
+            .eq("student_id", authData.user.id)
+            .in("question_id", chunk);
+          if (error) throw error;
+          (data || []).forEach(row => { this.state.questionPerformance[row.question_id] = row; });
+        }
+      } catch (error) {
+        console.warn("[EDUVORA Learning] Question performance could not be restored:", error.message);
+      }
+      this.renderQuestionProgress();
+    },
+
+    renderQuestionProgress() {
+      const container = document.querySelector("[data-chapter-question-progress]");
+      if (!container) return;
+      const practice = this.state.practiceQuestions || [];
+      const pyqs = this.state.pyqs || [];
+      const all = [...practice, ...pyqs];
+      const attempted = all.filter(question => this.state.questionPerformance[question.id]);
+      const remaining = Math.max(0, all.length - attempted.length);
+      const correct = attempted.reduce((sum, question) => sum + Number(this.state.questionPerformance[question.id]?.correct_count || 0), 0);
+      const incorrect = attempted.reduce((sum, question) => sum + Number(this.state.questionPerformance[question.id]?.incorrect_count || 0), 0);
+      const percent = all.length ? Math.round(attempted.length / all.length * 100) : 0;
+      const practiceAttempted = practice.filter(question => this.state.questionPerformance[question.id]).length;
+      const pyqAttempted = pyqs.filter(question => this.state.questionPerformance[question.id]).length;
+      container.innerHTML = `
+        <div class="learning-progress-header">
+          <div>
+            <h2>Question practice progress</h2>
+            <p style="font-size:.82rem;color:var(--text-secondary,#aaa6bd);margin-top:5px;">Your attempted, remaining and reviewed questions are saved to your account.</p>
+          </div>
+          <strong>${percent}%</strong>
+        </div>
+        <div class="learning-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
+          <div class="learning-progress-fill" style="width:${percent}%"></div>
+        </div>
+        <div class="chapter-question-stats">
+          <div><strong>${all.length}</strong><span>Total questions</span></div>
+          <div><strong>${attempted.length}</strong><span>Attempted</span></div>
+          <div><strong>${remaining}</strong><span>Still to practise</span></div>
+          <div><strong>${correct}</strong><span>Correct attempts</span></div>
+          <div><strong>${incorrect}</strong><span>Incorrect attempts</span></div>
+        </div>
+        <p class="chapter-question-breakdown">Authentic PYQs: ${pyqAttempted}/${pyqs.length} attempted · Original practice: ${practiceAttempted}/${practice.length} attempted</p>
+      `;
     },
     /* -----------------------------------------------------
        RESOURCE LOADERS
@@ -535,6 +595,7 @@
       this.renderPYQs();
       this.renderVideos();
       this.renderCounts();
+      this.renderQuestionProgress();
       if (Array.isArray(this.state.resourceLoadErrors) && this.state.resourceLoadErrors.length) {
         console.warn("[EDUVORA Learning] Some resource categories are unavailable:", this.state.resourceLoadErrors.join(" | "));
       }
@@ -1269,6 +1330,12 @@
         if (chapterId) {
           this.loadChapter(chapterId);
         }
+      });
+      window.addEventListener("eduvora:questionperformancesaved", event => {
+        const row = event.detail?.questionPerformance;
+        if (!row?.question_id) return;
+        this.state.questionPerformance[row.question_id] = row;
+        this.renderQuestionProgress();
       });
     },
 
