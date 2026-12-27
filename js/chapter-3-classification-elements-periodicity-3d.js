@@ -65,7 +65,40 @@ function addElementLabels(index){
  case "octave": {for(let j=0;j<8;j++){const x=-3.15+j*.9;box(x,0,.48,.48,j%2?0x6d78a8:0x56cde8);if(j===0||j===7)ring(.34,0xffc16d,x,0);}break;}
  case "mendeleev": {for(let r=0;r<3;r++)for(let c=0;c<5;c++){const gap=r===1&&c===2;box(-2.45+c*1.22,1-r*1.05,.88,.7,gap?0x252c50:(c%2?0x967ef2:0x55c9ee));if(gap){ring(.42,0xffbd69,-.01,-.05);ball(.09,0xffbd69,0,0);}}break;}
  case "table": {table();for(let j=0;j<7;j++){const o=ball(.06,0xffffff,-3.7+j*1.2,2.05);movers.push(t=>{o.position.y=2.05+Math.sin(t+j)*.08;});}break;}
- case "blocks": {for(let r=0;r<4;r++)for(let c=0;c<5;c++){const x=-2.3+c*1.15,y=1.45-r*.95;box(x,y,.82,.68,c<1?0x55c9ee:c<3?0xffbd69:0xa68bfa);}for(let j=0;j<3;j++)ring(.28+j*.2,[0x55c9ee,0xffbd69,0xa68bfa][j],-2.3+j*2.3,-1.65);break;}
+ case "blocks": {
+  const tile=(symbol,element,x,y,color,atomic)=>{
+   const m=box(x,y,.76,.68,color);
+   const canvas=document.createElement("canvas");canvas.width=256;canvas.height=220;
+   const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.textAlign="center";
+   ctx.font="bold 82px Arial";ctx.fillText(symbol,128,100);
+   ctx.font="bold 27px Arial";ctx.fillStyle="#eaf0ff";ctx.fillText(element,128,145,238);
+   ctx.font="22px Arial";ctx.fillStyle="#d4ddff";ctx.fillText(String(atomic),128,32);
+   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+   const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+   sprite.position.set(x,y,.18);sprite.scale.set(.72,.62,1);root.add(sprite);return m;
+  };
+  const groups={
+   s:{name:"s-block · Groups 1–2",color:0x258fc5,items:[["Li","Lithium",3],["Be","Beryllium",4],["Na","Sodium",11],["Mg","Magnesium",12],["K","Potassium",19],["Ca","Calcium",20]]},
+   p:{name:"p-block · Groups 13–18",color:0x9171df,items:[["B","Boron",5],["C","Carbon",6],["N","Nitrogen",7],["O","Oxygen",8],["F","Fluorine",9],["Ne","Neon",10],["Al","Aluminium",13],["Si","Silicon",14],["P","Phosphorus",15],["S","Sulfur",16],["Cl","Chlorine",17],["Ar","Argon",18]]},
+   d:{name:"d-block · Groups 3–12",color:0xd18a39,items:[["Sc","Scandium",21],["Ti","Titanium",22],["V","Vanadium",23],["Cr","Chromium",24],["Mn","Manganese",25],["Fe","Iron",26],["Co","Cobalt",27],["Ni","Nickel",28],["Cu","Copper",29],["Zn","Zinc",30]]},
+   f:{name:"f-block · Inner transition",color:0x2d9f91,items:[["La","Lanthanum",57],["Ce","Cerium",58],["Pr","Praseodymium",59],["Nd","Neodymium",60],["Pm","Promethium",61],["Sm","Samarium",62],["Eu","Europium",63],["Gd","Gadolinium",64],["Ac","Actinium",89],["Th","Thorium",90],["Pa","Protactinium",91],["U","Uranium",92]]}
+  };
+  const key=["s","p","d","f"][Math.max(0,Math.min(3,i-8))],g=groups[key];
+  const heading=document.createElement("canvas");heading.width=720;heading.height=100;
+  const hc=heading.getContext("2d");hc.fillStyle="#ffffff";hc.font="bold 43px Arial";hc.textAlign="center";hc.fillText(g.name,360,66);
+  const ht=new THREE.CanvasTexture(heading);ht.colorSpace=THREE.SRGBColorSpace;
+  const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,transparent:true,depthTest:false}));hs.position.set(0,2.25,.3);hs.scale.set(4.8,.66,1);root.add(hs);
+  const cols=key==="d"?5:key==="f"?6:key==="p"?6:3;
+  const tileW=key==="d"?.9:key==="f"?.78:key==="p"?.95:1.25;
+  const gap=key==="d"?.99:key==="f"?.84:key==="p"?.99:1.35;
+  g.items.forEach((item,j)=>{const row=Math.floor(j/cols),col=j%cols;tile(item[0],item[1],(col-(Math.min(cols,g.items.length-row*cols)-1)/2)*gap,1.05-row*.98,g.color,item[2]);});
+  const note=document.createElement("canvas");note.width=900;note.height=92;
+  const nc=note.getContext("2d");nc.fillStyle="#e4eaff";nc.font="27px Arial";nc.textAlign="center";
+  nc.fillText(key==="s"?"Differentiating electron enters the outermost s-subshell (ns¹–²).":key==="p"?"Differentiating electron enters p-subshell (ns²np¹–⁶).":key==="d"?"Differentiating electron enters the (n−1)d-subshell.": "Differentiating electron enters the (n−2)f-subshell.",450,58);
+  const nt=new THREE.CanvasTexture(note);nt.colorSpace=THREE.SRGBColorSpace;
+  const ns=new THREE.Sprite(new THREE.SpriteMaterial({map:nt,transparent:true,depthTest:false}));ns.position.set(0,-2.05,.3);ns.scale.set(5.8,.6,1);root.add(ns);
+  break;
+ }
  case "categories": {for(let j=0;j<9;j++){const x=-2.4+(j%3)*2.4,y=1.1-Math.floor(j/3)*1.1;ball(.22,j<3?0x55c9ee:j<6?0xa68bfa:0xffbd69,x,y);for(let q=0;q<3;q++)ball(.045,0xffffff,x+(q-1)*.15,y-.42);}break;}
  case "configuration": {for(let n=1;n<=4;n++){ring(.42*n,n===1?0x55dfff:n===2?0xa78bfa:0xffbd69);for(let q=0;q<Math.min(n*n,8);q++){const a=q/Math.min(n*n,8)*Math.PI*2;ball(.07,0xffffff,Math.cos(a)*n*.42,Math.sin(a)*n*.42);}}ball(.24,0xff6c8b,0,0);break;}
  case "zeff": {ball(.32,0xff6c8b,0,0);for(let j=0;j<8;j++){const a=j*Math.PI/4;line(v(Math.cos(a)*2.8,Math.sin(a)*2.8),v(.35*Math.cos(a),.35*Math.sin(a)),0x62dfff);const p=ball(.08,0x62dfff,Math.cos(a)*2.8,Math.sin(a)*2.8);movers.push(t=>p.scale.setScalar(.8+.2*Math.sin(t*2+j)));}break;}
