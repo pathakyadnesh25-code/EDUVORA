@@ -658,7 +658,7 @@
             (selectedShift === "shift-2" && /shift\\s*2|afternoon/i.test(source)) ||
             (selectedShift === "shift-3" && /shift\\s*3|evening/i.test(source));
           const matches = (!query || text.includes(query)) &&
-            (selectedSubject === "all" || subjectName === selectedSubject) &&
+            (selectedSubject === "all" || !subjectName || subjectName === selectedSubject) &&
             shiftMatch &&
             (selectedDifficulty === "all" || difficulty === selectedDifficulty);
           card.hidden = !matches;
