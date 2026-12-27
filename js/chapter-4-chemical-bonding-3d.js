@@ -74,7 +74,8 @@ function bond(a,b,order=1){const start=a.position,end=b.position,dir=new THREE.V
 function reset(){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});root.clear();movers=[];root.rotation.set(0,0,0);rx=ry=0;}
 function molecule(spec,scale=1){const nodes=spec.map(a=>atom(a[0],a[1]*scale,a[2]*scale,a[3]||0,a[4]||.3));spec.forEach((a,j)=>{if(a[5]!==undefined&&nodes[a[5]])bond(nodes[j],nodes[a[5]],a[6]||1);});return nodes;}
 function electronPair(x,y,c=0x76e5ff){const a=ball(.065,c,x-.09,y),b=ball(.065,c,x+.09,y);return [a,b];}
-function valenceCount(name){return ({H2:2,He2:4,Li2:2,C2:8,N2:10,O2:12,F2:14,Ne2:16}[name]||2);}\nfunction build(k){
+function valenceCount(name){return ({H2:2,He2:4,Li2:2,C2:8,N2:10,O2:12,F2:14,Ne2:16}[name]||2);}
+function build(k){
  reset();
  if(k==="atoms"){const specs=[["H",-2.8,0],["O",-1.65,0],["C",-.45,0],["N",.75,0],["Na",2,0],["Cl",3.05,0]];specs.forEach(([s,x,y])=>{const a=atom(s,x,y,0,.27);ring(.45,0x6c85bb,x,y);});}
  else if(k==="bondtypes"){const a=atom("Na",-2,0),b=atom("Cl",-1,0);line(v(-1.4,0),v(1,0),0xffca72);const c=atom("H",1.5,.5),d=atom("H",2.3,.5);bond(c,d);const e=atom("C",1.5,-1.1),f=atom("O",2.4,-1.1);bond(e,f,2);}
