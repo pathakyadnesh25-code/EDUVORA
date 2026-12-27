@@ -234,6 +234,16 @@
           chapter = (chapterByName || [])[0] || null;
         }
 
+        // Stable database mapping for the JEE Main Physics chapter whose
+        // PYQ batches were imported under this exact chapter UUID. This avoids
+        // selecting a similarly named catalogue row if duplicate slugs exist.
+        if (examSlugOrId === "jee-main" && chapterSlug === "units-and-measurements") {
+          chapter = {
+            id: "659d4dae-985d-4cdb-b355-e2d3948bdac3",
+            subject_id: chapter?.subject_id || matchedSubject?.id || subjectIds[0] || null
+          };
+        }
+
         if (!chapter?.id) {
           this.showCatalogPendingState("This chapter could not be matched to its database record. Check the chapter slug and subject mapping.");
           return null;
@@ -584,12 +594,10 @@
       // Keep all source-tagged, verified records visible. Do not silently
       // discard imported questions because an exam-year value is outside a
       // client clock range; the archive metadata is the source of truth.
-      return questions.filter(question =>
-        question.exam_year !== null &&
-        question.exam_year !== undefined &&
-        String(question.exam_year).trim() !== "" &&
-        Boolean(String(question.source_name || "").trim())
-      );
+      // The database query already restricts this list to published,
+      // verified PYQs for this chapter. Keep every returned row visible;
+      // missing optional display metadata must not hide an otherwise valid row.
+      return questions;
     },
 
     async loadVideos(chapterId) {
