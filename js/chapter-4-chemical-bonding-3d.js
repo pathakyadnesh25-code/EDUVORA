@@ -120,17 +120,43 @@ function drawMolecule(name){
 function drawMO(name,extra=0){
  reset();
  const valence={H2:2,He2:4,Li2:2,C2:8,N2:10,O2:12,F2:14,Ne2:16};
- const total=Math.max(0,Math.min(18,(valence[name]||2)+extra));
- const order=["σ 2s","σ* 2s","π 2pₓ","π 2pᵧ","σ 2p_z","π* 2pₓ","π* 2pᵧ","σ* 2p_z"];
- const capacity=[2,2,2,2,2,2,2,2],levels=[-1.35,-.85,-.1,-.1,.38,.9,.9,1.35];
- let remaining=total,occupied=[],bonding=0,antibonding=0,unpaired=0;
- for(let j=0;j<order.length;j++){const fill=Math.min(capacity[j],remaining);remaining-=fill;occupied.push(fill);if(j===0||j===2||j===3||j===4)bonding+=fill;else antibonding+=fill;if(fill===1)unpaired++;}
- // A compact valence-only diagram; the 1s core is omitted consistently for all second-period examples.
- order.forEach((name,j)=>{const y=levels[j],x=j===2||j===5?-1.15:j===3||j===6?1.15:0;rod(v(x-.48,y),v(x+.48,y),.035,j<5?0x65dfff:0xffbd69);const tag=labelSprite(name);tag.position.set(x,y+.25,0);root.add(tag);for(let e=0;e<occupied[j];e++){const dot=ball(.075,0xffffff,x-.16+e*.32,y+.02,.2);}});
- const bo=(bonding-antibonding)/2,el={H2:"Hydrogen (H)",He2:"Helium (He)",Li2:"Lithium (Li)",C2:"Carbon (C)",N2:"Nitrogen (N)",O2:"Oxygen (O)",F2:"Fluorine (F)",Ne2:"Neon (Ne)"}[name]||"Element";const caption=labelSprite(el+" · "+name+" · BO "+bo+" · "+(unpaired?"paramagnetic":"diamagnetic"));caption.position.set(0,-1.9,0);root.add(caption);
+ const total=Math.max(0,Math.min(16,(valence[name]||2)+extra));
+ let orbitals;
+ if(name==="H2"||name==="He2"){
+  orbitals=[{label:"σ 1s",energy:-.8,group:0,bond:true},{label:"σ* 1s",energy:.8,group:1,anti:true}];
+ }else{
+  const late=["O2","F2","Ne2"].includes(name);
+  orbitals=late?[
+   {label:"σ 2s",energy:-1.35,group:0,bond:true},{label:"σ* 2s",energy:-.85,group:1,anti:true},
+   {label:"σ 2p_z",energy:-.05,group:2,bond:true},{label:"π 2pₓ",energy:.18,group:3,bond:true},{label:"π 2pᵧ",energy:.18,group:3,bond:true},
+   {label:"π* 2pₓ",energy:.78,group:4,anti:true},{label:"π* 2pᵧ",energy:.78,group:4,anti:true},{label:"σ* 2p_z",energy:1.25,group:5,anti:true}
+  ]:[
+   {label:"σ 2s",energy:-1.35,group:0,bond:true},{label:"σ* 2s",energy:-.85,group:1,anti:true},
+   {label:"π 2pₓ",energy:-.1,group:2,bond:true},{label:"π 2pᵧ",energy:-.1,group:2,bond:true},{label:"σ 2p_z",energy:.35,group:3,bond:true},
+   {label:"π* 2pₓ",energy:.82,group:4,anti:true},{label:"π* 2pᵧ",energy:.82,group:4,anti:true},{label:"σ* 2p_z",energy:1.25,group:5,anti:true}
+  ];
+  if(name==="Li2")orbitals=orbitals.slice(0,2);
+ }
+ let remaining=total,bonding=0,antibonding=0,unpaired=0;
+ const groups=[...new Set(orbitals.map(o=>o.group))];
+ groups.forEach(group=>{
+  const set=orbitals.filter(o=>o.group===group);
+  // Hund filling: singly occupy degenerate orbitals before pairing.
+  set.forEach(o=>{if(remaining>0){o.fill=1;remaining--;}else o.fill=0;});
+  set.forEach(o=>{if(remaining>0&&o.fill<2){o.fill++;remaining--;}});
+ });
+ orbitals.forEach(o=>{o.fill=o.fill||0;if(o.anti)antibonding+=o.fill;else bonding+=o.fill;if(o.fill===1)unpaired++;});
+ const min=Math.min(...orbitals.map(o=>o.energy)),max=Math.max(...orbitals.map(o=>o.energy));
+ orbitals.forEach(o=>{
+  const y=o.energy,x=o.label.includes("π")?-1.05:0;
+  rod(v(x-.48,y),v(x+.48,y),.035,o.anti?0xffbd69:0x68dfff);
+  const tag=labelSprite(o.label);tag.position.set(x,y+.23,0);root.add(tag);
+  for(let e=0;e<o.fill;e++){const dot=ball(.075,0xffffff,x-.13+e*.26,y+.02,.2);}
+ });
+ const bo=(bonding-antibonding)/2,el={H2:"Hydrogen (H)",He2:"Helium (He)",Li2:"Lithium (Li)",C2:"Carbon (C)",N2:"Nitrogen (N)",O2:"Oxygen (O)",F2:"Fluorine (F)",Ne2:"Neon (Ne)"}[name]||"Element";
+ const caption=labelSprite(el+" · "+name+" · BO "+bo+" · "+(unpaired?"paramagnetic":"diamagnetic"));caption.position.set(0,-1.9,0);root.add(caption);
  const totalTag=labelSprite("Valence electrons: "+total+" · Unpaired: "+unpaired);totalTag.position.set(0,2.05,0);root.add(totalTag);
-}
-function drawShape(name){
+}function drawShape(name){
  reset();
  const defs={
  "BeCl2":["Be","Cl","linear"],"BF3":["B","F","trigonal planar"],"CH4":["C","H","tetrahedral"],"NH3":["N","H","trigonal pyramidal"],"H2O":["O","H","bent"],"PCl5":["P","Cl","trigonal bipyramidal"],"SF4":["S","F","see-saw"],"ClF3":["Cl","F","T-shaped"],"XeF2":["Xe","F","linear"],"SF6":["S","F","octahedral"],"BrF5":["Br","F","square pyramidal"],"XeF4":["Xe","F","square planar"]};
