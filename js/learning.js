@@ -1016,8 +1016,20 @@
         if (response.error) throw response.error;
         const data = Array.isArray(response.data) ? response.data[0] : response.data;
         if (!data || typeof data.is_correct !== "boolean") throw new Error("Invalid answer-check response.");
-        feedback.textContent = data.is_correct ? "Correct answer! Excellent work." : "Not quite right. Review the explanation and try again.";
+        feedback.textContent = data.is_correct ? "Correct answer! Excellent work." : "Not quite right. The correct option is highlighted in green; your selected option is highlighted in red.";
         feedback.className = "question-feedback " + (data.is_correct ? "is-correct" : "is-incorrect");
+        const card = document.querySelector('.question-card[data-question-id="' + this.escapeSelector(questionId) + '"][data-question-type="' + type + '"]');
+        const correctIndex = Number.isInteger(data.correct_option_index) ? data.correct_option_index : null;
+        if (card) {
+          card.querySelectorAll(".question-option").forEach((label, index) => {
+            label.classList.remove("correct", "incorrect", "selected");
+            const radio = label.querySelector('input[data-question-answer]');
+            if (radio?.checked) label.classList.add("selected");
+            if (correctIndex !== null && index === correctIndex) label.classList.add("correct");
+            if (!data.is_correct && radio?.checked) label.classList.add("incorrect");
+          });
+          card.dataset.answerChecked = "true";
+        }
         const solution = document.querySelector('[data-question-solution="' + this.escapeSelector(questionId) + '"]');
         if (solution) { const exp = solution.querySelector("[data-server-explanation]"); if (exp && data.explanation) exp.innerHTML = this.renderSafeContent(data.explanation); solution.hidden = false; }
         this.state.answers[type + ":" + questionId] = { selected: Number(selected.value), correct: data.is_correct };
@@ -1241,6 +1253,14 @@
           selected: Number(answerInput.value),
           correct: null
         };
+        const card = answerInput.closest(".question-card");
+        if (card?.dataset.answerChecked === "true") {
+          card.querySelectorAll(".question-option").forEach(label => label.classList.remove("correct", "incorrect", "selected"));
+          card.querySelectorAll('input[data-question-answer]').forEach(input => { input.disabled = false; });
+          const feedback = card.querySelector(".question-feedback");
+          if (feedback) { feedback.textContent = ""; feedback.className = "question-feedback"; }
+          card.dataset.answerChecked = "false";
+        }
       });
 
       document.addEventListener("eduvora:chapterchange", event => {
