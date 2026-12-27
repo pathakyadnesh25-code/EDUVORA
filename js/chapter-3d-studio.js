@@ -24,6 +24,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   if (/chemistry/i.test(subject) && (/some basic concepts of chemistry|some-basic-concepts-of-chemistry/i.test(context) || chapterNumber === "1")) return;
   // Chemistry Chapter 02 is handled by its dedicated Structure of Atom 40-scene film.
   // Chemistry Chapter 03 has a dedicated periodicity 3D learning film.
+  // Chemistry Chapter 04 has a dedicated chemical bonding and molecular structure film.
+  if (/chemistry/i.test(subject) && (/chemical bonding|molecular structure|chemical-bonding-and-molecular-structure/i.test(context) || chapterNumber === "4")) return;
   if (/chemistry/i.test(subject) && (/classification of elements|periodicity in properties|classification-of-elements-and-periodicity/i.test(context) || chapterNumber === "3")) return;
   if (/chemistry/i.test(subject) && (/structure of atom|structure-of-atom/i.test(context) || chapterNumber === "2")) return;
   // Chapters 14–28 are owned by the dedicated formula-reactive Physics lab module.
