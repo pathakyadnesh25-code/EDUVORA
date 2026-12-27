@@ -250,6 +250,7 @@
   <link rel="stylesheet" href="css/chapter-12-kinetic-theory-3d.css">
   <link rel="stylesheet" href="css/chapter-13-oscillations-3d.css">
   <link rel="stylesheet" href="css/chapter-1-basic-concepts-chemistry-3d.css?v=chemistry-01-tabbed-20261227">
+  <link rel="stylesheet" href="css/chapter-2-structure-atom-3d.css?v=chemistry-02-tabbed-20261227">
 </head>
 
 <body>
@@ -461,7 +462,7 @@
             <div class="ev3d-side"><div class="ev3d-step-count" data-ev3d-count>LESSON 1</div><h4 data-ev3d-title>Loading lesson…</h4><div class="ev3d-explain" data-ev3d-explanation>Preparing your 3D explanation.</div><div class="ev3d-keypoint" data-ev3d-keypoint></div><button class="ev3d-btn ev3d-lang" type="button" data-ev3d-lang>हिन्दी</button><div class="ev3d-controls"><button class="ev3d-btn" type="button" data-ev3d-prev>Previous</button><button class="ev3d-btn primary" type="button" data-ev3d-play>Pause animation</button><button class="ev3d-btn" type="button" data-ev3d-next>Next step</button><button class="ev3d-btn" type="button" data-ev3d-reset>Reset view</button></div></div>
           </div>
           <div class="ev3d-progress"><span data-ev3d-progress></span></div>
-          <div class="ev3d-foot">Educational 3D visualisation · Simplified models are labelled as learning aids. This Chemistry Chapter 01 film contains 34 guided concept scenes with interactive 3D models and exam-focused explanations.</div>
+          <div class="ev3d-foot">Educational 3D visualisation · Simplified models are labelled as learning aids. Explore chapter-specific interactive 3D models, guided explanations and exam-focused concepts.</div>
         </section>
 
         <div
@@ -660,22 +661,23 @@
       // Keep Chemistry Chapter 01 in the same Videos tab flow as Physics.
       // Load Three.js only when the Videos tab is opened, so the chapter page
       // itself can render without waiting for the 3D engine and CDN.
+      const isChemistryStructureAtom = chapterTitle.includes("structure of atom") || params.get("catalogChapter") === "structure-of-atom" || (params.get("chapterNumber") === "2" && (params.get("subjectName") || document.querySelector("[data-learning-subject]")?.textContent || "").toLowerCase().includes("chemistry"));
       let chemistryFilmPromise = null;
       function loadChemistryFilm() {
-        if (!isChemistryBasics || chemistryFilmPromise) return chemistryFilmPromise;
+        const modulePath = isChemistryStructureAtom ? "./js/chapter-2-structure-atom-3d.js?v=chemistry-02-lazy-20261227" : "./js/chapter-1-basic-concepts-chemistry-3d.js?v=chemistry-01-lazy-20261227";
+        if ((!isChemistryBasics && !isChemistryStructureAtom) || chemistryFilmPromise) return chemistryFilmPromise;
         const studio = document.querySelector("[data-ev3d-studio]");
         const title = studio?.querySelector("[data-ev3d-title]");
         if (title) title.textContent = "Preparing your 3D lesson…";
-        chemistryFilmPromise = import("./js/chapter-1-basic-concepts-chemistry-3d.js?v=chemistry-01-lazy-20261227")
-          .catch(error => {
-            console.error("[EDUVORA Chemistry 3D] Could not load lesson:", error);
-            if (title) title.textContent = "The 3D lesson could not load. Check your connection and reopen Videos.";
-            chemistryFilmPromise = null;
-          });
+        chemistryFilmPromise = import(modulePath).catch(error => {
+          console.error("[EDUVORA Chemistry 3D] Could not load lesson:", error);
+          if (title) title.textContent = "The 3D lesson could not load. Check your connection and reopen Videos.";
+          chemistryFilmPromise = null;
+        });
         return chemistryFilmPromise;
       }
 
-      const defaultTab = requestedTab || ((isThermodynamics || isKineticTheory || isOscillations || isChemistryBasics) ? "videos" : "");
+      const defaultTab = requestedTab || ((isThermodynamics || isKineticTheory || isOscillations || isChemistryBasics || isChemistryStructureAtom) ? "videos" : "");
 
       if (defaultTab && Array.from(tabs).some(
         tab => tab.dataset.learningTab === defaultTab
